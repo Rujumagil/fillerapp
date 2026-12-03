@@ -1,4 +1,4 @@
-const CACHE_NAME = "filler-app-v97";
+const CACHE_NAME = "filler-app-v98";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,8 @@ const APP_SHELL = [
   "./order-tracking.js",
   "./admin.html",
   "./caja.html",
+  "./caja-existencias.html",
+  "./fiiller-caja-existencias.js",
   "./manifest-caja.json",
   "./manifest-admin.json",
   "./manifest-pedidos.json",

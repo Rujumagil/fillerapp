@@ -123,6 +123,12 @@
       return data?.[0]?.role || null;
     } catch {return null;}
   }
+  function cashierInventory(signal) {
+    return request("rpc/filler_cashier_inventory_list",{method:"POST",body:{},staff:true,signal});
+  }
+  function cashierInventoryAdjust(change,signal) {
+    return request("rpc/filler_cashier_inventory_adjust",{method:"POST",body:change,staff:true,signal});
+  }
   async function orders() {
     const rows=await request("filler_orders?select=id,public_code,customer,phone,pickup,notes,status,total,created_at,status_updated_at,filler_order_items(id,name,price,qty,extras)&order=created_at.desc&limit=90",{staff:true});
     return (rows||[]).map(o=>({
@@ -297,5 +303,5 @@
     return imageUrl;
   }
   function logout(){saveSession(null);}
-  window.FillerCloud=Object.freeze({login,logout,staffRole,orders,updateOrder,orderMessages,orderCustomerReplies,sendOrderMessage,catalog,extras,placeOrder,orderStatus,importCatalog,importExtras,uploadProductPhoto,present,accessToken});
+  window.FillerCloud=Object.freeze({login,logout,staffRole,cashierInventory,cashierInventoryAdjust,orders,updateOrder,orderMessages,orderCustomerReplies,sendOrderMessage,catalog,extras,placeOrder,orderStatus,importCatalog,importExtras,uploadProductPhoto,present,accessToken});
 })();
