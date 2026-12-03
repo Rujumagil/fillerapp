@@ -18,7 +18,20 @@ const syncLinks=()=>{
 syncLinks();
 let rows=[],loaded=false,lastSignature="";
 const esc=s=>String(s??"").slice(0,200);
-const safeImage=url=>typeof url==="string"&&(/^(https:\/\/[^\s"'<>]+|assets\/[A-Za-z0-9_./-]+)$/.test(url));
+const safeImage=url=>typeof url==="string"&&!url.includes("\\")&&(/^(https:\/\/[^\s"'<>]+|assets\/[A-Za-z0-9_./-]+)$/.test(url));
+let promoPhotos=new Map();
+window.FiillerPromotionPhoto=id=>promoPhotos.get(String(id))||"";
+function refreshPromoPhotos(){
+ const next=new Map();
+ for(const r of rows){
+  if(r.kind!=="promotion"||!r.product_id||!safeImage(r.image_url))continue;
+  const id=String(r.product_id);
+  if(!next.has(id))next.set(id,r.image_url);
+ }
+ if(next.size===promoPhotos.size&&[...next].every(([id,url])=>promoPhotos.get(id)===url))return;
+ promoPhotos=next;
+ window.dispatchEvent(new Event("fiiller:promotion-photos-updated"));
+}
 function make(tag,cls,content){
  const e=document.createElement(tag);
  if(cls)e.className=cls;
@@ -81,7 +94,7 @@ function update(){
  if(!loaded||!window.FillerOnlineActive){promoSection.hidden=true;comingSection.hidden=true;syncLinks();return;}
  const validPromos=rows.filter(r=>r.kind==="promotion").map(r=>({r,p:productFor(r)})).filter(x=>x.p);
  const upcoming=rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url)).map(comingCard).filter(Boolean);
- const signature=JSON.stringify({promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.p.price,x.p.stock]),upcoming:rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url)).map(r=>[r.title,r.image_url])});
+ const signature=JSON.stringify({promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.r.image_url,x.p.price,x.p.stock]),upcoming:rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url)).map(r=>[r.title,r.image_url])});
  if(signature===lastSignature)return;
  lastSignature=signature;
  const grid=promoSection.querySelector(".fiiller-discovery-grid");
@@ -104,7 +117,7 @@ async function load(){
   if(!res.ok)throw Error("Anuncios no disponibles");
   const data=await res.json();
   rows=Array.isArray(data)?data.filter(r=>r&&typeof r.title==="string"):[];
-  loaded=true;update();
+  loaded=true;refreshPromoPhotos();update();
  }catch{loaded=false;promoSection.hidden=true;comingSection.hidden=true;syncLinks();}
 }
 window.addEventListener("fiiller:catalog-ready",update);
