@@ -142,3 +142,47 @@ header .nav{max-width:1480px}
  #pedido .fiiller-app-family .item{animation:none;transition:none}
  .fiiller-quick-categories button,.fiiller-app-more{transition:none}
 }
+
+/* Menú completo y resultados: comparar antes de abrir el producto. */
+#pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item{
+  display:grid;grid-template-columns:76px minmax(0,1fr);align-items:start;
+  gap:12px;padding:10px!important;border-radius:16px!important;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item:hover{transform:none}
+#pedido .fiiller-app-family.fiiller-compact-list .item-media{width:100%;aspect-ratio:1}
+#pedido .fiiller-app-family.fiiller-compact-list .item-details{
+  display:flex;flex-direction:column;align-items:stretch;width:100%;text-align:left;padding:0!important;gap:3px!important;min-width:0;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item h3{font-size:15px!important}
+#pedido .fiiller-app-family.fiiller-compact-list .fiiller-item-description{
+  font-size:12px!important;min-height:0!important;margin:0;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .fiiller-item-description.is-generic{display:none}
+#pedido .fiiller-app-family.fiiller-compact-list .item-stock-badge:not(.sold-out){display:none}
+#pedido .fiiller-app-family.fiiller-compact-list .item-stock-badge.sold-out{
+  position:static;align-self:flex-start;padding:0;color:#873f37;background:none;box-shadow:none;font-size:11px;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item-bottom{
+  grid-template-columns:minmax(0,1fr) auto;align-items:center;width:100%;gap:6px!important;padding:2px 0 0;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item-bottom .price{font-size:16px!important}
+#pedido .fiiller-app-family.fiiller-compact-list .item-add{
+  width:auto!important;min-height:44px!important;padding:6px 10px!important;background:#aa4206!important;
+}
+#pedido .fiiller-app-family.fiiller-compact-list .item-add>span:not(.item-add-plus){font-size:13px}
+#pedido .fiiller-app-family.fiiller-compact-list .item-add .item-add-plus{display:none}
+#pedido .fiiller-app-family.fiiller-compact-list .filler-favorite-toggle{
+  width:44px!important;height:44px!important;top:0;right:0;
+}
+#filler-cart .fiiller-cart-product{display:flex;align-items:center;gap:8px;min-width:0}
+#filler-cart .fiiller-cart-product-photo{flex:none;width:42px;height:42px;object-fit:cover;border-radius:8px}
+#filler-cart .fiiller-cart-product-photo[hidden]{display:none}
+@media(max-width:780px){
+  #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:360px){
+  #pedido .fiiller-app-family.fiiller-compact-list .item{grid-template-columns:64px minmax(0,1fr);gap:8px}
+}

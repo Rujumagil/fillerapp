@@ -6,6 +6,25 @@
   const searchInput=document.getElementById("filler-product-search");
   const searchClear=document.getElementById("filler-clear-search");
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const safeProductPhoto=url=>typeof url==="string"&&!url.includes("\\")&&/^(https:\/\/[^\s"'<>]+|(?:\.\/)?assets\/[A-Za-z0-9_./-]+)$/.test(url);
+  const productPhoto=item=>safeProductPhoto(item?.image)?item.image:(window.FiillerPromotionPhoto?.(item?.id)||"");
+  // Una promo puede cargar después del menú. Cambiar solo las fotos, sin perder foco o tamaño.
+  function updatePromotionPhotos(){
+    document.querySelectorAll("[data-fiiller-promo-photo]").forEach(el=>{
+      const item=itemById(el.dataset.fiillerPromoPhoto);
+      if(!item || safeProductPhoto(item.image) || (item.imageKey&&el.dataset.hasPhoto==="true"))return;
+      const image=productPhoto(item);
+      if(el.tagName==="IMG"){
+        if(image)el.setAttribute("src",image);else el.removeAttribute("src");
+        el.hidden=!image;
+      }else{
+        el.style.backgroundImage=image?'url("'+image+'")':"";
+        el.dataset.hasPhoto=String(Boolean(image));
+        el.setAttribute("aria-label",(image?"Fotografía de ":"Fotografía pendiente de ")+el.dataset.fiillerPhotoName);
+      }
+    });
+  }
+  window.addEventListener("fiiller:promotion-photos-updated",updatePromotionPhotos);
   let searchQuery="";
   searchInput?.addEventListener("input",()=>{
     searchQuery=normalize(searchInput.value.trim());
@@ -374,6 +393,7 @@
     const view=ux?.getView()||"home";
     const limit=ux?.getVisibleCount()||8;
     const searchActive=Boolean(searchQuery);
+    const compactList=searchActive||view!=="home";
     const prepared=displayProducts.filter(p=>!isComplement(p));
     const retail=displayProducts.filter(isComplement);
     const rankedPrepared=[...featured,...prepared.filter(p=>!featured.includes(p))];
@@ -412,7 +432,8 @@
       const variants = item.sizeVariants || null;
       const selected = variants ? (variants.find(v => Number(v.stock) - reserved(v.id) > 0) || variants[0]) : item;
       const available = groupVariants ? groupVariants.reduce((sum,v)=>sum+Math.max(0,Number(v.stock)-reserved(v.id)),0) : Number(selected.stock) - reserved(selected.id);
-      const photo = item.image ? 'style="background-image:url(&quot;' + esc(item.image) + '&quot;);background-size:contain;background-position:center center;background-repeat:no-repeat;background-color:#fff"' : "";
+      const image = productPhoto(item);
+      const photo = image ? 'style="background-image:url(&quot;' + esc(image) + '&quot;);background-size:contain;background-position:center center;background-repeat:no-repeat;background-color:#fff"' : "";
       const options = eligible(selected) && extrasFor(selected).length;
       const stockLabel = available <= 0 ? "Agotado temporalmente" : "Disponible";
       const stockClass = available <= 0 ? "sold-out" : available <= 5 ? "low" : "";
@@ -422,7 +443,8 @@
       const prices = priceOptions.map(v=>Number(v.price)).filter(Number.isFinite);
       const displayPrice = prices.length ? Math.min(...prices) : Number(selected.price);
       const sizeSelector = variants ? '<div class="fx-size-picker"><label for="size-' + esc(selected.id) + '">Elige tu tamaño</label><select id="size-' + esc(selected.id) + '" data-coffee-size aria-label="Tamaño de ' + esc(item.name) + '">' + variants.map(v => '<option value="' + esc(v.id) + '" data-price="' + Number(v.price) + '" data-stock="' + Math.max(0,Number(v.stock)-reserved(v.id)) + '"' + (v.id===selected.id?' selected':'') + (Number(v.stock)-reserved(v.id)<=0?' disabled':'') + '>' + v.sizeOz + ' oz · ' + money(Number(v.price)) + (Number(v.stock)-reserved(v.id)<=0?' · Agotado':'') + '</option>').join('') + '</select></div>' : '';
-      return '<article class="item"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(item.image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-has-photo="' + Boolean(item.image) + '" data-photo-key="' + esc(item.imageKey || "") + '" ' + photo + '></div><span class="item-stock-badge ' + stockClass + '">' + stockLabel + '</span></div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3><p class="fiiller-item-description">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (variants || groupVariants ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Agregar ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
+      const badge='<span class="item-stock-badge ' + stockClass + '">' + stockLabel + '</span>';
+      return '<article class="item"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(item.imageKey || "") + '" data-fiiller-promo-photo="' + esc(item.id) + '" data-fiiller-photo-name="' + esc(item.name) + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (variants || groupVariants ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Agregar ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
     }
 
     // Mantener la posición del carrusel cuando se actualiza el carrito o el stock.
@@ -453,7 +475,7 @@
           '<button type="button" class="fiiller-app-more" data-fiiller-more aria-label="Mostrar más productos de '+esc(section.name)+'">Ver más productos <span aria-hidden="true">↓</span></button>':'';
         return '<section class="filler-family fiiller-app-family'+(section.compact?' fiiller-app-complementos':'')+
           (section.isRetail?' fiiller-family--complementos':' fiiller-family--preparados')+
-          (slider?' fiiller-slider-section':'')+'">'+heading+controls+
+          (slider?' fiiller-slider-section':'')+(compactList?' fiiller-compact-list':'')+'">'+heading+controls+
           '<div class="filler-family-track" id="filler-family-'+idx+'" role="region" aria-label="'+esc(section.name)+'" tabindex="0"'+(slider?' data-fiiller-slider="true"':'')+'>'+
           section.items.map(productCard).join('')+'</div>'+more+'</section>';
       }).join("");
@@ -475,7 +497,9 @@
       const withExtras = eligible(itemById(select.value)) && extrasFor(itemById(select.value)).length;
       button.dataset.add = select.value;
       button.disabled = stock <= 0;
-      button.querySelector("span:last-child").textContent = stock <= 0 ? "Agotado" : (withExtras ? "Elegir" : "Agregar");
+      const label=stock<=0?"Agotado":withExtras?"Elegir":"Agregar";
+      button.querySelector("span:last-child").textContent=label;
+      button.setAttribute("aria-label",label+" "+card.querySelector("h3").textContent);
       const shownPrice=card.querySelector(".price");
       if(shownPrice && Number.isFinite(Number(chosen.dataset.price)))shownPrice.textContent=money(Number(chosen.dataset.price));
       // El precio ya se muestra junto a cada tamaño disponible en el selector.
@@ -518,8 +542,11 @@
     cartLines.innerHTML = items.length ? items.map(i => {
       const extras = i.extras.length ? '<small class="cart-extras">Extras: ' + i.extras.map(x => esc(x.name) + ' (+' + money(x.price) + ')').join(", ") + '</small>' : "";
       const safeName=esc(i.name);
-      return '<div class="cart-line" role="listitem"><div class="fiiller-line-details"><strong class="fiiller-line-name">' + safeName + '</strong>' + extras +
-        '<span class="fiiller-line-meta"><b class="fiiller-line-price">' + money(i.unitPrice) + '</b><span> por unidad</span></span></div>' +
+      const image=productPhoto(i);
+      const photo='<img class="fiiller-cart-product-photo" alt="" width="42" height="42" data-fiiller-promo-photo="'+esc(i.id)+'"'+
+        (image?' src="'+esc(image)+'"':' hidden')+'>';
+      return '<div class="cart-line" role="listitem"><div class="fiiller-cart-product">' + photo + '<div class="fiiller-line-details"><strong class="fiiller-line-name">' + safeName + '</strong>' + extras +
+        '<span class="fiiller-line-meta"><b class="fiiller-line-price">' + money(i.unitPrice) + '</b><span> por unidad</span></span></div></div>' +
         '<div class="qty" role="group" aria-label="Cantidad de ' + safeName + '">' +
         '<button type="button" class="secondary" aria-label="Quitar una unidad de ' + safeName + '" data-qty="' + esc(i.key) + '" data-delta="-1">−</button>' +
         '<b aria-label="' + i.qty + ' unidades">' + i.qty + '</b>' +
