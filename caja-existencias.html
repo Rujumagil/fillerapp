@@ -5,34 +5,41 @@
 <meta name="robots" content="noindex"><meta name="theme-color" content="#006241">
 <title>Existencias de Caja | Fiiller Café</title>
 <style>
-:root{color:#14392c;background:#f8f4eb;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1020px;margin:auto;padding:24px 18px 40px}h1,h2,h3,p{margin:0 0 9px}a{color:#075539;font-weight:750}header{margin:14px 0 22px}small,.help{color:#486459}section:not([hidden]),form{background:#fff;border:1px solid #dedfd4;border-radius:16px;padding:16px;margin-bottom:12px}#stock-panel{background:transparent;border:0;padding:0}
-button,input,select{font:inherit;min-height:44px;border-radius:9px;padding:7px 10px}button{background:#006241;border:1px solid #005b3f;color:#fff;font-weight:750;cursor:pointer}button[aria-pressed=true]{background:#103b2c;border-color:#103b2c}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#edf3ec;color:#174934;border:1px solid #bbd0c1}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a95920;outline-offset:2px}input,select{border:1px solid #b8c7be;background:white;color:inherit;width:100%}label{display:grid;gap:4px;font-weight:650}fieldset{border:0;margin:0;padding:0}.bar,.row,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.bar label{flex:1 1 260px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.list{list-style:none;padding:0;margin:9px 0 0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e8ebe2}.status{font-size:13px;color:#4d695b}.paused,.zero{color:#8b430f;font-weight:800}.qty{white-space:nowrap;font-variant-numeric:tabular-nums;color:#004b35}.error{color:#8c2921;font-weight:750}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:9px}.reason{margin-bottom:12px}.draft{border-left:4px solid #d7843a}.history li{display:block}.history p{margin:3px 0;color:#486459}.history time{font-size:12px;color:#486459}[hidden]{display:none!important}
-@media(max-width:530px){main{padding:16px 12px 32px}.list li{grid-template-columns:minmax(0,1fr) auto;gap:6px}.list li button{grid-column:2}.form-grid{grid-template-columns:1fr}h1{font-size:25px}}
+:root{color:#183c30;background:#f8f4eb;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:20px clamp(12px,3vw,28px) 40px}h1,h2,p{margin:0}h1{font-size:clamp(1.55rem,4vw,2rem);line-height:1.12}h2{font-size:1.15rem}a{color:#075539;font-weight:750}.mast{margin:0 0 16px;display:grid;gap:7px}.eyebrow{color:#4f675c;font-size:.75rem;letter-spacing:.075em;font-weight:800;text-transform:uppercase}.card{background:#fff;border:1px solid #dedfd4;border-radius:14px;padding:14px}.muted{color:#465f53}.help,.status{font-size:.85rem}.notice:not(:empty){margin:8px 0;font-size:.86rem;color:#3f5e50}.notice.error,.error{color:#932f24;font-weight:700}.toolbar{display:grid;gap:10px}.tabs,.filters{display:flex;gap:6px;flex-wrap:wrap}.tabs{padding-bottom:8px;border-bottom:1px solid #e8ebe2}.tabs button,.filters button{background:#edf3ec;color:#174934;border-color:#c6d5ca}.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{background:#103b2c;color:white;border-color:#103b2c}.tabs button{padding-inline:12px}.tab-count{font-size:.78em;margin-left:4px;white-space:nowrap}.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.search-row.only-refresh{grid-template-columns:auto;justify-content:end}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button,input,select{font:inherit;min-height:44px;border-radius:9px;padding:6px 9px}button{background:#006241;border:1px solid #005b3f;color:#fff;font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#edf3ec;color:#174934;border-color:#bbd0c1}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a95920;outline-offset:2px}input,select{border:1px solid #afbfb5;background:white;color:inherit;width:100%}label{display:grid;gap:4px;font-weight:650}.form-grid{display:grid;gap:10px;margin:12px 0}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}fieldset{margin:0;padding:0;border:0}.draft{border-left:4px solid #d7843a;margin:8px 0}.draft p{margin:6px 0 10px}
+.listbox{padding:0;margin-top:8px;overflow:hidden}.list-heading{padding:10px 12px;background:#f1f5ef;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.list{list-style:none;padding:0;margin:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:clamp(5px,2vw,16px);padding:8px 10px;border-top:1px solid #e8ebe2}.stock-row:nth-child(even){background:#fcfcfa}.item-name{display:block;overflow-wrap:anywhere;line-height:1.2}.meta{display:flex;gap:4px 7px;flex-wrap:wrap;align-items:center;margin-top:4px}.badge{font-size:.72rem;font-weight:760;border-radius:6px;background:#e8f3e9;color:#21543a;padding:2px 6px}.badge.paused{background:#fff0d4;color:#734409}.badge.zero{background:#fbe9e5;color:#8b3025}.qty{justify-self:end;white-space:nowrap;font-variant-numeric:tabular-nums;color:#004b35;text-align:right}.qty strong{font-size:1.35rem;line-height:1.1}.qty small{font-size:.7rem;color:#496157}.row-actions{display:grid;justify-items:stretch;gap:2px}.row-actions button{font-size:.86rem}.row-actions .link-button{background:none;color:#734409;border-color:transparent;font-size:.75rem;min-height:34px;padding:2px 3px}.empty,.history li{padding:11px 12px;border-top:1px solid #e8ebe2}.history p,.history time{margin-top:3px;color:#486459;font-size:.85rem}.history p{overflow-wrap:anywhere}
+dialog{width:min(450px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #d5e0d6;border-radius:16px;color:#183c30}dialog::backdrop{background:#13251eb3}.modal-note{margin-top:7px}.modal-note:not(:empty){margin-bottom:8px}[hidden]{display:none!important}
+@media(max-width:460px){main{padding-top:12px}.mast{margin-bottom:10px}.card:not(.listbox){padding:10px}.tabs{gap:4px}.tabs button{font-size:.82rem;padding-inline:7px}.search-row button,.filters button{font-size:.86rem}.stock-row{padding-inline:8px}.item-name{font-size:.94rem}.qty strong{font-size:1.2rem}.row-actions button{padding-inline:6px}.row-actions .link-button{min-height:44px}}
 </style>
 </head>
 <body><main>
-<a href="./caja.html">← Volver a Caja</a>
-<header><h1>Existencias de Caja</h1><p class="help">Control interno de piezas disponibles e insumos de almacén.</p></header>
-<section id="stock-access"><p id="stock-access-message" role="status">Verificando acceso de Caja…</p><a href="./caja.html">Entrar desde Caja</a></section>
+<header class="mast"><a href="./caja.html">← Volver a Caja</a><span class="eyebrow">Fiiller Café · Uso interno</span><h1>Existencias de Caja</h1></header>
+<section id="stock-access" class="card"><p id="stock-access-message" role="status">Verificando acceso de Caja…</p><a href="./caja.html">Entrar desde Caja</a></section>
 <section id="stock-panel" hidden>
-<section aria-label="Filtrar existencias">
-<div class="tabs" role="group" aria-label="Tipo de existencias"><button id="stock-products" type="button" aria-pressed="true">Platillos y productos</button><button id="stock-ingredients" type="button" class="secondary" aria-pressed="false">Insumos</button></div>
-<div class="bar"><label>Buscar por nombre o categoría<input id="stock-search" type="search" autocomplete="off"></label><button id="stock-refresh" class="secondary" type="button">Actualizar</button></div>
-<p id="stock-help" class="help"></p>
+<section aria-label="Navegar y filtrar existencias" class="card toolbar">
+<div class="tabs" role="group" aria-label="Área de Caja">
+<button id="stock-kitchen" type="button" data-view="kitchen" aria-pressed="true">Cocina<span class="tab-count" aria-hidden="true"></span></button>
+<button id="stock-retail" type="button" data-view="retail" aria-pressed="false">Retail<span class="tab-count" aria-hidden="true"></span></button>
+<button id="stock-ingredients" type="button" data-view="ingredient" aria-pressed="false">Insumos</button>
+<button id="stock-movements" type="button" data-view="history" aria-pressed="false">Movimientos</button>
+<button id="stock-unclassified" type="button" data-view="unknown" aria-pressed="false" hidden>Sin clasificar<span class="tab-count" aria-hidden="true"></span></button>
+</div>
+<div class="search-row"><label id="stock-search-label"><span class="sr-only">Buscar por nombre o categoría</span><input id="stock-search" type="search" autocomplete="off" placeholder="Nombre o categoría"></label><button id="stock-refresh" class="secondary" type="button">Actualizar</button></div>
+<div class="filters" id="stock-filters" role="group" aria-label="Estado de la venta"><button type="button" data-filter="all" aria-pressed="true">Todos</button><button type="button" data-filter="zero" aria-pressed="false">Agotados</button><button type="button" data-filter="paused" aria-pressed="false">Pausados</button></div>
 </section>
-<p id="stock-status" role="status" aria-live="polite"></p>
-<form id="stock-adjust" hidden>
-<h2 id="stock-selected"></h2><p id="stock-preview" role="status"></p>
-<fieldset id="stock-fields">
-<div class="form-grid"><label>Movimiento<select id="stock-action"><option value="add">Sumar</option><option value="remove">Restar</option><option value="pause">Pausar venta</option><option value="resume">Reactivar venta</option></select></label>
-<label id="stock-amount-label">Cantidad<input id="stock-amount" type="number" min="1" max="1000000" step="1" value="1" required></label></div>
-<label class="reason">Motivo<input id="stock-reason" autocomplete="off" minlength="3" maxlength="180" placeholder="Ej. reposición o merma" required></label>
-</fieldset>
+<p id="stock-status" class="notice" role="status" aria-live="polite"></p>
+<section id="stock-unconfirmed" class="card draft" hidden><h2>Ajuste sin confirmar</h2><p id="stock-retry-detail"></p><button id="stock-retry" type="button">Verificar el mismo ajuste</button></section>
+<section class="card listbox" id="stock-list-box" aria-labelledby="stock-list-label"><div class="list-heading"><h2 id="stock-list-label">Cocina</h2><p id="stock-count" class="muted status"></p></div><ul id="stock-list" class="list"></ul></section>
+<section class="card listbox" id="stock-history-box" aria-labelledby="stock-history-label" hidden><div class="list-heading"><h2 id="stock-history-label">Movimientos de Caja</h2><p class="muted status">Últimos 25 ajustes</p></div><ul class="list history" id="stock-history"></ul></section>
+</section>
+<dialog id="stock-dialog" aria-labelledby="stock-selected"><form id="stock-adjust">
+<p class="eyebrow" id="stock-editor-label"></p><h2 id="stock-selected"></h2><p id="stock-preview" class="muted modal-note" role="status"></p><p id="stock-dialog-message" class="notice" role="status"></p>
+<fieldset id="stock-fields"><div class="form-grid">
+<label id="stock-action-label">Movimiento<select id="stock-action"><option value="add">Sumar piezas</option><option value="remove">Restar piezas</option></select></label>
+<label id="stock-amount-label">Cantidad<input id="stock-amount" type="number" min="1" max="1000000" step="1" value="1" required></label>
+<label>Motivo<input id="stock-reason" autocomplete="off" minlength="3" maxlength="180" placeholder="Ej. reposición o merma" required></label>
+</div></fieldset>
 <div class="actions"><button id="stock-cancel" type="button" class="secondary">Cancelar</button><button id="stock-save" type="submit">Registrar ajuste</button></div>
-</form>
-<section id="stock-unconfirmed" class="draft" hidden><h2>Ajuste sin confirmar</h2><p id="stock-retry-detail"></p><button id="stock-retry" type="button">Verificar el mismo ajuste</button></section>
-<section aria-labelledby="stock-list-label"><h2 id="stock-list-label">Platillos y productos</h2><ul id="stock-list" class="list"></ul></section>
-<section aria-labelledby="stock-history-label"><h2 id="stock-history-label">Movimientos de Caja</h2><p class="help">Últimos 25 ajustes registrados en esta pantalla.</p><ul class="list history" id="stock-history"></ul></section>
-</section>
-</main><script src="./filler-cloud.js?v=57"></script><script src="./fiiller-caja-existencias.js?v=1"></script></body>
+</form></dialog>
+</main><script src="./filler-cloud.js?v=57"></script><script src="./fiiller-caja-existencias.js?v=2"></script></body>
 </html>

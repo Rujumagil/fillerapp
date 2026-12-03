@@ -17,3 +17,16 @@ En **Caja → Abrir existencias**, un usuario autorizado puede consultar las pie
 - PostgreSQL local con PGlite 0.6.1: `node tests/fiiller-cashier-inventory-sql.cjs`.
 - Chromium con Playwright 1.56.1: `node tests/fiiller-cashier-inventory-browser.cjs`.
 - Las suites usan cuentas e inventario de prueba, sin escribir en el entorno productivo.
+
+### Vistas Cocina y Retail
+
+Caja usa el campo `filler_products.product_type` ya existente: `cocina` para
+preparados y `retail` para mostrador. La migración
+`fiiller_cashier_product_type` lo agrega al resultado de
+`filler_cashier_inventory_list()`, sin editar existencias ni catálogo.
+Instálala antes del despliegue de la pantalla nueva. Cualquier producto sin
+clasificación reconocida aparece en **Sin clasificar**, no se oculta ni se
+asigna por nombre. **Insumos** y **Movimientos** tienen vistas propias.
+Pausar o reactivar abre una confirmación separada con motivo obligatorio.
+Para revertir la pantalla basta revertir el despliegue; la clave adicional
+del resultado es compatible con el cliente anterior.
