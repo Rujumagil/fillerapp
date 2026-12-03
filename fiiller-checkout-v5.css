@@ -64,3 +64,13 @@
  #filler-cart .cart-line .qty button{width:30px;height:30px;min-width:30px}
 }
 @media(prefers-reduced-motion:reduce){#filler-cart .qty button{transition:none!important;transform:none!important}}
+
+#fiiller-pending-checkout:not([hidden]),#fiiller-pending-home:not([hidden]){
+ border:1px solid #d7a269;background:#fff1e2;color:#59402d;border-radius:14px;
+ padding:12px;margin:8px 0;
+}
+#fiiller-pending-checkout h3{margin:0 0 6px;font-size:17px}
+#fiiller-pending-checkout p{margin:0 0 8px;line-height:1.45}
+#fiiller-pending-checkout a{color:#07543a;font-weight:800}
+.fiiller-pending-actions:not([hidden]){display:grid;gap:8px;margin-top:12px}
+.fiiller-pending-actions button{min-height:44px}
