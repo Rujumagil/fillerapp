@@ -131,6 +131,7 @@
     document.getElementById("fx-close").focus();
   }
   function addConfigured(id, extras = []) {
+    if(window.FiillerOrderEditingLocked?.()){toast("Primero revisa tu pedido en curso.");return false;}
     const item = itemById(id);
     if (!item || window.FiillerAvailability?.isChickenProduct(item) || reserved(id) >= Number(item.stock)) { toast("Este platillo está agotado temporalmente."); return false; }
     const ordered = [...extras].sort((a, b) => a.id.localeCompare(b.id));
@@ -306,6 +307,7 @@
     choices.querySelector("button:not(:disabled)")?.focus();
   }
   addToCart = function(id) {
+    if(window.FiillerOrderEditingLocked?.()){toast("Primero revisa tu pedido en curso.");return;}
     const item = itemById(id);
     if (!item || window.FiillerAvailability?.isChickenProduct(item) || reserved(id) >= Number(item.stock)) { toast("Este producto está agotado temporalmente."); return; }
     if (isChilaquiles(item)) {openChilaquilWizard(id);return;}
@@ -314,6 +316,7 @@
     else addConfigured(id);
   };
   changeQty = function(key, delta) {
+    if(window.FiillerOrderEditingLocked?.()){toast("Primero revisa tu pedido en curso.");return;}
     const next = Number(state.cart[key] || 0) + delta;
     if (delta > 0 && reserved(keyToId(key)) >= Number(itemById(keyToId(key))?.stock || 0)) {
       toast("No hay más existencias."); return;
@@ -552,7 +555,10 @@
         '<b aria-label="' + i.qty + ' unidades">' + i.qty + '</b>' +
         '<button type="button" class="secondary" aria-label="Agregar una unidad de ' + safeName + '" data-qty="' + esc(i.key) + '" data-delta="1">+</button></div></div>';
     }).join("") : '<div class="empty">Tu pedido está vacío.</div>';
-    document.querySelectorAll("[data-qty]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.qty, Number(b.dataset.delta))));
+    document.querySelectorAll("[data-qty]").forEach(b => {
+      b.disabled=Boolean(window.FiillerOrderEditingLocked?.());
+      b.addEventListener("click", () => changeQty(b.dataset.qty, Number(b.dataset.delta)));
+    });
     document.getElementById("cart-total").textContent = money(total);
   };
   // Las promociones utilizan exclusivamente los SKUs y precios del catálogo real.
@@ -621,6 +627,7 @@
     document.body.append(overlay);select.focus();
   }
   document.addEventListener("fiiller:promo-product", event => {
+    if(window.FiillerOrderEditingLocked?.()){toast("Primero revisa tu pedido en curso.");return;}
     const productId=event.detail?.productId;
     if(typeof productId!=="string" || productId.length>120 || !window.FillerOnlineActive){
       toast("Estamos actualizando el menú. Intenta de nuevo en unos segundos.");return;

@@ -50,5 +50,5 @@ test("today closes at 16:00 but tomorrow keeps scheduled half-hours",()=>{
 });
 test("quick controls show the actual time, not a promise of fifteen minutes",()=>{
  assert.match(raw("fiiller-ux-v2.js"),/btn\.textContent="Recoger "\+opt\.label/);
- assert.match(raw("index.html"),/fiiller-catalog-core\.js\?v=3/);
+ assert.match(raw("index.html"),/fiiller-catalog-core\.js\?v=4/);
 });

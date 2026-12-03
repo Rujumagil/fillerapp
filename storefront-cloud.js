@@ -17,7 +17,102 @@
   const button=confirm.cloneNode(true);
   button.disabled=true;
   confirm.replaceWith(button);
-  let enabled=false, working=false;
+  const attemptKey="fiiller_checkout_attempt_v1";
+  const cartTabKey="fiiller_checkout_cart_tab_v1";
+  const newId=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();
+  let cartTab=newId();
+  try{cartTab=sessionStorage.getItem(cartTabKey)||cartTab;sessionStorage.setItem(cartTabKey,cartTab);}catch{}
+  let enabled=false, working=false, memoryAttempt=null, syncTimer;
+  let attemptStorage=null;
+  try{attemptStorage=localStorage;attemptStorage.getItem(attemptKey);}catch{try{attemptStorage=sessionStorage;attemptStorage.getItem(attemptKey);}catch{attemptStorage=null;}}
+  const readAttempt=()=>{
+    if(memoryAttempt)return memoryAttempt;
+    try{
+      const a=JSON.parse(attemptStorage?.getItem(attemptKey)||"null");
+      return !a?.resolved&&typeof a?.id==="string"&&typeof a?.pickup==="string"&&Number.isFinite(a.sentAt)?a:null;
+    }catch{return null;}
+  };
+  function writeAttempt(a){
+    try{
+      if(!attemptStorage)throw Error("storage");
+      if(a)attemptStorage.setItem(attemptKey,JSON.stringify(a));
+      else attemptStorage.removeItem(attemptKey);
+      memoryAttempt=null;
+    }catch{memoryAttempt=a?.resolved?null:a;}
+  }
+  const pendingPanel=document.createElement("section");
+  pendingPanel.id="fiiller-pending-checkout";
+  pendingPanel.hidden=true;
+  pendingPanel.tabIndex=-1;
+  pendingPanel.setAttribute("aria-labelledby","fiiller-pending-checkout-title");
+  pendingPanel.innerHTML='<h3 id="fiiller-pending-checkout-title">Pedido sin confirmar</h3>'+
+    '<p data-fiiller-attempt-text role="status" aria-live="polite"></p><a href="./atencion.html">Abrir Mensajes Fiiller (con cuenta)</a>'+
+    '<div class="fiiller-pending-actions"><button type="button" data-fiiller-found>Ya encontré mi pedido</button>'+
+    '<button type="button" data-fiiller-not-found>Fiiller confirmó que no lo recibió</button></div>';
+  document.getElementById("client-status").after(pendingPanel);
+  const pendingHome=document.createElement("button");
+  pendingHome.type="button";
+  pendingHome.id="fiiller-pending-home";
+  pendingHome.hidden=true;
+  pendingHome.textContent="Revisar pedido sin confirmar";
+  document.getElementById("comprar-rapido").before(pendingHome);
+  pendingHome.addEventListener("click",()=>{window.openFillerCart?.();pendingPanel.focus();});
+  const pickupLabel=value=>value.replace(" "," a las ")+" h";
+  function canResolve(a){
+    return a&&!working&&(a.uncertain||Date.now()>=a.sentAt+24000);
+  }
+  function syncCheckout(){
+    const a=readAttempt(), waiting=Boolean(a&&!working);
+    const resolve=canResolve(a);
+    clearTimeout(syncTimer);
+    if(waiting&&!resolve)syncTimer=setTimeout(syncCheckout,Math.max(1,a.sentAt+24000-Date.now()));
+    button.disabled=!enabled||working||Boolean(a);
+    button.textContent=working?"Enviando a cocina…":a?"Pedido sin confirmar":enabled?"Confirmar pedido":"Pedidos en línea aún no disponibles";
+    pendingPanel.hidden=!waiting;
+    pendingHome.hidden=!waiting;
+    pendingPanel.querySelector("[data-fiiller-attempt-text]").textContent=waiting?
+      (resolve?"No recibimos el folio para la recogida del "+pickupLabel(a.pickup)+". Puede que cocina ya tenga tu pedido. Verifica con Fiiller antes de intentar enviarlo de nuevo. Si pediste como invitado, consulta directamente al equipo.":
+      "Hay un envío en curso para la recogida del "+pickupLabel(a.pickup)+". Espera la confirmación antes de hacer otro pedido."):"";
+    pendingPanel.querySelector(".fiiller-pending-actions").hidden=!resolve;
+    const locked=working||Boolean(a);
+    const selectors=["#customer-fields","#customer-account","#fiiller-schedule-chips",
+      ...["pickup-date","pickup-time","notes"].map(id=>document.getElementById(id)?.closest("label")).filter(Boolean)];
+    document.querySelectorAll("#cart-lines [data-qty]").forEach(el=>el.disabled=locked);
+    for(const target of selectors){
+      const el=typeof target==="string"?document.querySelector(target):target;
+      if(el)el.inert=locked;
+    }
+  }
+  window.FiillerOrderEditingLocked=()=>working||Boolean(readAttempt());
+  function resolveAttempt(found){
+    const a=readAttempt();
+    if(!canResolve(a))return;
+    const now=readAttempt();
+    if(now?.id!==a.id)return;
+    // La confirmación manual no crea folio ni vuelve a enviar. Evita volver a comprar esa cesta.
+    if(found){
+      writeAttempt({id:a.id,tab:a.tab,resolved:true});
+      if(a.tab===cartTab)clearReviewedCart();
+    }else writeAttempt(null);
+    syncCheckout();
+    if(!found&&!button.disabled)button.focus();
+    else document.querySelector(".filler-cart-back")?.focus();
+    toast(found?"Pedido revisado. No enviamos otro.":"Puedes revisar tu carrito y volver a confirmar.");
+  }
+  pendingPanel.querySelector("[data-fiiller-found]").addEventListener("click",()=>resolveAttempt(true));
+  pendingPanel.querySelector("[data-fiiller-not-found]").addEventListener("click",()=>resolveAttempt(false));
+  function clearReviewedCart(){
+    state.cart={};state.extraSelections={};render();
+  }
+  window.addEventListener("storage",e=>{
+    if(e.key!==attemptKey)return;
+    try{
+      const a=JSON.parse(e.newValue||"null");
+      if(a?.resolved&&a.tab===cartTab)clearReviewedCart();
+    }catch{}
+    syncCheckout();
+  });
+  window.addEventListener("pageshow",syncCheckout);
   const status=(message,error=false)=>{
     banner.textContent=message;
     banner.hidden=!error;
@@ -26,8 +121,7 @@
     if(error&&loader)loader.hidden=true;
   };
   function block(message){
-    enabled=false;window.FillerOnlineActive=false;button.disabled=true;
-    button.textContent="Pedidos en línea aún no disponibles";
+    enabled=false;window.FillerOnlineActive=false;syncCheckout();
     document.body.classList.remove("fiiller-catalog-pending");
     document.body.classList.add("fiiller-catalog-error");
     if(catalogLoader)catalogLoader.hidden=true;
@@ -109,7 +203,7 @@
       if(state.category!=="Todos"&&state.category!=="Los más vendidos"&&!products.some(p=>p.cat===state.category))state.category="Todos";
       state.menu=products.map(i=>({...i,imageKey:local.get(i.id)?.imageKey||"",image:i.image||local.get(i.id)?.image||""}));
       // Revisión de carrito cuando el stock cambia remotamente.
-      for(const key of Object.keys(state.cart)){
+      if(!window.FiillerOrderEditingLocked())for(const key of Object.keys(state.cart)){
         const id=key.split("::")[0];
         const product=state.menu.find(x=>x.id===id);
         if(!product){delete state.cart[key];continue;}
@@ -117,9 +211,9 @@
         if(wanted>product.stock)state.cart[key]=Math.max(0,Number(state.cart[key])- (wanted-product.stock));
         if(!state.cart[key])delete state.cart[key];
       }
-      const draftInfo=consumePendingDraft();
+      const draftInfo=window.FiillerOrderEditingLocked()?null:consumePendingDraft();
       window.FillerOnlineActive = true;
-      enabled=true;button.disabled=working;button.textContent="Confirmar pedido";
+      enabled=true;syncCheckout();
       status("✓ Menú actualizado · Elige tus favoritos y recógelos en Fiiller Café");
       if(loader)loader.hidden=true;
       if(catalogLoader)catalogLoader.hidden=true;
@@ -241,7 +335,7 @@
     document.getElementById(id)?.addEventListener("input",clearCheckoutError);
   });
   async function checkout(){
-    if(!enabled||working)return;
+    if(!enabled||working||readAttempt()){syncCheckout();return;}
     clearCheckoutError();
     const customer=document.getElementById("customer-name").value.trim();
     const phone=document.getElementById("customer-phone").value.trim();
@@ -254,13 +348,36 @@
     if(pickupSelect.disabled || !pickupSelect.value)return showCheckoutError("Selecciona mañana para programar tu pedido, o elige un horario disponible.","pickup-time");
     const notes=document.getElementById("notes").value.trim();
     if(notes.length>500)return showCheckoutError("Las notas deben tener máximo 500 caracteres.","notes");
-    working=true;button.disabled=true;button.textContent="Enviando a cocina…";
+    const pickup=pickupSelect.value;
+    const submittedTomorrow=document.getElementById("pickup-date")?.value==="tomorrow";
+    const attempt={id:newId(),tab:cartTab,pickup,sentAt:Date.now(),uncertain:false};
+    let data;
+    working=true;
+    writeAttempt(attempt);
+    syncCheckout();
     try{
-      const data=await FillerCloud.placeOrder({
-        p_customer:customer,p_phone:phone,p_pickup:document.getElementById("pickup-time").value,
+      data=await FillerCloud.placeOrder({
+        p_customer:customer,p_phone:phone,p_pickup:pickup,
         p_notes:notes,
         p_lines:items.map(i=>({id:i.id,qty:i.qty,extras:(i.extras||[]).map(x=>x.id)}))
       });
+    }catch(error){
+      if(readAttempt()?.id===attempt.id){
+        writeAttempt(error?.orderOutcome==="rejected"?null:{...attempt,uncertain:true});
+      }
+      working=false;
+      syncCheckout();
+      if(error?.orderOutcome==="rejected"){
+        showCheckoutError("El pedido fue rechazado: "+(error?.message||"Revisa tu carrito e inténtalo de nuevo."));
+      }else{
+        pendingPanel.scrollIntoView({block:"nearest"});
+        pendingPanel.focus({preventScroll:true});
+        toast("Pedido sin confirmar. Revisa con Fiiller antes de reenviar.");
+      }
+      return;
+    }
+    if(readAttempt()?.id===attempt.id)writeAttempt(null);
+    try{
       // Guardar los datos de invitado SOLAMENTE después de que Supabase confirme el pedido.
       try{
         const customerSession=JSON.parse(localStorage.getItem("filler_customer_session_v1")||sessionStorage.getItem("filler_customer_session_v1")||"null");
@@ -271,7 +388,9 @@
       state.cart={};state.extraSelections={};
       render();
       const notice=document.getElementById("client-status");
-      notice.textContent="✓ Pedido "+data.code+" registrado para recoger el "+pickupSelect.value.replace(" "," a las ")+" h · Total confirmado $"+Number(data.total).toLocaleString("es-MX")+". ";
+      const totalConfirmed=data.total!==null&&data.total!==""&&Number.isFinite(Number(data.total));
+      const orderTotal=totalConfirmed?" · Total confirmado $"+Number(data.total).toLocaleString("es-MX"):"";
+      notice.textContent="✓ Pedido "+data.code+" registrado para recoger el "+pickupLabel(pickup)+orderTotal+". ";
       if(data.tracking_token && /^[0-9a-f-]{36}$/i.test(data.tracking_token)){
         try{localStorage.setItem("filler_last_tracking_v1",JSON.stringify({token:data.tracking_token,code:data.code}));}catch{}
         const link=document.createElement("a");
@@ -285,21 +404,27 @@
       notice.dataset.confirmed="true";
       notice.classList.add("show");
       const cartPanel=document.getElementById("filler-cart");
-      if(document.body.classList.contains("filler-cart-open"))cartPanel.scrollTo({top:0,behavior:"smooth"});
+      if(document.body.classList.contains("fiiller-drawer-open"))cartPanel.scrollTo({top:0,behavior:"smooth"});
       else notice.scrollIntoView({behavior:"smooth",block:"center"});
       notice.focus({preventScroll:true});
       refreshAlerts();
-      toast(document.getElementById("pickup-date")?.value==="tomorrow"?"¡Pedido programado para mañana!":"¡Pedido enviado a cocina!");
+      toast(submittedTomorrow?"¡Pedido programado para mañana!":"¡Pedido enviado a cocina!");
       // Pedido confirmado: una recarga fallida del catálogo no cambia su recepción.
       refresh().catch(error=>console.warn("No se pudo actualizar la vista después del pedido:",error));
-    }catch(error){
-      status("No se pudo confirmar el pedido: "+error.message,true);
-      showCheckoutError("El pedido no se envió: "+(error?.message||"Revisa tu conexión e inténtalo de nuevo."));
-    }finally{working=false;button.disabled=!enabled;button.textContent=enabled?"Confirmar pedido":"Pedidos en línea aún no disponibles";}
+    }finally{working=false;syncCheckout();}
   }
-  button.addEventListener("click",checkout);
-  enabled=false;window.FillerOnlineActive=false;button.disabled=true;
-  button.textContent="Confirmar pedido";banner.hidden=true;
+  button.addEventListener("click",()=>{
+    // La exclusión entre pestañas está disponible en navegadores con Web Locks.
+    if(navigator.locks?.request){
+      let didStartHere=false;
+      navigator.locks.request("fiiller-checkout-submit",{ifAvailable:true},lock=>{
+        if(!lock){syncCheckout();return;}
+        didStartHere=true;
+        return checkout();
+      }).catch(()=>{if(!didStartHere)void checkout();});
+    }else void checkout();
+  });
+  enabled=false;window.FillerOnlineActive=false;syncCheckout();banner.hidden=true;
   if(loader)loader.hidden=false;
   window.FillerCloudModeReady=true;
   // Centro de avisos: solo muestra el estado obtenido del enlace privado del pedido.
