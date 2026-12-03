@@ -49,7 +49,7 @@
     }
     return token();
   }
-  async function request(path,{method="GET",body=null,staff=false,prefer=null}={}) {
+  async function request(path,{method="GET",body=null,staff=false,prefer=null,signal}={}) {
     const auth = staff ? await token() : null;
     if (staff && !auth) throw new Error("Inicia sesión como personal autorizado.");
     const headers = { ...publicHeaders() };
@@ -58,11 +58,15 @@
     if (prefer) headers.Prefer=prefer;
     let response;
     try{
-      response = await fetch(BASE+"/rest/v1/"+path,{ method, headers, body:body===null?undefined:JSON.stringify(body),cache:"no-store" });
+      response = await fetch(BASE+"/rest/v1/"+path,{ method, headers, body:body===null?undefined:JSON.stringify(body),cache:"no-store",signal });
     }catch{ throw new Error("No se puede conectar a Supabase. Comprueba la conexión a internet."); }
     let payload = await response.text();
     try {payload = payload ? JSON.parse(payload):null} catch {}
-    if (!response.ok) throw new Error(payload?.message || payload?.hint || "Error de Supabase ("+response.status+")");
+    if (!response.ok) {
+      const error=new Error(payload?.message || payload?.hint || "Error de Supabase ("+response.status+")");
+      error.status=response.status;
+      throw error;
+    }
     return payload;
   }
   // Identificadores internos de Auth: no son contraseñas ni requieren correo al iniciar sesión.
@@ -162,13 +166,30 @@
     if (!Array.isArray(rows)||rows.length!==1)throw new Error("No se pudo confirmar el envío del mensaje.");
     return rows[0];
   }
+  // Safe reads only: a temporary disconnect must not leave the catalog blank.
+  // Never attach these retries to an order, a payment, or an account mutation.
+  async function publicMenuRows(path) {
+    for(let attempt=0;attempt<2;attempt++){
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),4000);
+      try{
+        const rows=await request(path,{signal:controller.signal});
+        if(!Array.isArray(rows))throw new Error("El servicio devolvió un catálogo no válido.");
+        return rows;
+      }catch(error){
+        const transient=!error.status||[408,500,502,503,504].includes(error.status);
+        if(attempt||!transient)throw error;
+      }finally{clearTimeout(timer);}
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+  }
   async function catalog() {
-    const rows=await request("filler_products?select=id,category,name,price,stock,image_url,active&active=eq.true&order=category.asc,name.asc");
+    const rows=await publicMenuRows("filler_products?select=id,category,name,price,stock,image_url,active&active=eq.true&order=category.asc,name.asc");
     const products=(rows||[]).map(i=>({id:i.id,cat:i.category,name:i.name,price:Number(i.price),stock:Number(i.stock),image:i.image_url||""}));
     return window.FiillerAvailability?.applyProducts(products)||products;
   }
   async function extras() {
-    const rows=await request("filler_extras?select=id,name,price,enabled&enabled=eq.true&order=name.asc");
+    const rows=await publicMenuRows("filler_extras?select=id,name,price,enabled&enabled=eq.true&order=name.asc");
     const items=(rows||[]).map(i=>({id:i.id,name:i.name,price:Number(i.price),enabled:true}));
     return window.FiillerAvailability?.applyExtras(items)||items;
   }

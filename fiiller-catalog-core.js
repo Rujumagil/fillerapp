@@ -38,20 +38,20 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
 }function fiillerMenuPermitido(i){const n=String(i.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const cat=String(i.cat||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(/hot\s*cakes?|panqueques?/.test(n))return false;if(window.FiillerAvailability?.isChilaquiles(i)||window.FiillerAvailability?.isDiscontinuedProduct(i))return false;return true;}function renderMenu(){const items=(state.category==="Todos"?state.menu:state.menu.filter(i=>i.cat===state.category)).filter(fiillerMenuPermitido);document.getElementById("menu-list").innerHTML=items.map(item=>{const available=item.stock-(state.cart[item.id]||0);const pic=item.image?`style="background-image:url('${item.image}');background-size:contain;background-position:center center;background-repeat:no-repeat;background-color:#fff"`:"";return `<article class="item"><div class="item-photo photo ${photoClass(item.cat)}" data-has-photo="${Boolean(item.image)}" data-photo-key="${item.imageKey||""}" ${pic}></div><h3>${item.name}</h3><div class="meta">${available>0?"Disponible":"Agotado"}</div><div class="price">${money(item.price)}</div><button ${available<=0?"disabled":""} data-add="${item.id}">${available<=0?"Agotado":"Agregar"}</button></article>`}).join("");FillerPhotos.applyImages(document.getElementById("menu-list"));document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)))}function addToCart(id){const item=itemById(id);if(!item||!fiillerMenuPermitido(item)||window.FiillerAvailability?.isChickenProduct(item))return toast("Este producto está agotado temporalmente.");if((state.cart[id]||0)>=item.stock)return toast("No hay mas existencia.");state.cart[id]=(state.cart[id]||0)+1;render()}function changeQty(id,d){const next=(state.cart[id]||0)+d;if(next<=0)delete state.cart[id];else state.cart[id]=next;render()}function cartItems(){return Object.entries(state.cart).filter(([id])=>{const product=itemById(id);if(!product||!fiillerMenuPermitido(product)){delete state.cart[id];return false;}return true;}).map(([id,qty])=>({...itemById(id),qty}))}function renderCart(){try{sessionStorage.setItem("filler_cart_v1",JSON.stringify(state.cart));}catch{}const items=cartItems();const qty=items.reduce((s,i)=>s+i.qty,0);const total=items.reduce((s,i)=>s+i.price*i.qty,0);document.getElementById("bubble-count").textContent=qty===1?"1 producto":qty+" productos";document.getElementById("bubble-total").textContent="Ver pedido · "+money(total);document.getElementById("order-bubble").classList.toggle("show",qty>0);document.getElementById("cart-lines").innerHTML=items.length?items.map(i=>`<div class="cart-line"><div><strong>${i.name}</strong><br><span>${money(i.price)} x ${i.qty}</span></div><div class="qty"><button class="secondary" data-qty="${i.id}" data-delta="-1">-</button><b>${i.qty}</b><button class="secondary" data-qty="${i.id}" data-delta="1">+</button></div></div>`).join(""):`<div class="empty">Tu pedido esta vacio.</div>`;document.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>changeQty(b.dataset.qty,Number(b.dataset.delta))));document.getElementById("cart-total").textContent=money(total)}function renderPickupTimes(){
       const select=document.getElementById("pickup-time");
       const dateSelect=document.getElementById("pickup-date");
-      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
       const part=k=>parts.find(x=>x.type===k)?.value||"";
       const today=part("year")+"-"+part("month")+"-"+part("day");
       const tomorrowDate=new Date(today+"T12:00:00Z");tomorrowDate.setUTCDate(tomorrowDate.getUTCDate()+1);
       const tomorrow=tomorrowDate.toISOString().slice(0,10);
-      const current=Number(part("hour"))*60+Number(part("minute"));
+      const current=Number(part("hour"))*60+Number(part("minute"))+Number(part("second"))/60;
       const selectedTomorrow=dateSelect?.value==="tomorrow";
       const target=selectedTomorrow?tomorrow:today;
       const slots=[], added=new Set();
       const addSlot=(minuteOfDay,delay=0)=>{
-        if(minuteOfDay<8*60||minuteOfDay>16*60+30)return;
+        if(minuteOfDay<8*60||minuteOfDay>16*60+30||minuteOfDay%30!==0)return;
         if(added.has(minuteOfDay)){
           const existing=slots.find(x=>x.minuteOfDay===minuteOfDay);
-          if(existing&&delay)existing.delay=delay;
+          if(existing&&delay&&!existing.delay)existing.delay=delay;
           return;
         }
         const hour=Math.floor(minuteOfDay/60),minute=minuteOfDay%60;
@@ -64,9 +64,9 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
           const value=hour*60+minute;
           if(selectedTomorrow||value>=current+10)addSlot(value);
         }
-        // Horarios exactos para recoger en 15, 20 o 30 minutos (no se redondean).
-        // No se ofrecen para mañana ni después del cierre de pedidos de hoy.
-        if(!selectedTomorrow)for(const delay of [15,20,30])addSlot(current+delay,delay);
+        // La cocina solo acepta :00 o :30. Los atajos muestran la hora real,
+        // redondeada hacia adelante, sin prometer una recogida más temprana.
+        if(!selectedTomorrow)for(const delay of [15,20,30])addSlot(Math.ceil((current+delay)/30)*30,delay);
       }
       const previous=select.value;
       // Mantener una selección rápida válida aunque los minutos del reloj avancen.
@@ -79,7 +79,7 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
         }
       }
       slots.sort((a,b)=>a.minuteOfDay-b.minuteOfDay);
-      const signature=target+"|"+slots.map(x=>x.value).join("|");
+      const signature=target+"|"+slots.map(x=>x.value+":"+x.delay).join("|");
       if(select.dataset.available===signature)return;
       select.dataset.available=signature;
       select.innerHTML=slots.length?slots.map(x=>'<option value="'+x.value+'"'+(x.delay?' data-quick-delay="'+x.delay+'"':'')+'>'+x.label+'</option>').join(""):'<option value="">Sin horarios hoy: elige mañana</option>';

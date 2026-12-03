@@ -14,8 +14,9 @@ function update(){
  for(const btn of quick){
   const opt=tomorrow?null:optionFor(btn.dataset.pickupDelay);
   btn.disabled=!opt;
+  btn.hidden=!opt;
   btn.setAttribute("aria-pressed",String(Boolean(opt&&time.value===opt.value)));
-  if(opt)btn.title="Recoger a las "+opt.label;
+  if(opt){btn.textContent="Recoger "+opt.label;btn.title="Recoger a las "+opt.label;}
   else btn.title=tomorrow?"Los atajos aplican únicamente a hoy":"Este horario ya no está disponible";
  }
  if(scheduled)scheduled.setAttribute("aria-pressed",String(tomorrow || !quick.some(btn=>btn.getAttribute("aria-pressed")==="true")));

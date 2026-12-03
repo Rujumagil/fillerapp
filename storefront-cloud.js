@@ -8,6 +8,7 @@
   const loader=document.getElementById("fiiller-cloud-connection");
   const catalogLoader=document.getElementById("fiiller-catalog-skeleton");
   const catalogError=document.getElementById("fiiller-catalog-error");
+  const retryCatalog=document.getElementById("fiiller-catalog-retry");
   loader?.after(banner);
   banner.setAttribute("role","status");
   banner.setAttribute("aria-live","polite");
@@ -93,7 +94,13 @@
     if(info.added){toast("Tu pedido está preparado. Abre «Ver pedido» cuando quieras confirmarlo.");}
     else toast("Revisa los productos disponibles del menú.");
   }
-  async function refresh(){
+  let catalogInFlight=null;
+  function refresh(){
+    if(catalogInFlight)return catalogInFlight;
+    catalogInFlight=refreshFromCloud().finally(()=>{catalogInFlight=null;});
+    return catalogInFlight;
+  }
+  async function refreshFromCloud(){
     try {
       const [products,extras]=await Promise.all([FillerCloud.catalog(),FillerCloud.extras()]);
       window.FillerCloudExtras=extras;
@@ -431,5 +438,11 @@
   loadCustomerAccount();
   window.addEventListener("pageshow",loadCustomerAccount);
   refresh();
-  setInterval(()=>{if(!working)refresh();},15000);
+  retryCatalog?.addEventListener("click",async()=>{
+    if(working)return;
+    retryCatalog.disabled=true;
+    try{await refresh();}finally{retryCatalog.disabled=false;}
+  });
+  window.addEventListener("online",()=>{if(!working)refresh();});
+  setInterval(()=>{if(!working&&!document.hidden)refresh();},15000);
 })();
