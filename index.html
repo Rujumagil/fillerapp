@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="fiiller-base.css?v=1">
 <link rel="stylesheet" href="fiiller-premium.css?v=5">
   <link rel="stylesheet" href="fiiller-conversion.css?v=1">
-  <link rel="stylesheet" href="fiiller-ux-v2.css?v=2">
+  <link rel="stylesheet" href="fiiller-ux-v2.css?v=3">
   <link rel="stylesheet" href="fiiller-app-experience.css?v=1">
   <link rel="stylesheet" href="fiiller-motion.css?v=1">
   <link rel="stylesheet" href="fiiller-checkout-v5.css?v=1">
@@ -45,6 +45,16 @@
       <article><span class="fiiller-highlights-icon" aria-hidden="true">☕</span><div class="fiiller-highlights-text"><strong>Tu café favorito</strong><span>Personaliza tu bebida</span></div></article>
     </section>
     <section class="fiiller-shop-start" id="comprar-rapido" aria-label="Buscar y explorar categorías de Fiiller Café">
+      <section class="fiiller-collection-day" id="fiiller-collection-day" aria-labelledby="fiiller-collection-title" hidden>
+        <div class="fiiller-collection-copy">
+          <h2 id="fiiller-collection-title">¿Cuándo recoges tu pedido?</h2>
+          <p id="fiiller-collection-hint" role="status"></p>
+        </div>
+        <div class="fiiller-collection-options" role="group" aria-label="Día de recolección">
+          <button type="button" data-collection-day="today" aria-pressed="true" aria-controls="pickup-date pickup-time">Hoy</button>
+          <button type="button" data-collection-day="tomorrow" aria-pressed="false" aria-controls="pickup-date pickup-time">Mañana</button>
+        </div>
+      </section>
        <div class="fiiller-shop-start__actions">
          <div class="filler-menu-search">
            <span aria-hidden="true">⌕</span>
@@ -90,6 +100,6 @@
   <script src="storefront-features.js?v=6" defer></script>
   <script src="promo-deeplink.js?v=1"></script>
   <script src="fiiller-conversion.js?v=4" defer></script>
-  <script src="fiiller-ux-v2.js?v=2" defer></script>
+  <script src="fiiller-ux-v2.js?v=3" defer></script>
 </body>
 </html>

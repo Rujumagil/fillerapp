@@ -151,3 +151,15 @@ body.fiiller-catalog-error #menu-list{display:none!important}
   #pedido .fiiller-family--complementos .filler-family-track{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fiiller-expand-complements{font-size:12px}
 }
+
+/* La fecha del menú y el carrito usan el mismo selector de recolección. */
+.fiiller-collection-day[hidden]{display:none!important}
+.fiiller-collection-day{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 14px;padding:14px 16px;border:1px solid #c6ded2;border-radius:16px;background:#f4faf6}
+.fiiller-collection-copy{min-width:0;flex:1 1 195px}
+.fiiller-collection-copy h2{margin:0 0 4px;font-size:1rem;line-height:1.25;color:#174a34}
+.fiiller-collection-copy p{margin:0;color:#36594c;font-size:.86rem;line-height:1.45}
+.fiiller-collection-options{display:flex;gap:7px;flex:0 1 auto}
+.fiiller-collection-options button{min-width:84px;min-height:44px;padding:7px 12px;border:1px solid #568570;border-radius:10px;background:#fff;color:#174a34;font:inherit;font-weight:700;cursor:pointer}
+.fiiller-collection-options button[aria-pressed="true"]{border-color:#126242;background:#126242;color:#fff}
+.fiiller-collection-options button:focus-visible{outline:3px solid #a95414;outline-offset:2px}
+@media(max-width:480px){.fiiller-collection-options{flex:1 0 100%}.fiiller-collection-options button{flex:1;min-width:0}}

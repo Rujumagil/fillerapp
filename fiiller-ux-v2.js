@@ -6,10 +6,39 @@ const date=$("pickup-date"),time=$("pickup-time"),buttons=$("fiiller-schedule-ch
 if(!date||!time||!buttons)return;
 const quick=[...buttons.querySelectorAll("[data-pickup-delay]")];
 const scheduled=buttons.querySelector("[data-pickup-schedule]");
+const collection=$("fiiller-collection-day");
+const collectionHint=$("fiiller-collection-hint");
+const dayButtons=collection?[...collection.querySelectorAll("[data-collection-day]")]:[];
+let collectionReady=false;
+function chooseCollectionDay(selected){
+ if(selected!=="today"&&selected!=="tomorrow" || date.value===selected)return;
+ date.value=selected;
+ date.dispatchEvent(new Event("change",{bubbles:true}));
+}
+function syncCollectionDay(){
+ if(!collection||!collectionHint||!time.dataset.available)return;
+ if(!collectionReady){
+  collectionReady=true;
+  // Default to tomorrow only on the first render, never while a person shops.
+  if(date.value==="today"&&time.disabled)chooseCollectionDay("tomorrow");
+  collection.hidden=false;
+ }
+ for(const button of dayButtons)button.setAttribute("aria-pressed",String(button.dataset.collectionDay===date.value));
+ const tomorrow=date.value==="tomorrow";
+ const label=time.value?time.options[time.selectedIndex]?.textContent?.trim():"";
+ const copy=time.disabled
+  ? (tomorrow?"Aún no hay horario para mañana.":"Ya no hay horarios para hoy. Elige Mañana para programar.")
+  : label ? "Recoges "+(tomorrow?"mañana":"hoy")+" a las "+label+"."
+  : "Recoges "+(tomorrow?"mañana":"hoy")+". Elige la hora en tu pedido.";
+ if(collectionHint.textContent!==copy)collectionHint.textContent=copy;
+}
+for(const button of dayButtons)button.addEventListener("click",()=>chooseCollectionDay(button.dataset.collectionDay));
+
 function optionFor(delay){
  return [...time.options].find(option=>Number(option.dataset.quickDelay)===Number(delay)&&option.dataset.quickDelay!=="");
 }
 function update(){
+ syncCollectionDay();
  const tomorrow=date.value==="tomorrow";
  for(const btn of quick){
   const opt=tomorrow?null:optionFor(btn.dataset.pickupDelay);
