@@ -22,14 +22,36 @@ syncLinks();
 let rows=[],loaded=false,lastSignature="";
 const esc=s=>String(s??"").slice(0,200);
 const safeImage=url=>typeof url==="string"&&!url.includes("\\")&&(/^(https:\/\/[^\s"'<>]+|assets\/[A-Za-z0-9_./-]+)$/.test(url));
+const individualPizzaPhotos=new Map([
+ ["mini-pizza-hawaiana","assets/mini-pizza-hawaiana.webp"],
+ ["mini-pizza-pepperoni","assets/mini-pizza-pepperoni.webp"],
+ ["mini-pizza-salchicha","assets/mini-pizza-salchicha.webp"]
+]);
+function isSharedPizzaPoster(url){
+ if(!safeImage(url))return false;
+ return url.split(/[?#]/,1)[0].endsWith("/promo-mini-pizzas-20261203.png");
+}
+function promoPhoto(r,product){
+ const saved=safeImage(r.image_url)?r.image_url:"";
+ const catalog=safeImage(product?.image)?product.image:"";
+ if(r.kind==="promotion"&&(!saved||isSharedPizzaPoster(saved))){
+  const dedicated=individualPizzaPhotos.get(String(r.product_id));
+  if(dedicated){
+   if(catalog&&!isSharedPizzaPoster(catalog))return {url:catalog};
+   return {url:dedicated,illustrative:true};
+  }
+ }
+ return {url:saved||catalog};
+}
 let promoPhotos=new Map();
 window.FiillerPromotionPhoto=id=>promoPhotos.get(String(id))||"";
 function refreshPromoPhotos(){
  const next=new Map();
  for(const r of rows){
-  if(r.kind!=="promotion"||!r.product_id||!safeImage(r.image_url))continue;
+  if(r.kind!=="promotion"||!r.product_id)continue;
   const id=String(r.product_id);
-  if(!next.has(id))next.set(id,r.image_url);
+  const {url}=promoPhoto(r,currentProducts().find(item=>String(item.id)===id));
+  if(url&&!next.has(id))next.set(id,url);
  }
  if(next.size===promoPhotos.size&&[...next].every(([id,url])=>promoPhotos.get(id)===url))return;
  promoPhotos=next;
@@ -52,24 +74,26 @@ function productFor(promo){
  return p;
 }
 const money=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(Number(n));
-function image(r,product){
- const url=safeImage(r.image_url)?r.image_url:(safeImage(product?.image)?product.image:null);
+function image(r,product,{url,illustrative}=promoPhoto(r,product)){
  if(!url)return null;
  const photo=make("img","fiiller-feature-photo");
- photo.src=url;photo.alt="Foto de "+esc(product?.name||r.title);
+ photo.src=url;photo.alt=(illustrative?"Imagen ilustrativa de ":"Foto de ")+esc(product?.name||r.title);
  photo.loading="lazy";photo.decoding="async";
  return photo;
 }
 function promoCard(r,p,featured=false){
  const card=make("article","fiiller-feature-card");
- const photo=image(r,p);
+ const media=promoPhoto(r,p);
+ const photo=image(r,p,media);
  if(photo){card.append(photo);card.classList.add("has-photo");}
+ if(media.illustrative)card.classList.add("fiiller-illustrated-promo");
  const body=make("div","fiiller-feature-text");
  const title=make("h3","",r.title||p.name);
  const desc=make("p","",r.description||p.name);
  if(featured)body.append(make("span","fiiller-feature-tag","En promoción"));
  const price=make("strong","fiiller-promo-price",money(p.price));
- body.append(title,desc,price);
+ body.append(title,desc);
+ if(media.illustrative)body.append(make("small","fiiller-promo-photo-note","Imagen ilustrativa"));
  const add=make("button","fiiller-feature-buy",featured?"Pedir":"+ Agregar");
  add.type="button";add.setAttribute("aria-label",(featured?"Pedir "+p.name+" desde novedades":"Elegir "+p.name+" desde la promoción"));
  add.addEventListener("click",()=>{
@@ -81,7 +105,9 @@ function promoCard(r,p,featured=false){
   // La misma ruta de menú valida extras, presentaciones, stock y precio en el checkout.
   document.dispatchEvent(new CustomEvent("fiiller:promo-product",{detail:{productId:fresh.id}}));
  });
- card.append(body,add);
+ const footer=make("div","fiiller-feature-footer");
+ footer.append(price,add);
+ card.append(body,footer);
  return card;
 }
 function comingCard(r){
@@ -112,6 +138,7 @@ function renderNews(validPromos,upcomingRows){
  newsSection.hidden=cards.length===0;
 }
 function update(){
+ if(loaded)refreshPromoPhotos();
  if(!loaded||!window.FillerOnlineActive){
   promoSection.hidden=true;comingSection.hidden=true;
   if(newsSection)newsSection.hidden=true;
@@ -148,7 +175,7 @@ async function load(){
   if(!res.ok)throw Error("Anuncios no disponibles");
   const data=await res.json();
   rows=Array.isArray(data)?data.filter(r=>r&&typeof r.title==="string"):[];
-  loaded=true;refreshPromoPhotos();update();
+  loaded=true;update();
  }catch{loaded=false;update();}
 }
 window.addEventListener("fiiller:catalog-ready",update);
