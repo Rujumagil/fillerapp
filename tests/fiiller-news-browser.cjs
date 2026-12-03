@@ -70,6 +70,11 @@ async function main(){
       return p.right<=b.left&&Math.abs((p.top+p.height/2)-(b.top+b.height/2))<3&&b.height>=44;
      });
      assert(layout,"El precio y Pedir deben alinearse horizontalmente, con un botón táctil");
+     const promos=await page.locator("#promociones .fiiller-feature-footer").evaluateAll(footers=>footers.every(el=>{
+      const p=el.querySelector("strong").getBoundingClientRect(),b=el.querySelector("button").getBoundingClientRect();
+      return p.right<=b.left&&Math.abs((p.top+p.height/2)-(b.top+b.height/2))<3&&b.height>=44;
+     }));
+     assert(promos,"La lista Ver promos debe mantener la misma alineación y altura del botón");
      assert.equal(await track.getByText("Imagen ilustrativa").count(),1);
      assert.equal(await page.locator("#promociones .fiiller-feature-card").count(),2);
      assert.equal(await page.locator("#proximos .fiiller-feature-card").count(),2);
