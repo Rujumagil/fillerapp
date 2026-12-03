@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#006241">
+<title>Existencias de Caja | Fiiller Café</title>
+<style>
+:root{color:#14392c;background:#f8f4eb;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1020px;margin:auto;padding:24px 18px 40px}h1,h2,h3,p{margin:0 0 9px}a{color:#075539;font-weight:750}header{margin:14px 0 22px}small,.help{color:#486459}section:not([hidden]),form{background:#fff;border:1px solid #dedfd4;border-radius:16px;padding:16px;margin-bottom:12px}#stock-panel{background:transparent;border:0;padding:0}
+button,input,select{font:inherit;min-height:44px;border-radius:9px;padding:7px 10px}button{background:#006241;border:1px solid #005b3f;color:#fff;font-weight:750;cursor:pointer}button[aria-pressed=true]{background:#103b2c;border-color:#103b2c}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#edf3ec;color:#174934;border:1px solid #bbd0c1}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a95920;outline-offset:2px}input,select{border:1px solid #b8c7be;background:white;color:inherit;width:100%}label{display:grid;gap:4px;font-weight:650}fieldset{border:0;margin:0;padding:0}.bar,.row,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.bar label{flex:1 1 260px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.list{list-style:none;padding:0;margin:9px 0 0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e8ebe2}.status{font-size:13px;color:#4d695b}.paused,.zero{color:#8b430f;font-weight:800}.qty{white-space:nowrap;font-variant-numeric:tabular-nums;color:#004b35}.error{color:#8c2921;font-weight:750}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:9px}.reason{margin-bottom:12px}.draft{border-left:4px solid #d7843a}.history li{display:block}.history p{margin:3px 0;color:#486459}.history time{font-size:12px;color:#486459}[hidden]{display:none!important}
+@media(max-width:530px){main{padding:16px 12px 32px}.list li{grid-template-columns:minmax(0,1fr) auto;gap:6px}.list li button{grid-column:2}.form-grid{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+</head>
+<body><main>
+<a href="./caja.html">← Volver a Caja</a>
+<header><h1>Existencias de Caja</h1><p class="help">Control interno de piezas disponibles e insumos de almacén.</p></header>
+<section id="stock-access"><p id="stock-access-message" role="status">Verificando acceso de Caja…</p><a href="./caja.html">Entrar desde Caja</a></section>
+<section id="stock-panel" hidden>
+<section aria-label="Filtrar existencias">
+<div class="tabs" role="group" aria-label="Tipo de existencias"><button id="stock-products" type="button" aria-pressed="true">Platillos y productos</button><button id="stock-ingredients" type="button" class="secondary" aria-pressed="false">Insumos</button></div>
+<div class="bar"><label>Buscar por nombre o categoría<input id="stock-search" type="search" autocomplete="off"></label><button id="stock-refresh" class="secondary" type="button">Actualizar</button></div>
+<p id="stock-help" class="help"></p>
+</section>
+<p id="stock-status" role="status" aria-live="polite"></p>
+<form id="stock-adjust" hidden>
+<h2 id="stock-selected"></h2><p id="stock-preview" role="status"></p>
+<fieldset id="stock-fields">
+<div class="form-grid"><label>Movimiento<select id="stock-action"><option value="add">Sumar</option><option value="remove">Restar</option><option value="pause">Pausar venta</option><option value="resume">Reactivar venta</option></select></label>
+<label id="stock-amount-label">Cantidad<input id="stock-amount" type="number" min="1" max="1000000" step="1" value="1" required></label></div>
+<label class="reason">Motivo<input id="stock-reason" autocomplete="off" minlength="3" maxlength="180" placeholder="Ej. reposición o merma" required></label>
+</fieldset>
+<div class="actions"><button id="stock-cancel" type="button" class="secondary">Cancelar</button><button id="stock-save" type="submit">Registrar ajuste</button></div>
+</form>
+<section id="stock-unconfirmed" class="draft" hidden><h2>Ajuste sin confirmar</h2><p id="stock-retry-detail"></p><button id="stock-retry" type="button">Verificar el mismo ajuste</button></section>
+<section aria-labelledby="stock-list-label"><h2 id="stock-list-label">Platillos y productos</h2><ul id="stock-list" class="list"></ul></section>
+<section aria-labelledby="stock-history-label"><h2 id="stock-history-label">Movimientos de Caja</h2><p class="help">Últimos 25 ajustes registrados en esta pantalla.</p><ul class="list history" id="stock-history"></ul></section>
+</section>
+</main><script src="./filler-cloud.js?v=57"></script><script src="./fiiller-caja-existencias.js?v=1"></script></body>
+</html>
