@@ -6,12 +6,15 @@
 const endpoint="https://qwxydjotwhniahaovrff.supabase.co/rest/v1/filler_storefront_features";
 const key="sb_publishable_17NekbDHp_ssL_Pf-CnqPg_v0acxqn3";
 const $=id=>document.getElementById(id);
-const promoSection=$("promociones"),comingSection=$("proximos");
+const promoSection=$("promociones"),comingSection=$("proximos"),newsSection=$("novedades");
+const newsTrack=$("fiiller-news-track");
 if(!promoSection||!comingSection)return;
 promoSection.hidden=true;comingSection.hidden=true;
 const promoLinks=[...document.querySelectorAll('a[href="#promociones"]')];
 const comingLinks=[...document.querySelectorAll('a[href="#proximos"]')];
+const newsLinks=[...document.querySelectorAll('a[href="#novedades"]')];
 const syncLinks=()=>{
+ newsLinks.forEach(link=>link.hidden=!newsSection||newsSection.hidden);
  promoLinks.forEach(link=>link.hidden=promoSection.hidden);
  comingLinks.forEach(link=>link.hidden=comingSection.hidden);
 };
@@ -57,17 +60,18 @@ function image(r,product){
  photo.loading="lazy";photo.decoding="async";
  return photo;
 }
-function promoCard(r,p){
+function promoCard(r,p,featured=false){
  const card=make("article","fiiller-feature-card");
  const photo=image(r,p);
  if(photo){card.append(photo);card.classList.add("has-photo");}
  const body=make("div","fiiller-feature-text");
  const title=make("h3","",r.title||p.name);
  const desc=make("p","",r.description||p.name);
+ if(featured)body.append(make("span","fiiller-feature-tag","En promoción"));
  const price=make("strong","fiiller-promo-price",money(p.price));
  body.append(title,desc,price);
- const add=make("button","fiiller-feature-buy","+ Agregar");
- add.type="button";add.setAttribute("aria-label","Elegir "+p.name+" desde la promoción");
+ const add=make("button","fiiller-feature-buy",featured?"Pedir":"+ Agregar");
+ add.type="button";add.setAttribute("aria-label",(featured?"Pedir "+p.name+" desde novedades":"Elegir "+p.name+" desde la promoción"));
  add.addEventListener("click",()=>{
   const fresh=productFor(r);
   if(!fresh||!window.FillerOnlineActive){
@@ -90,13 +94,40 @@ function comingCard(r){
  card.append(photo,body);
  return card;
 }
+function renderNews(validPromos,upcomingRows){
+ if(!newsSection||!newsTrack)return;
+ const cards=[];
+ // Siempre dar espacio visual a los dos tipos de novedades cuando existen.
+ // Los enlaces del escaparate llevan a las colecciones completas.
+ if(validPromos.length){
+  const first=validPromos[0];
+  cards.push(promoCard(first.r,first.p,true));
+ }
+ cards.push(...upcomingRows.slice(0,validPromos.length?2:3).map(comingCard));
+ for(const {r,p} of validPromos.slice(1)){
+  if(cards.length===3)break;
+  cards.push(promoCard(r,p,true));
+ }
+ newsTrack.replaceChildren(...cards);
+ newsSection.hidden=cards.length===0;
+}
 function update(){
- if(!loaded||!window.FillerOnlineActive){promoSection.hidden=true;comingSection.hidden=true;syncLinks();return;}
+ if(!loaded||!window.FillerOnlineActive){
+  promoSection.hidden=true;comingSection.hidden=true;
+  if(newsSection)newsSection.hidden=true;
+  lastSignature="";
+  syncLinks();return;
+ }
  const validPromos=rows.filter(r=>r.kind==="promotion").map(r=>({r,p:productFor(r)})).filter(x=>x.p);
- const upcoming=rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url)).map(comingCard).filter(Boolean);
- const signature=JSON.stringify({promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.r.image_url,x.p.price,x.p.stock]),upcoming:rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url)).map(r=>[r.title,r.image_url])});
+ const upcomingRows=rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url));
+ const signature=JSON.stringify({
+  promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.r.description,x.r.image_url,x.p.image,x.p.price,x.p.stock]),
+  upcoming:upcomingRows.map(r=>[r.title,r.description,r.image_url])
+ });
  if(signature===lastSignature)return;
  lastSignature=signature;
+ const upcoming=upcomingRows.map(comingCard);
+ renderNews(validPromos,upcomingRows);
  const grid=promoSection.querySelector(".fiiller-discovery-grid");
  if(grid)grid.replaceChildren(...validPromos.map(x=>promoCard(x.r,x.p)));
  promoSection.hidden=validPromos.length===0;
@@ -118,7 +149,7 @@ async function load(){
   const data=await res.json();
   rows=Array.isArray(data)?data.filter(r=>r&&typeof r.title==="string"):[];
   loaded=true;refreshPromoPhotos();update();
- }catch{loaded=false;promoSection.hidden=true;comingSection.hidden=true;syncLinks();}
+ }catch{loaded=false;update();}
 }
 window.addEventListener("fiiller:catalog-ready",update);
 load();
