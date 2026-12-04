@@ -23,7 +23,7 @@
     "licuado-de-lecho-con-chocolate-1792010613542-188": ["licuado-chocolate-recorte-v1","salvia"],
     "rojos-con-huevo": ["chilaquiles-rojos-huevo-recorte-v1","crema"],
     "verdes-con-huevo": ["chilaquiles-verdes-huevo-recorte-v1","crema"],
-    "verdes-con-pollo": ["chilaquiles-verdes-pollo-recorte-v1","crema"],
+    "verdes-con-pollo": ["chilaquiles-verdes-pollo-recorte-v2","crema"],
     "coctel-fruta": ["coctel-fruta-recorte-v1","salvia"],
     "parfait": ["parfait-recorte-v1","crema"],
     "chilaquiles-rojos-sencillos": ["chilaquiles-rojos-sencillos-recorte-v1","crema"],
