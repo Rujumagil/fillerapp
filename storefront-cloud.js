@@ -199,9 +199,9 @@
       const [products,extras]=await Promise.all([FillerCloud.catalog(),FillerCloud.extras()]);
       window.FillerCloudExtras=extras;
       if(!products.length) {block("El menú de la nube aún no está configurado. Estamos preparando los pedidos entre dispositivos.");return;}
-      const local=new Map(state.menu.map(i=>[i.id,i]));
       if(state.category!=="Todos"&&state.category!=="Los más vendidos"&&!products.some(p=>p.cat===state.category))state.category="Todos";
-      state.menu=products.map(i=>({...i,imageKey:local.get(i.id)?.imageKey||"",image:i.image||local.get(i.id)?.image||""}));
+      // El menú público usa la ficha compartida, no fotografías antiguas de este navegador.
+      state.menu=products;
       // Revisión de carrito cuando el stock cambia remotamente.
       if(!window.FiillerOrderEditingLocked())for(const key of Object.keys(state.cart)){
         const id=key.split("::")[0];

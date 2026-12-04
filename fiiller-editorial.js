@@ -17,12 +17,8 @@
     ["ensalada-pollo","Ensalada de pollo","ensalada-pollo-1793117794214-wdegco.jpg"],
     ["jugo-naranja","Jugo de naranja","jugo-naranja-1793373978891-wekq11.jpg"]
   ];
-  const displayPhoto=p=>{
-    const curated=window.FiillerVintagePhoto?.(p?.id)?.url;
-    if(curated)return curated;
-    const src=p?.image||p?.coverImage;
-    return typeof src==="string"&&!src.includes("\\")&&/^(https:\/\/[^\s"'<>]+|(?:\.\/)?assets\/[A-Za-z0-9_./-]+)$/.test(src)?src:"";
-  };
+  const safePhoto=src=>typeof src==="string"&&!src.includes("\\")&&/^(https:\/\/[^\s"'<>]+|(?:\.\/)?assets\/[A-Za-z0-9_./-]+)$/.test(src)?src:"";
+  const displayPhoto=p=>safePhoto(p?.image)||window.FiillerVintagePhoto?.(p?.id)?.url||safePhoto(p?.coverImage);
   const price=new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2,minimumFractionDigits:0});
   let selectedId="",products=[],signature="";
   const visibleProducts=()=>Array.isArray(state?.menu)?state.menu:[];
