@@ -50,5 +50,15 @@ test("today closes at 16:00 but tomorrow keeps scheduled half-hours",()=>{
 });
 test("quick controls show the actual time, not a promise of fifteen minutes",()=>{
  assert.match(raw("fiiller-ux-v2.js"),/btn\.textContent="Recoger "\+opt\.label/);
- assert.match(raw("index.html"),/fiiller-catalog-core\.js\?v=4/);
+ const version=raw("index.html").match(/fiiller-catalog-core\.js\?v=\d+/)?.[0];
+ assert.ok(version);
+ assert.ok(raw("sw.js").includes("./"+version));
+});
+test("a valid time is offered but never preselected in checkout",()=>{
+ for(const day of ["today","tomorrow"]){
+  const {slot,options}=rendered("2026-12-03T17:30:00Z",{day});
+  assert.ok(options.length);
+  assert.equal(slot.value,"");
+  assert.match(slot.innerHTML,/<option value="" disabled>Elige un horario<\/option>/);
+ }
 });

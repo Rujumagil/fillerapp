@@ -19,7 +19,10 @@ function update(){
   if(opt){btn.textContent="Recoger "+opt.label;btn.title="Recoger a las "+opt.label;}
   else btn.title=tomorrow?"Los atajos aplican únicamente a hoy":"Este horario ya no está disponible";
  }
- if(scheduled)scheduled.setAttribute("aria-pressed",String(tomorrow || !quick.some(btn=>btn.getAttribute("aria-pressed")==="true")));
+ if(scheduled){
+  scheduled.hidden=tomorrow||!time.disabled;
+  scheduled.setAttribute("aria-pressed","false");
+ }
 }
 buttons.addEventListener("click",event=>{
  const btn=event.target.closest("button");

@@ -74,3 +74,34 @@
 #fiiller-pending-checkout a{color:#07543a;font-weight:800}
 .fiiller-pending-actions:not([hidden]){display:grid;gap:8px;margin-top:12px}
 .fiiller-pending-actions button{min-height:44px}
+
+/* El pedido se completa en una sola vista: recolección, contacto y opcionales. */
+#filler-cart .filler-cart-header h2,#filler-cart .fiiller-checkout-section h3{
+  font-family:Georgia,"Times New Roman",serif;color:#392a21;
+}
+#filler-cart .fiiller-checkout-section{
+  padding:12px;border:1px solid #ded2bd;border-radius:12px;background:#fffaf0;margin:3px 0;
+}
+#filler-cart .fiiller-checkout-section h3{font-size:19px;line-height:1.1;margin:0 0 10px}
+#filler-cart .fiiller-checkout-pickup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:end}
+#filler-cart .fiiller-checkout-pickup-fields label{margin:0 0 4px}
+#filler-cart .fiiller-checkout-pickup-fields select{width:100%;margin:0}
+#filler-cart #pickup-help{margin-top:7px}
+#filler-cart #customer-account{
+  display:block!important;margin:0 0 9px!important;padding:0!important;background:transparent!important;
+  border:0!important;box-shadow:none;font-size:12px!important;color:#4e6553;line-height:1.4
+}
+#filler-cart #customer-account a{display:inline!important;padding:0!important;color:#2f533a;font-size:inherit!important;text-underline-offset:2px}
+#filler-cart .fiiller-checkout-inline-action{
+  border:0;background:none;color:#2f533a;min-height:40px;padding:3px 0;text-decoration:underline;text-underline-offset:2px;font-size:12px
+}
+#filler-cart #checkout-suggestions{display:block;background:#f4f0e5;border-color:#e0d5c1}
+#filler-cart #checkout-suggestions[hidden]{display:none!important}
+#filler-cart #checkout-suggestions summary{cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:33px;font-weight:800;color:#365140;list-style:none}
+#filler-cart #checkout-suggestions summary::-webkit-details-marker{display:none}
+#filler-cart #checkout-suggestions summary::after{content:"+";font-size:1.25rem;line-height:1}
+#filler-cart #checkout-suggestions[open] summary::after{content:"−"}
+#filler-cart #checkout-suggestion-items{margin-top:8px}
+#filler-cart:not(.cart-has-items)>.fiiller-checkout-section{display:none!important}
+#filler-cart #send-order{background:#3b2a20;color:#fff8eb;border-radius:999px}
+@media(max-width:355px){#filler-cart .fiiller-checkout-pickup-fields{grid-template-columns:1fr}}
