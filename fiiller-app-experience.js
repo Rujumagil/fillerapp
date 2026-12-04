@@ -3,7 +3,8 @@
  */
 (()=>{
  "use strict";
- let view="home";
+ const routeFor=hash=>hash==="#favoritos"?"favorites":/^#(?:menu|menu-list|comprar-rapido|pedido)$/.test(hash)?"menu":"home";
+ let view=routeFor(location.hash);
  let visible=8;
  const pageSize=8;
  const $=id=>document.getElementById(id);
@@ -38,10 +39,11 @@
    all.hidden=view!=="home"||searching;
  }
  function updateNav(){
+   document.body.dataset.fiillerScreen=view==="home"?"home":"menu";
    document.querySelectorAll("[data-fiiller-view]").forEach(el=>{
      const active=el.dataset.fiillerView===view;
-     el.classList.toggle("is-active",active);
-     if(active)el.setAttribute("aria-current","page");
+     el.classList.toggle("is-active",active||el.dataset.fiillerView==="menu"&&view==="category");
+     if(active||el.dataset.fiillerView==="menu"&&view==="category")el.setAttribute("aria-current","page");
      else el.removeAttribute("aria-current");
    });
  }
@@ -56,6 +58,16 @@
      const target=next==="home"?$("inicio"):$("comprar-rapido");
      target?.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});
    }
+ }
+ function navigate(next){
+   const hash=next==="home"?"#inicio":next==="favorites"?"#favoritos":"#menu";
+   if(location.hash!==hash&&!history.state?.fillerCartOpen)history.pushState(null,"",hash);
+   setView(next);
+ }
+ function syncRoute(){
+   if(location.hash==="#carrito")return;
+   const next=routeFor(location.hash);
+   if(view!==next)setView(next,{scroll:false});
  }
  function more(){
    visible+=pageSize;
@@ -82,19 +94,21 @@
      if(search?.value){search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));}
      if(nav.dataset.fiillerView==="favorites"&&!window.FiillerFavoriteIds?.signedIn()){
        // Se puede consultar la vista; allí se ofrece entrar a Mi Fiiller.
-       setView("favorites");
+       navigate("favorites");
        return;
      }
-     setView(nav.dataset.fiillerView);
+     navigate(nav.dataset.fiillerView);
      return;
    }
    if(event.target.closest("[data-fiiller-view-all]")){
-     event.preventDefault();setView("menu");
+     event.preventDefault();navigate("menu");
    }
  });
  window.addEventListener("fiiller:favorites-updated",()=>{
    if(view==="favorites"&&typeof renderMenu==="function")renderMenu();
  });
  window.addEventListener("pageshow",updateNav);
+ window.addEventListener("hashchange",syncRoute);
+ window.addEventListener("popstate",syncRoute);
  updateHead();updateNav();
 })();

@@ -52,19 +52,6 @@
   favorite.addEventListener("click",()=>{if(selectedId)window.FiillerFavoriteIds?.toggle(selectedId,favorite);});
   $("fe-prev").addEventListener("click",()=>step(-1));
   $("fe-next").addEventListener("click",()=>step(1));
-  document.querySelectorAll("[data-fiiller-edition]").forEach(b=>b.addEventListener("click",()=>{
-    const input=$("filler-product-search");if(!input)return;
-    input.value="";
-    input.dispatchEvent(new Event("input",{bubbles:true}));
-    if(b.dataset.fiillerEdition==="drinks"){
-      state.category="Bebidas frías";
-      window.FiillerAppExperience?.setView("category");
-    }else{
-      window.FiillerAppExperience?.setView("menu");
-      input.value="pizz";
-      input.dispatchEvent(new Event("input",{bubbles:true}));
-    }
-  }));
   const more=$("fe-more-dialog");
   $("fe-more").addEventListener("click",()=>more.showModal());
   $("fe-more-pickup").addEventListener("click",()=>{

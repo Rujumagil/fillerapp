@@ -68,3 +68,16 @@
   .fe-copy{padding-inline:29px}.fe-teasers button{grid-template-columns:32px minmax(0,1fr);gap:4px}
   .fe-teasers img{width:32px;height:32px}.fe-teaser-arrow{display:none}
 }
+
+/* Inicio is just the cover and published news. Keep the fixed cart mounted on both screens. */
+.fiiller-vintage[data-fiiller-screen="home"] :is(
+  #comprar-rapido,#menu>.fiiller-app-heading,#fiiller-catalog-skeleton,#fiiller-catalog-error,
+  #pedido>#filters,#pedido>#menu-list,#pedido>.fiiller-vintage-summary,.fiiller-highlights,.fiiller-install-footer,.fiiller-contact-footer
+){display:none!important}
+.fiiller-vintage[data-fiiller-screen="home"] #pedido.order-layout{display:block!important;margin:0;padding:0;min-height:0}
+.fiiller-vintage[data-fiiller-screen="home"] #menu{margin:0;padding:0;min-height:0}
+.fiiller-vintage[data-fiiller-screen="menu"] :is(#inicio,#fiiller-home-news){display:none!important}
+#fiiller-home-news :is(#promociones,#proximos):not(:target){display:none!important}
+.fe-home-menu{display:inline-flex;justify-content:center;align-items:center;min-height:44px;justify-self:center;padding:5px 16px;border-radius:9px;color:#314333;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.fe-home .fe-grid{grid-template-columns:minmax(0,1fr)}
+.fe-home{max-width:760px}

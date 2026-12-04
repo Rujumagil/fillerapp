@@ -92,7 +92,7 @@ function promoCard(r,p,featured=false){
  const body=make("div","fiiller-feature-text");
  const title=make("h3","",r.title||p.name);
  const desc=make("p","",r.description||p.name);
- if(featured)body.append(make("span","fiiller-feature-tag","En promoción"));
+ if(featured)body.append(make("span","fiiller-feature-tag",isNew(r)?"Nuevo":"En promoción"));
  const price=make("strong","fiiller-promo-price",money(p.price));
  body.append(title,desc);
  if(media.illustrative)body.append(make("small","fiiller-promo-photo-note","Imagen ilustrativa"));
@@ -122,19 +122,20 @@ function comingCard(r){
  card.append(photo,body);
  return card;
 }
+const isNew=r=>/\b(nuevo|nueva|novedad|lanzamiento)\b/i.test(String(r.eyebrow||"")) || /\bya lleg(?:ó|aron)(?:$|[^\p{L}])/iu.test(String(r.title||""));
 function renderNews(validPromos,upcomingRows){
  if(!newsSection||!newsTrack)return;
  const cards=[];
- // Siempre dar espacio visual a los dos tipos de novedades cuando existen.
- // Los enlaces del escaparate llevan a las colecciones completas.
- if(validPromos.length){
-  const first=validPromos[0];
-  cards.push(promoCard(first.r,first.p,true));
- }
- cards.push(...upcomingRows.slice(0,validPromos.length?2:3).map(comingCard));
- for(const {r,p} of validPromos.slice(1)){
+ const types=[validPromos.find(x=>isNew(x.r)),validPromos.find(x=>!isNew(x.r))].filter(Boolean);
+ for(const item of types)cards.push(promoCard(item.r,item.p,true));
+ if(upcomingRows.length)cards.push(comingCard(upcomingRows[0]));
+ for(const item of validPromos){
   if(cards.length===3)break;
-  cards.push(promoCard(r,p,true));
+  if(!types.includes(item))cards.push(promoCard(item.r,item.p,true));
+ }
+ for(const row of upcomingRows.slice(1)){
+  if(cards.length===3)break;
+  cards.push(comingCard(row));
  }
  newsTrack.replaceChildren(...cards);
  newsSection.hidden=cards.length===0;
@@ -150,7 +151,7 @@ function update(){
  const validPromos=rows.filter(r=>r.kind==="promotion").map(r=>({r,p:productFor(r)})).filter(x=>x.p);
  const upcomingRows=rows.filter(r=>r.kind==="upcoming"&&safeImage(r.image_url));
  const signature=JSON.stringify({
-  promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.r.description,x.r.image_url,x.p.image,x.p.price,x.p.stock]),
+  promos:validPromos.map(x=>[x.r.product_id,x.r.title,x.r.description,x.r.eyebrow,x.r.image_url,x.p.image,x.p.price,x.p.stock]),
   upcoming:upcomingRows.map(r=>[r.title,r.description,r.image_url])
  });
  if(signature===lastSignature)return;
