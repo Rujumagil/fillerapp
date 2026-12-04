@@ -179,3 +179,15 @@
 @media(max-width:740px) {
   .fiiller-vintage #inicio.hero .hero-visual { height:auto!important; aspect-ratio: 3/2; }
 }
+
+/* Madera clara y discreta: un fondo común sin alterar las fotos del producto. */
+.fiiller-vintage #pedido .fiiller-app-family .item-media:has(>.item-photo[data-has-photo="true"][data-vintage-tone="madera"]),
+.fiiller-vintage .fx-classic-photo[data-vintage-tone="madera"]{
+  background-color:#eee2cc;
+  background-image:
+    linear-gradient(105deg,#fff6e4aa 0%,#fff6e400 75%),
+    repeating-linear-gradient(5deg,#a87d4a13 0 1px,transparent 1px 7px,#fff4da70 7px 8px,transparent 8px 19px),
+    repeating-linear-gradient(1deg,transparent 0 38px,#c39b651f 38px 39px,transparent 39px 68px);
+  border-radius:8px;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="madera"]{background-color:transparent!important}
