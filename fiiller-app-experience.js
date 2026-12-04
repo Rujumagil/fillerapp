@@ -78,6 +78,8 @@
    const nav=event.target.closest("[data-fiiller-view]");
    if(nav){
      event.preventDefault();
+     const search=$("filler-product-search");
+     if(search?.value){search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));}
      if(nav.dataset.fiillerView==="favorites"&&!window.FiillerFavoriteIds?.signedIn()){
        // Se puede consultar la vista; allí se ofrece entrar a Mi Fiiller.
        setView("favorites");
