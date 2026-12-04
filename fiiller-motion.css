@@ -79,3 +79,8 @@
  .fiiller-slider-meter-fill{transition:none!important}
  #filler-nav-cart-count.fiiller-bump,.order-bubble.fiiller-bump{animation:none!important}
 }
+
+/* Las existencias se refrescan sin repetir la animación de entrada del menú. */
+#pedido #menu-list.fiiller-background-refresh :is(.item,.fiiller-reveal){
+  animation:none!important;opacity:1!important;transform:none!important;transition:none!important;
+}

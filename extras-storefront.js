@@ -328,9 +328,29 @@
       return { ...item, key, qty: Number(qty), extras, unitPrice: Number(item.price) + extras.reduce((s, x) => s + Number(x.price || 0), 0) };
     }).filter(Boolean);
   };
-  renderMenu = function() {
+  renderMenu = function(options) {
     const menu = document.getElementById("menu-list");
     if (!menu) return;
+    const backgroundRefresh=options?.backgroundRefresh===true;
+    const savedSizes=new Map();
+    const viewAnchors=new Map();
+    let focusedSize="";
+    if(backgroundRefresh){
+      const offset=document.querySelector("header")?.getBoundingClientRect().bottom||0;
+      for(const card of menu.querySelectorAll("[data-menu-product]")){
+        const id=card.dataset.menuProduct;
+        const size=card.querySelector("[data-coffee-size]");
+        if(size){
+          savedSizes.set(id,size.value);
+          if(size===document.activeElement)focusedSize=id;
+        }
+        if(window.scrollY>1){
+          const box=card.getBoundingClientRect();
+          if(box.bottom>offset&&box.top<innerHeight)viewAnchors.set(id,box.top);
+        }
+      }
+    }
+    menu.classList.toggle("fiiller-background-refresh",backgroundRefresh);
     const ux=window.FiillerAppExperience;
     const view=ux?.getView()||"home";
     const searchActive=view!=="favorites"&&Boolean(searchQuery);
@@ -444,7 +464,7 @@
       const displayPrice = prices.length ? Math.min(...prices) : Number(selected.price);
       const sizeSelector = variants ? '<div class="fx-size-picker"><label for="size-' + esc(selected.id) + '">Elige tu tamaño</label><select id="size-' + esc(selected.id) + '" data-coffee-size aria-label="Tamaño de ' + esc(item.name) + '">' + variants.map(v => '<option value="' + esc(v.id) + '" data-price="' + Number(v.price) + '" data-stock="' + Math.max(0,Number(v.stock)-reserved(v.id)) + '"' + (v.id===selected.id?' selected':'') + (Number(v.stock)-reserved(v.id)<=0?' disabled':'') + '>' + v.sizeOz + ' oz · ' + money(Number(v.price)) + (Number(v.stock)-reserved(v.id)<=0?' · Agotado':'') + '</option>').join('') + '</select></div>' : '';
       const badge='<span class="item-stock-badge ' + stockClass + '">' + stockLabel + '</span>';
-      return '<article class="item"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(breadTone(item) || breadTone(selected) || visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Pedir ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
+      return '<article class="item" data-menu-product="' + esc(item.id) + '"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(breadTone(item) || breadTone(selected) || visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Pedir ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
     }
 
     // Mantener la posición del carrusel cuando se actualiza el carrito o el stock.
@@ -515,6 +535,26 @@
       badge.textContent = stock <= 0 ? "Agotado" : "Disponible";
       badge.className = "item-stock-badge " + (stock<=0?"sold-out":stock<=5?"low":"");
     }));
+    if(backgroundRefresh&&(savedSizes.size||viewAnchors.size)){
+      let newAnchor=null;
+      for(const card of menu.querySelectorAll("[data-menu-product]")){
+        const id=card.dataset.menuProduct;
+        const size=card.querySelector("[data-coffee-size]");
+        const prior=savedSizes.get(id);
+        if(size&&prior&&[...size.options].some(option=>option.value===prior&&!option.disabled)){
+          if(size.value!==prior){
+            size.value=prior;
+            size.dispatchEvent(new Event("change"));
+          }
+          if(id===focusedSize)size.focus({preventScroll:true});
+        }
+        if(!newAnchor&&viewAnchors.has(id))newAnchor=card;
+      }
+      if(newAnchor){
+        const delta=newAnchor.getBoundingClientRect().top-viewAnchors.get(newAnchor.dataset.menuProduct);
+        if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:"instant"});
+      }
+    }
     menu.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => addToCart(b.dataset.add)));
     window.dispatchEvent(new CustomEvent("fiiller:menu-rendered",{
       detail:{view,sliderCount:menu.querySelectorAll("[data-fiiller-slider]").length}
