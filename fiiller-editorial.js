@@ -3,7 +3,10 @@
   "use strict";
   const $=id=>document.getElementById(id);
   const home=$("inicio"),buy=$("fe-buy"),image=$("fe-product-art"),favorite=$("fe-favorite");
-  if(!home||!buy||!image||!favorite)return;
+  const carousel=$("fe-carousel"),stage=$("fe-stage"),hint=$("fe-swipe-hint"),announcement=$("fe-carousel-status");
+  if(!home||!buy||!image||!favorite||!carousel||!stage||!hint||!announcement)return;
+  const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  let gesture=null,photoAnimation;
   // Selección editorial: incluye clásicos pausados, solo para mostrar.
   // Precio, disponibilidad y pedidos siempre vienen del catálogo en vivo.
   const photoBase="https://qwxydjotwhniahaovrff.supabase.co/storage/v1/object/public/filler-product-images/productos/";
@@ -38,8 +41,8 @@
     const canBuy=Boolean(p?.canBuy);
     const src=displayPhoto(p)||"assets/hero-cafe-croissant.webp";
     const liked=canBuy&&Boolean(window.FiillerFavoriteIds?.get().has(selectedId));
-    const counter=p?(products.indexOf(p)+1)+" de "+products.length:"";
-    const next=JSON.stringify([p?.id,p?.name,p?.price,p?.description,src,canBuy,liked,counter]);
+    const multiple=products.length>1;
+    const next=JSON.stringify([p?.id,p?.name,p?.price,p?.description,src,canBuy,liked,multiple]);
     if(next===signature)return;
     signature=next;
     $("fe-title").textContent=p?.name||"Tu café, a tu hora";
@@ -59,14 +62,24 @@
     favorite.hidden=!canBuy;
     favorite.setAttribute("aria-pressed",String(liked));
     favorite.setAttribute("aria-label",liked?"Quitar de Favoritos":"Guardar en Favoritos");
-    home.querySelector(".fe-switcher").hidden=products.length<2;
-    $("fe-counter").textContent=counter;
+    hint.hidden=!multiple;
+    carousel.classList.toggle("fe-can-swipe",multiple);
+    if(multiple)stage.setAttribute("tabindex","0");
+    else stage.removeAttribute("tabindex");
   }
   function step(delta){
     if(products.length<2)return;
     const i=products.findIndex(p=>p.id===selectedId);
     selectedId=products[(i+delta+products.length)%products.length].id;
     refresh();
+    announcement.textContent=products.find(p=>p.id===selectedId)?.name||"";
+    photoAnimation?.cancel();
+    if(!reduceMotion.matches&&typeof image.animate==="function"){
+      photoAnimation=image.animate([
+        {opacity:.48,transform:"translateX("+(delta*18)+"px) scale(.97)"},
+        {opacity:1,transform:"translateX(0) scale(1)"}
+      ],{duration:280,easing:"cubic-bezier(.2,.7,.25,1)"});
+    }
   }
   buy.addEventListener("click",()=>{
     const before=selectedId;refresh();
@@ -83,8 +96,42 @@
       image.classList.add("fe-breakfast-fallback");
     }
   });
-  $("fe-prev").addEventListener("click",()=>step(-1));
-  $("fe-next").addEventListener("click",()=>step(1));
+  hint.addEventListener("click",()=>step(1));
+  stage.addEventListener("keydown",event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||products.length<2)return;
+    if(!["ArrowLeft","ArrowRight"].includes(event.key))return;
+    event.preventDefault();
+    step(event.key==="ArrowRight"?1:-1);
+  });
+  carousel.addEventListener("pointerdown",event=>{
+    if(products.length<2||!event.isPrimary||event.button!==0||
+        event.target.closest("button,a,input,select,textarea,[contenteditable]"))return;
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,axis:null};
+  });
+  carousel.addEventListener("pointermove",event=>{
+    if(!gesture||gesture.id!==event.pointerId||gesture.axis)return;
+    const dx=Math.abs(event.clientX-gesture.x),dy=Math.abs(event.clientY-gesture.y);
+    if(Math.max(dx,dy)<10)return;
+    if(dx>dy*1.25){
+      gesture.axis="horizontal";
+      carousel.setPointerCapture?.(event.pointerId);
+    }else if(dy>dx*1.15)gesture.axis="vertical";
+  });
+  carousel.addEventListener("pointerup",event=>{
+    if(!gesture||gesture.id!==event.pointerId)return;
+    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+    const threshold=Math.max(40,Math.min(68,carousel.clientWidth*.13));
+    const horizontal=gesture.axis!=="vertical"&&Math.abs(dx)>=threshold&&Math.abs(dx)>=1.35*Math.abs(dy);
+    gesture=null;
+    if(horizontal)step(dx<0?1:-1);
+  });
+  carousel.addEventListener("pointercancel",event=>{
+    if(gesture?.id===event.pointerId)gesture=null;
+  });
+  carousel.addEventListener("lostpointercapture",event=>{
+    // Un dedo puede transferir su captura implícita de la imagen al carrusel.
+    if(event.target===carousel&&gesture?.id===event.pointerId)gesture=null;
+  });
   const more=$("fe-more-dialog");
   $("fe-more").addEventListener("click",()=>more.showModal());
   $("fe-more-pickup").addEventListener("click",()=>{

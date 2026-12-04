@@ -17,7 +17,7 @@ async function main(){
  try {
   browser=await chromium.launch(process.env.FIILLER_CHROMIUM?{executablePath:process.env.FIILLER_CHROMIUM}:{});
   for(const width of [320,390,1440]){
-   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",hasTouch:width<761,reducedMotion:width===320?"reduce":"no-preference"});
    const page=await ctx.newPage(),orders=[],errors=[],blockedWrites=[];
    page.setDefaultTimeout(7000);
    let featuredStock=10;
@@ -49,15 +49,49 @@ async function main(){
    assert.equal(await hero.locator("h2").innerText(),"Fiiller Café");
    assert.equal(await hero.locator("#fe-product-art").getAttribute("src"),"assets/filler-vitrina-hero-hd.webp");
    assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
+   const stage=hero.locator("#fe-stage");
+   const cdp=width<761?await ctx.newCDPSession(page):null;
+   async function swipe(direction,vertical=false){
+     await stage.scrollIntoViewIfNeeded();
+     const b=await stage.boundingBox(), y=Math.min(700,Math.max(145,b.y+b.height/2));
+     const sx=b.x+b.width*(vertical?.5:direction===1?.78:.22), dist=b.width*.56;
+     const steps=Array.from({length:5},(_,i)=>({
+       x:Math.round(sx+(vertical?3:-direction*dist)*(i+1)/5),
+       y:Math.round(y-(vertical?100:3)*(i+1)/5)
+     }));
+     if(cdp){
+       await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(sx),y:Math.round(y)}]});
+       for(const pt of steps)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[pt]});
+       await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+     }else{
+       await page.mouse.move(sx,y);await page.mouse.down();
+       for(const pt of steps)await page.mouse.move(pt.x,pt.y);
+       await page.mouse.up();
+     }
+   }
+   for(const old of ["#fe-counter","#fe-prev","#fe-next"])assert.equal(await hero.locator(old).count(),0);
+   await swipe(1,true);
+   assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
+   await swipe(1);
+   assert.equal(await hero.locator("#fe-title").innerText(),"Club sandwich Oroweat");
+   const animating=await hero.locator("#fe-product-art").evaluate(el=>el.getAnimations().length);
+   assert.equal(animating,width===320?0:1);
+   await swipe(-1);
+   assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
+   await stage.focus();await stage.press("ArrowLeft");
+   assert.equal(await hero.locator("#fe-title").innerText(),"Jugo de naranja");
+   await hero.getByRole("button",{name:"Ver el siguiente favorito"}).click();
+   assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
    const eight=["Sincronizada de jamón y queso manchego","Club sandwich Oroweat","Chilaquiles Verdes sencillos","Cuernito de jamón y queso","Jugo Verde","Molletes con tocino","Ensalada de pollo","Jugo de naranja"];
    for(const [i,name] of eight.entries()){
      assert.equal(await hero.locator("#fe-title").innerText(),name);
-     assert.equal(await hero.locator("#fe-counter").innerText(),(i+1)+" de 8");
      if(i===1 || i===2){
        const art=hero.locator("#fe-product-art");
        const expected=i===1?"club-sandwich-oroweat-recorte-v1":"chilaquiles-verdes-sencillos-recorte-v1";
        assert.equal(await art.getAttribute("src"),"assets/catalogo-vintage/"+expected+".webp");
        assert(await art.evaluate(el=>el.classList.contains("fe-photo-cutout")&&!el.classList.contains("fe-photo-standard")));
+       const ratio=await art.evaluate(el=>el.offsetWidth/el.parentElement.clientWidth);
+       assert(ratio>.9||await art.evaluate(el=>el.offsetWidth>=420));
        await page.waitForFunction(()=>document.querySelector("#fe-product-art").naturalWidth>0);
      }
      if(i===5){
@@ -72,7 +106,7 @@ async function main(){
        await hero.locator("#fe-buy").evaluate(button=>button.dispatchEvent(new MouseEvent("click")));
        assert.equal(await page.locator("#cart-total").textContent(),"$0");
      }
-     await hero.getByRole("button",{name:"Siguiente producto"}).click();
+     await stage.press("ArrowRight");
    }
    assert.equal(await hero.locator("#fe-title").innerText(),eight[0]);
    assert.equal(await page.locator("#fiiller-pickup-strip").count(),0);
