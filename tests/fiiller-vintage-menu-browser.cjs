@@ -39,6 +39,11 @@ async function main(){
    const [copy,art]=await Promise.all([hero.locator(".hero-copy").boundingBox(),hero.locator(".hero-visual").boundingBox()]);
    if(width<741)assert(art.y>=copy.y+copy.height-1,"portada apilada en celular");
    else assert(art.x>=copy.x+copy.width-1,"portada dividida en escritorio");
+   const pickup=page.locator("#fiiller-pickup-strip");
+   await pickup.getByRole("button",{name:"Mañana"}).click();
+   await pickup.getByLabel("Hora de recogida").selectOption({label:"12:30 h"});
+   assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
+   assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
    const input=page.locator("#filler-product-search");
    await input.fill("pizzeta");
    const menu=page.locator("#menu-list");
@@ -83,8 +88,8 @@ async function main(){
    }
    await page.locator("#customer-name").fill("Pedido de prueba");
    await page.locator("#customer-phone").fill("0000000000");
-   await page.locator("#pickup-date").selectOption("tomorrow");
-   await page.locator("#pickup-time").selectOption({label:"12:30 h"});
+   assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
+   assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
    await page.locator("#send-order").click();
    await page.waitForFunction(()=>document.querySelector("#client-status")?.textContent.includes("PRUEBA-37"));
    assert.equal(orders.length,1);

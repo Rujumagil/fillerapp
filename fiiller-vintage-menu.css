@@ -123,3 +123,37 @@
   .fiiller-vintage #inicio.hero .hero-visual{min-height:0!important;aspect-ratio:1.7}
   .fiiller-vintage .fiiller-hero-stamp{right:10px;bottom:10px}
 }
+
+/* Recogida a la vista, con un solo selector real detrás de las dos superficies. */
+.fiiller-vintage .fiiller-reorder-link{
+  min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;
+  border:1px solid #e9e7d7;border-radius:8px;color:#fff;text-decoration:none;font-weight:750;
+}
+.fiiller-pickup-strip[hidden]{display:none!important}
+.fiiller-pickup-strip{
+  display:grid;grid-template-columns:minmax(128px,1fr) auto minmax(138px,auto);
+  align-items:end;gap:10px 16px;padding:14px 16px;margin:0 0 14px;
+  border:1px solid var(--vintage-border);background:var(--vintage-surface);
+  border-radius:10px;color:var(--vintage-ink);
+}
+.fiiller-pickup-location{display:grid;gap:2px;align-self:center}
+.fiiller-pickup-location span,.fiiller-pickup-time{font-size:.875rem;color:#4c594a;font-weight:700}
+.fiiller-pickup-location strong{font-size:1.15rem;font-family:var(--vintage-display)}
+.fiiller-pickup-days{display:flex;gap:6px}
+.fiiller-pickup-days button{
+  min-height:44px;padding:6px 12px;border-radius:7px;border:1px solid #d4c7b4;
+  color:#224435;background:#fbf5e9;font-weight:750;font-size:.875rem;
+}
+.fiiller-pickup-days button[aria-pressed="true"]{background:#224435;color:white;border-color:#224435}
+.fiiller-pickup-time{display:grid;gap:3px;margin:0}
+.fiiller-pickup-time select{
+  width:100%;min-height:44px;padding:5px 8px;margin:0;color:#224435;
+  background:#fff;border:1px solid #d4c7b4;border-radius:7px;font-size:1rem;
+}
+#fiiller-pickup-preview-hint{grid-column:1/-1;margin:0;font-size:.875rem;color:#4c594a}
+@media(max-width:620px){
+  .fiiller-pickup-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .fiiller-pickup-location{grid-column:1/-1}
+  .fiiller-pickup-days button{padding-inline:7px}
+  .fiiller-pickup-days{gap:4px}
+}
