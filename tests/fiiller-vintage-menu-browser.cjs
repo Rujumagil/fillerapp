@@ -52,6 +52,11 @@ async function main(){
    for(const [i,name] of eight.entries()){
      assert.equal(await hero.locator("#fe-title").innerText(),name);
      assert.equal(await hero.locator("#fe-counter").innerText(),(i+1)+" de 8");
+     if(i===5){
+       assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/molletes-con-tocino-v1/);
+       const cover=await hero.locator("#fe-product-art").evaluate(el=>({cutout:el.classList.contains("fe-photo-cutout"),mask:getComputedStyle(el).maskImage,background:getComputedStyle(el).backgroundColor}));
+       assert.deepEqual(cover,{cutout:true,mask:"none",background:"rgba(0, 0, 0, 0)"});
+     }
      if([1,2,3,5].includes(i)){
        assert(await hero.getByText("No disponible por ahora").isVisible());
        assert.equal(await hero.locator("#fe-buy").isVisible(),false);
