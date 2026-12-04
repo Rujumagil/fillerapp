@@ -57,7 +57,7 @@ async function main(){
     await bottom.getByRole("button",{name:"Más",exact:true}).click();
     const more=page.getByRole("dialog",{name:"Más de Fiiller"});
     await more.waitFor();
-    assert.equal(await more.getByRole("link",{name:"Cambiar recogida"}).getAttribute("href"),"./index.html#carrito");
+    assert.equal(await more.getByRole("link",{name:"Cambiar horario de recolección"}).getAttribute("href"),"./index.html#carrito");
     await more.getByRole("button",{name:"Cerrar Más"}).click();
     await page.locator("#login input[name=email]").focus();
     assert.equal(await bottom.isVisible(),false);

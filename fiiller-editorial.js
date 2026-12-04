@@ -47,7 +47,7 @@
     if(next===signature)return;
     signature=next;
     $("fe-title").textContent=p?.name||"Tu café, a tu hora";
-    $("fe-description").textContent=String(p?.description||"").trim()||(p?"Elige algo fresco para tu próxima recogida.":"Explora el menú y elige cuándo recoger.");
+    $("fe-description").textContent=String(p?.description||"").trim()||(p?"Elige algo fresco para llevar.":"Explora el menú y elige cuándo recoger.");
     const visual=Boolean(p&&window.FiillerVintagePhoto?.(p.id));
     $("fe-kicker").textContent=p?"Los más vendidos":"Fiiller Café";
     if(image.getAttribute("src")!==src)image.src=src;
