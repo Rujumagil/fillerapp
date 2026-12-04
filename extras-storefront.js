@@ -329,10 +329,12 @@
   renderMenu = function() {
     const menu = document.getElementById("menu-list");
     if (!menu) return;
-    // La nueva vista en cuadrícula no conserva posiciones de carrusel.
-    const categoryProducts = (state.category === "Todos" ? state.menu : state.category === featuredCategory ? state.menu.filter(i => featuredIds.includes(i.id)) : state.menu.filter(i => i.cat === state.category))
+    const ux=window.FiillerAppExperience;
+    const view=ux?.getView()||"home";
+    const searchActive=view!=="favorites"&&Boolean(searchQuery);
+    const categoryProducts = (view==="favorites" || state.category === "Todos" ? state.menu : state.category === featuredCategory ? state.menu.filter(i => featuredIds.includes(i.id)) : state.menu.filter(i => i.cat === state.category))
       .filter(i=>typeof fiillerMenuPermitido!=="function"||fiillerMenuPermitido(i));
-    const products = searchQuery ? categoryProducts.filter(i => normalize(i.name + " " + i.cat).includes(searchQuery)) : categoryProducts;
+    const products = searchActive ? categoryProducts.filter(i => normalize(i.name + " " + i.cat).includes(searchQuery)) : categoryProducts;
     // Agrupar presentaciones en una tarjeta; cada tamaño conserva su propio SKU, precio y stock.
     const families = [...new Set(products.map(item => item.cat || "Otros"))]
       .sort(menuPriority?.compareCategories||((a,b)=>String(a).localeCompare(String(b),"es")));
@@ -385,10 +387,7 @@
         p.sizeVariants ? p.sizeVariants.map(v=>featuredRank.get(v.id)?.rank ?? 999) : [featuredRank.get(p.id)?.rank ?? 999]));
       return rank(a)-rank(b);
     });
-    const ux=window.FiillerAppExperience;
-    const view=ux?.getView()||"home";
     const limit=ux?.getVisibleCount()||8;
-    const searchActive=Boolean(searchQuery);
     const compactList=searchActive||view!=="home";
     const prepared=displayProducts.filter(p=>!isComplement(p));
     const retail=displayProducts.filter(isComplement);
@@ -451,11 +450,19 @@
     );
     const hasCards=sections.some(section=>section.items.length);
     if(!products.length||!hasCards){
-      const unregistered=view==="favorites"&&!window.FiillerFavoriteIds?.signedIn();
-      menu.innerHTML='<div class="fiiller-app-empty"><span aria-hidden="true">'+(view==="favorites"?"♡":"⌕")+'</span><h3>'+
-        (view==="favorites"?"Tus favoritos estarán aquí":"No encontramos productos")+'</h3><p>'+
-        (unregistered?"Inicia sesión en Mi Fiiller para guardar y consultar tus favoritos.":view==="favorites"?"Guarda un producto con el corazón para tenerlo a la mano.":"Prueba otra categoría o una palabra diferente.")+
-        '</p>'+(unregistered?'<a class="fiiller-app-empty-link" href="./mi-filler.html?modo=ingresar">Entrar a Mi Fiiller</a>':'')+'</div>';
+      if(view==="favorites"){
+        const guest=!window.FiillerFavoriteIds?.signedIn();
+        const explore='<a class="fe-favorites-browse" href="#menu" data-fiiller-view="menu">Explorar el menú</a>';
+        const heart='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg>';
+        menu.innerHTML='<section class="fe-favorites-empty" aria-labelledby="fe-favorites-empty-title">'+
+          '<div class="fe-favorites-emblem" aria-hidden="true">'+heart+'</div>'+
+          '<h3 id="fe-favorites-empty-title">'+(guest?'Tus antojos, a la mano':'Empieza tu lista de favoritos')+'</h3><p>'+
+          (guest?'Entra a Mi Fiiller y toca el corazón de los productos que quieras guardar.':'Toca el corazón de un producto del menú para encontrarlo aquí cuando quieras volver a pedirlo.')+
+          '</p><div class="fe-favorites-actions">'+(guest?'<a class="fe-pill" href="./mi-filler.html?modo=ingresar">Entrar a Mi Fiiller</a>':'')+
+          explore+'</div></section>';
+      }else{
+        menu.innerHTML='<div class="fiiller-app-empty"><span aria-hidden="true">⌕</span><h3>No encontramos productos</h3><p>Prueba otra categoría o una palabra diferente.</p></div>';
+      }
     } else {
       menu.innerHTML=sections.map((section,idx)=>{
         const count=section.totalItems??section.items.length;
