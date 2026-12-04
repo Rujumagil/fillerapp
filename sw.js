@@ -1,11 +1,12 @@
-const CACHE_NAME = "filler-app-v124";
+const CACHE_NAME = "filler-app-v125";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./mi-filler.html",
   "./encuesta-satisfaccion.html",
   "./encuesta-satisfaccion.js",
-  "./mi-filler.js",
+  "./mi-filler.js?v=59",
+  "./mi-fiiller-editorial.css?v=1",
   "./mi-fiiller-v2.css",
   "./mi-fiiller-v2.js",
   "./fiiller-order-actions.js",
@@ -74,8 +75,8 @@ const APP_SHELL = [
   "./pwa.js",
   "./filler-marketing-push-client.js",
   "./atencion.html",
-  "./fiiller-support-alerts.js",
-  "./fiiller-support-push-client.js",
+  "./fiiller-support-alerts.js?v=2",
+  "./fiiller-support-push-client.js?v=2",
   "./fiiller-customer-session.js",
   "./filler-promo-push-admin.js",
   "./promociones-admin.html",

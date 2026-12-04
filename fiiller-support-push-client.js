@@ -5,9 +5,10 @@ const BASE="https://qwxydjotwhniahaovrff.supabase.co";
 const KEY="sb_publishable_17NekbDHp_ssL_Pf-CnqPg_v0acxqn3";
 const staff=location.pathname.endsWith("/admin.html")||new URLSearchParams(location.search).has("personal");
 const mount=document.getElementById("fiiller-message-alerts");if(!mount)return;
+const accountSettings=Boolean(mount.closest("#mi-support-settings"));
 const actions=mount.querySelector("div:nth-child(2)")||mount;
 const button=document.createElement("button");
-button.type="button";button.textContent="📲 Push con app cerrada";button.style.cssText="border:1px solid #006241;background:#fff;color:#006241;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer";
+button.type="button";button.textContent=accountSettings?"Recibir avisos de mensajes":"📲 Push con app cerrada";button.style.cssText="border:1px solid #006241;background:#fff;color:#006241;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer";
 actions.append(button);
 const note=document.createElement("p");note.style.cssText="font-size:12px;color:#526d60;margin:8px 0 0";note.setAttribute("role","status");mount.append(note);
 const auth=async()=>{
@@ -45,7 +46,7 @@ button.addEventListener("click",async()=>{
    body:JSON.stringify({user_id:user.userId,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth_secret:keys.auth,active:true,updated_at:new Date().toISOString()})
   });
   if(!res.ok)throw Error("No fue posible guardar la suscripción. Verifica que este dispositivo corresponda a tu cuenta.");
-  button.textContent="✓ Push activado";
+  button.textContent=accountSettings?"Avisos de mensajes activos":"✓ Push activado";
   tell("Avisos de mensajes habilitados. Recibirás notificaciones aunque cierres la aplicación, cuando el dispositivo y el navegador las permitan.");
  }catch(err){tell(err.message||"No fue posible activar avisos.",true)}
  finally{button.disabled=false}

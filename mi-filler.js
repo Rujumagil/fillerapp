@@ -55,6 +55,8 @@ $("recover").hidden=which!=="recover";
 $("new-password").hidden=which!=="new-password";
 $("tab-register").className=which==="register"?"":"secondary";
 $("tab-login").className=which==="login"?"":"secondary";
+$("tab-register").setAttribute("aria-pressed",String(which==="register"));
+$("tab-login").setAttribute("aria-pressed",String(which==="login"));
 }
 // La encuesta invita a crear cuenta, sin duplicar registros ni pedir el correo de nuevo.
 try {
@@ -141,7 +143,7 @@ function updateLastOrder(){
   if(!link||!description)return;
   // Una cuenta autenticada solo puede abrir pedidos asociados a esa misma cuenta.
   // No reutilizar enlaces locales de invitados u otras personas en dispositivos compartidos.
-  description.textContent="Ver mi historial de pedidos";
+  link.hidden=true;description.textContent="";
   link.href="./mi-filler.html#mi-pedidos";link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");
   link.classList.remove("is-inactive");
 }
@@ -255,7 +257,7 @@ async function loadMyOrderHistory(){
       if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tracking)){
         const shortcut=$("member-orders-link"),description=$("member-orders-description");
         if(shortcut&&description){
-          shortcut.href="./pedido.html#token="+encodeURIComponent(tracking);
+          shortcut.href="./pedido.html#token="+encodeURIComponent(tracking);shortcut.hidden=false;
           shortcut.removeAttribute("aria-disabled");shortcut.removeAttribute("tabindex");
           shortcut.classList.remove("is-inactive");
           description.textContent="Pedido "+String(latest.public_code||"")+" · "+String(latest.status||"");
@@ -551,7 +553,7 @@ async function receiveEmailConfirmation(params){
   return true;
 }
 const resend=document.createElement("button");
-resend.type="button";resend.className="secondary";resend.textContent="Reenviar correo de activación";
+resend.type="button";resend.className="secondary mi-editorial-resend";resend.textContent="Reenviar correo de activación";
 resend.style.marginTop="8px";
 $("login").appendChild(resend);
 resend.addEventListener("click",async()=>{
