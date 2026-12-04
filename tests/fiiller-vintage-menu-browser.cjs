@@ -18,6 +18,7 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
    const page=await ctx.newPage(),orders=[],errors=[],blockedWrites=[];
    page.setDefaultTimeout(7000);
+   let mangoStock=10;
    page.on("pageerror",error=>errors.push(error.message));
    await page.route("**/*",async route=>{
      const req=route.request(),u=new URL(req.url());
@@ -28,22 +29,33 @@ async function main(){
        orders.push(req.postDataJSON());data={code:"PRUEBA-37",total:37,tracking_token:null};
      }else if(!["GET","OPTIONS"].includes(req.method())){
        blockedWrites.push(u.pathname);return route.abort();
-     }else if(u.pathname.endsWith("/filler_products"))data=products.filter(p=>p.active);
+     }else if(u.pathname.endsWith("/filler_products"))data=products.filter(p=>p.active).map(p=>p.id==="smoothie-mango"?{...p,price:57,stock:mangoStock}:p);
      else if(u.pathname.endsWith("/filler_storefront_features"))data=promotions;
      return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
    });
    await page.goto(origin+"/index.html");
    const hero=page.locator("#inicio");
-   assert.match(await hero.locator("h2").innerText(),/Tu café,\s+a tu hora/);
-   assert.match(await hero.locator(".hero-visual img").getAttribute("src"),/pizzeta-hawaiana/);
-   const [copy,art]=await Promise.all([hero.locator(".hero-copy").boundingBox(),hero.locator(".hero-visual").boundingBox()]);
-   if(width<741)assert(art.y>=copy.y+copy.height-1,"portada apilada en celular");
-   else assert(art.x>=copy.x+copy.width-1,"portada dividida en escritorio");
+   await hero.getByRole("button",{name:"Lo quiero · $57"}).waitFor();
+   assert.equal(await hero.locator("h2").innerText(),"Fiiller Café");
+   assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/smoothie-mango/);
+   assert.equal(await hero.locator(".fe-doodle").count(),4);
+   await hero.getByRole("button",{name:/Pizzetas de la casa/}).click();
+   assert.equal(await page.locator("#filler-product-search").inputValue(),"pizz");
+   await hero.getByRole("button",{name:/Bebidas frías/}).click();
+   assert.equal(await page.locator("#filler-product-search").inputValue(),"");
+   await page.locator("#menu-list").getByRole("heading",{name:"Smoothie de mango"}).waitFor();
+   if(width<761){
+     assert.equal(await page.locator(".fe-bottom-nav :is(a,button)").count(),5);
+     await page.locator("#fe-more").click();
+     assert.equal(await page.getByRole("dialog",{name:"Más de Fiiller"}).isVisible(),true);
+     await page.getByRole("button",{name:"Cerrar Más"}).click();
+   }
    const pickup=page.locator("#fiiller-pickup-strip");
    await pickup.getByRole("button",{name:"Mañana"}).click();
    await pickup.getByLabel("Hora de recogida").selectOption({label:"12:30 h"});
    assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
    assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
+   await page.locator(".filler-nav-actions a[data-fiiller-view=menu]:visible, .fe-bottom-nav a[data-fiiller-view=menu]:visible").first().click();
    const input=page.locator("#filler-product-search");
    await input.fill("pizzeta");
    const menu=page.locator("#menu-list");
@@ -95,6 +107,14 @@ async function main(){
    assert.equal(orders.length,1);
    assert.deepEqual(orders[0].p_lines,[{id:"mini-pizza-hawaiana",qty:1,extras:[]}]);
    assert.match(orders[0].p_pickup,/12:30/);
+   await page.getByRole("button",{name:"Regresar al menú"}).click();
+   await page.waitForFunction(()=>document.querySelector("#filler-cart")?.getAttribute("aria-hidden")==="true");
+   await hero.getByRole("button",{name:"Lo quiero · $57"}).click();
+   assert.equal(await page.locator("#cart-total").textContent(),"$57");
+   assert.equal(orders.length,1);
+   mangoStock=0;await page.reload();
+   await hero.getByRole("button",{name:"Lo quiero · $40"}).waitFor();
+   assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/jugo-naranja/);
    assert.deepEqual(blockedWrites,[]);assert.deepEqual(errors,[]);
    console.log("PASS",width,"px · menú, buscador, existencias simuladas y pedido mock $37");
    await ctx.close();

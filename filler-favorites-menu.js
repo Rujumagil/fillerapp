@@ -54,7 +54,7 @@
     }
     return method==="GET"?response.json():true;
   }
-  window.FiillerFavoriteIds=Object.freeze({get:()=>new Set(saved),signedIn:()=>Boolean(currentUser)});
+  window.FiillerFavoriteIds=Object.freeze({get:()=>new Set(saved),signedIn:()=>Boolean(currentUser),toggle:toggleFavorite});
   function updateButtons(){
     document.querySelectorAll("#menu-list .filler-favorite-toggle").forEach(button=>{
       const id=button.closest(".item")?.querySelector("[data-add]")?.dataset.add;
@@ -66,6 +66,29 @@
       button.title=favorite?"Quitar de mis favoritos":"Guardar en mis favoritos";
     });
   }
+  async function toggleFavorite(id,button) {
+    if(!id||loading)return;
+    loading=true;button.disabled=true;
+    try{
+      const account=await verifiedAccount();
+      if(!account){
+        toast("Inicia sesión en Mi Fiiller para guardar tus favoritos.");
+        window.location.href="./mi-filler.html?modo=ingresar";
+        return;
+      }
+      if(currentUser!==account.id){saved.clear();currentUser=account.id;}
+      if(saved.has(id)){
+        await favoritesRequest("filler_customer_favorites?user_id=eq."+encodeURIComponent(account.id)+"&product_id=eq."+encodeURIComponent(id),{method:"DELETE"});
+        saved.delete(id);toast("Se quitó de tus favoritos.");
+      }else{
+        await favoritesRequest("filler_customer_favorites",{method:"POST",body:{user_id:account.id,product_id:id}});
+        saved.add(id);toast("¡Guardado en Mis favoritos!");
+      }
+      updateButtons();
+      window.dispatchEvent(new Event("fiiller:favorites-updated"));
+    }catch(error){toast(error.message||"Inténtalo de nuevo.");}
+    finally{loading=false;button.disabled=false;}
+  }
   function decorate(){
     document.querySelectorAll("#menu-list article.item").forEach(card=>{
       if(card.querySelector(".filler-favorite-toggle"))return;
@@ -76,27 +99,7 @@
       button.addEventListener("click",async event=>{
         event.preventDefault();event.stopPropagation();
         const id=card.querySelector("[data-add]")?.dataset.add;
-        if(!id||loading)return;
-        loading=true;button.disabled=true;
-        try{
-          const account=await verifiedAccount();
-          if(!account){
-            toast("Inicia sesión en Mi Fiiller para guardar tus favoritos.");
-            window.location.href="./mi-filler.html?modo=ingresar";
-            return;
-          }
-          if(currentUser!==account.id){saved.clear();currentUser=account.id;}
-          if(saved.has(id)){
-            await favoritesRequest("filler_customer_favorites?user_id=eq."+encodeURIComponent(account.id)+"&product_id=eq."+encodeURIComponent(id),{method:"DELETE"});
-            saved.delete(id);toast("Se quitó de tus favoritos.");
-          }else{
-            await favoritesRequest("filler_customer_favorites",{method:"POST",body:{user_id:account.id,product_id:id}});
-            saved.add(id);toast("¡Guardado en Mis favoritos!");
-          }
-          updateButtons();
-          window.dispatchEvent(new Event("fiiller:favorites-updated"));
-        }catch(error){toast(error.message||"Inténtalo de nuevo.");}
-        finally{loading=false;button.disabled=false;}
+        await toggleFavorite(id,button);
       });
       card.querySelector("[data-coffee-size]")?.addEventListener("change",updateButtons);
     });
