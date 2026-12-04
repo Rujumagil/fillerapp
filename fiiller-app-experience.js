@@ -28,7 +28,7 @@
    if(!heading||!sub||!all)return;
    const title=searching?"Resultados de búsqueda":view==="favorites"?"Mis favoritos":
       view==="category"?(labels[state.category]||state.category):
-      view==="menu"?"Menú de preparados":"Preparados destacados";
+      view==="menu"?"Menú de preparados":"¿Qué se te antoja?";
    heading.textContent=title;
    sub.textContent=searching?"Encuentra exactamente lo que buscas.":
      view==="favorites"?"Tus productos guardados para pedir más rápido.":

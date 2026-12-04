@@ -57,3 +57,69 @@
 .fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="crema"]{background-color:#f4ead8!important}
 .fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="salvia"]{background-color:#b6c4ad!important}
 .fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="cafe"]{background-color:#c6a487!important}
+
+/* La muestra aprobada: portada crema con foto, y menú antes que promociones. */
+.fiiller-vintage #inicio.hero{
+  display:grid!important;grid-template-columns:1.05fr 1fr!important;
+  height:auto!important;min-height:0!important;overflow:hidden;border-radius:12px!important;
+  background:#224435!important;box-shadow:none;margin-bottom:24px!important;
+}
+.fiiller-vintage #inicio.hero .hero-copy{
+  justify-content:center;align-self:stretch;min-height:0!important;height:auto!important;
+  padding:clamp(28px,5vw,65px)!important;border-radius:0!important;box-shadow:none;
+  background:#224435!important;gap:14px!important;
+}
+.fiiller-vintage #inicio.hero .hero-copy .eyebrow{
+  background:none;border:0;padding:0!important;color:#f5c8a7;box-shadow:none;
+  font-size:.875rem!important;letter-spacing:.09em;text-transform:uppercase;
+}
+.fiiller-vintage #inicio.hero .hero-copy h2{
+  font-size:clamp(2.6rem,5.5vw,5.5rem)!important;color:#fff;text-shadow:none;
+  margin:.15em 0 .24em!important;max-width:none;line-height:1.03;
+}
+.fiiller-vintage #inicio.hero .hero-copy p{
+  color:#edf1eb;font-size:1rem!important;line-height:1.5;max-width:34ch;
+}
+.fiiller-vintage #inicio.hero .hero-actions button:first-child{
+  min-height:44px!important;background:#f5c8a7!important;color:#332015!important;
+  border-radius:8px!important;font-size:1rem!important;padding:8px 16px!important;
+}
+.fiiller-vintage #inicio.hero .hero-visual{
+  position:relative;display:grid!important;place-items:center;overflow:hidden;
+  min-height:310px!important;height:auto!important;width:100%;background:#f4ead8;
+}
+.fiiller-vintage #inicio.hero .hero-visual img{
+  position:absolute;inset:0;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+}
+.fiiller-vintage .fiiller-hero-stamp{
+  position:absolute;right:14px;bottom:14px;background:#f6dbbd;color:#843e25;
+  border:1px solid #a35d3d;border-radius:999px;padding:5px 11px;font-size:.82rem;font-weight:700;
+}
+.fiiller-vintage #pedido .fiiller-vintage-summary{display:none}
+.fiiller-vintage #order-bubble{background:#224435!important;border-color:#224435}
+@media(min-width:1100px){
+  .fiiller-vintage #pedido.order-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(230px,295px)!important;align-items:start;gap:22px}
+  .fiiller-vintage #pedido #filters{display:none!important}
+  .fiiller-vintage #pedido .fiiller-vintage-summary{
+    display:block;align-self:start;position:sticky;top:95px;min-width:0;
+    padding:16px;background:var(--vintage-surface);border:1px solid var(--vintage-border);border-radius:10px;color:var(--vintage-ink);
+  }
+  .fiiller-vintage-summary-kicker{text-transform:uppercase;letter-spacing:.1em;margin:0 0 5px;font-size:.8125rem;font-weight:800}
+  .fiiller-vintage-summary h2{font-family:var(--vintage-display);font-size:1.65rem;margin:0 0 12px}
+  #fiiller-vintage-summary-lines{max-height:25vh;overflow:auto}
+  #fiiller-vintage-summary-lines p{margin:0 0 12px}
+  #fiiller-vintage-summary-lines ul{list-style:none;padding:0;margin:0}
+  #fiiller-vintage-summary-lines li,.fiiller-vintage-summary-total{
+    display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--vintage-border);
+  }
+  #fiiller-vintage-summary-lines li strong{flex:none}
+  #fiiller-vintage-summary-open{width:100%;min-height:44px;border-radius:8px;border:0;background:#224435;color:white;padding:8px 10px;font-weight:750}
+  #fiiller-vintage-summary-open:disabled{background:#e9dfcc;color:#675b4c}
+}
+@media(max-width:740px){
+  .fiiller-vintage #inicio.hero{grid-template-columns:1fr!important}
+  .fiiller-vintage #inicio.hero .hero-copy{padding:25px 20px!important}
+  .fiiller-vintage #inicio.hero .hero-visual{min-height:0!important;aspect-ratio:1.7}
+  .fiiller-vintage .fiiller-hero-stamp{right:10px;bottom:10px}
+}

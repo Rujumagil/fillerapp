@@ -33,6 +33,12 @@ async function main(){
      return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
    });
    await page.goto(origin+"/index.html");
+   const hero=page.locator("#inicio");
+   assert.match(await hero.locator("h2").innerText(),/Tu café,\s+a tu hora/);
+   assert.match(await hero.locator(".hero-visual img").getAttribute("src"),/pizzeta-hawaiana/);
+   const [copy,art]=await Promise.all([hero.locator(".hero-copy").boundingBox(),hero.locator(".hero-visual").boundingBox()]);
+   if(width<741)assert(art.y>=copy.y+copy.height-1,"portada apilada en celular");
+   else assert(art.x>=copy.x+copy.width-1,"portada dividida en escritorio");
    const input=page.locator("#filler-product-search");
    await input.fill("pizzeta");
    const menu=page.locator("#menu-list");
@@ -66,7 +72,15 @@ async function main(){
    }
    await btn.click();
    assert.equal(await page.locator("#cart-total").textContent(),"$37");
-   await page.evaluate(()=>window.openFillerCart());
+   const summary=page.locator(".fiiller-vintage-summary");
+   if(width>=1100){
+      assert.equal(await summary.isVisible(),true);
+      assert.equal(await summary.locator("#fiiller-vintage-summary-total").innerText(),"$37");
+      await summary.getByRole("button",{name:"Elegir horario"}).click();
+   }else{
+      assert.equal(await summary.isVisible(),false);
+      await page.locator("#order-bubble").click();
+   }
    await page.locator("#customer-name").fill("Pedido de prueba");
    await page.locator("#customer-phone").fill("0000000000");
    await page.locator("#pickup-date").selectOption("tomorrow");

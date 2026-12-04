@@ -35,7 +35,7 @@ const APP_SHELL = [
   "./catalogo-tpv.js",
   "./extras-control.js",
   "./extras-storefront.js",
-  "./fiiller-vintage-menu.css?v=1",
+  "./fiiller-vintage-menu.css?v=2",
   "./fiiller-vintage-photos.js?v=1",
   "./fiiller-base.css",
   "./fiiller-menu-priority.js",

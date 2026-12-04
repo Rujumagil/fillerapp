@@ -535,6 +535,12 @@
     cart.classList.toggle("cart-has-items",qty>0);
     const stickyTotal=document.getElementById("filler-sticky-total");
     if(stickyTotal)stickyTotal.textContent=money(total);
+    const summary=document.getElementById("fiiller-vintage-summary-lines");
+    if(summary){
+      summary.innerHTML=items.length ? '<ul>'+items.map(i=>'<li><span>'+i.qty+' × '+esc(i.name)+'</span><strong>'+money(i.unitPrice*i.qty)+'</strong></li>').join("")+'</ul>' : '<p>Agrega algo del menú para empezar.</p>';
+      document.getElementById("fiiller-vintage-summary-total").textContent=money(total);
+      document.getElementById("fiiller-vintage-summary-open").disabled=qty===0;
+    }
     const priorNotice=document.getElementById("client-status");
     if(qty>0 && priorNotice?.dataset.confirmed==="true"){
       priorNotice.replaceChildren();
