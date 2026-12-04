@@ -18,7 +18,7 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
    const page=await ctx.newPage(),orders=[],errors=[],blockedWrites=[];
    page.setDefaultTimeout(7000);
-   let mangoStock=10;
+   let featuredStock=10;
    page.on("pageerror",error=>errors.push(error.message));
    await page.route("**/*",async route=>{
      const req=route.request(),u=new URL(req.url());
@@ -29,7 +29,7 @@ async function main(){
        orders.push(req.postDataJSON());data={code:"PRUEBA-37",total:37,tracking_token:null};
      }else if(!["GET","OPTIONS"].includes(req.method())){
        blockedWrites.push(u.pathname);return route.abort();
-     }else if(u.pathname.endsWith("/filler_products"))data=products.filter(p=>p.active).map(p=>p.id==="smoothie-mango"?{...p,price:57,stock:mangoStock}:p);
+     }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active),{id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
      else if(u.pathname.endsWith("/filler_storefront_features"))data=[
        ...promotions,{kind:"promotion",product_id:"smoothie-mango",title:"Nuevo smoothie",eyebrow:"Nuevo",image_url:"assets/catalogo-vintage/smoothie-mango.webp"},
        {kind:"upcoming",product_id:null,title:"Pastel próximo",image_url:"assets/filler-vitrina-hero-hd.webp"}
@@ -40,15 +40,19 @@ async function main(){
    const hero=page.locator("#inicio");
    await hero.getByRole("button",{name:"Lo quiero · $57"}).waitFor();
    assert.equal(await hero.locator("h2").innerText(),"Fiiller Café");
-   assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/smoothie-mango/);
+   assert.equal(await hero.locator("#fe-product-art").getAttribute("src"),"assets/filler-vitrina-hero-hd.webp");
+   assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
+   assert.equal(await page.locator("#fiiller-pickup-strip").count(),0);
    assert.equal(await hero.locator(".fe-doodle").count(),4);
    const news=page.locator("#fiiller-news-track");
    await news.getByRole("heading",{name:"Pizzeta Hawaiana"}).waitFor();
-   for(const label of ["Nuevo","En promoción","Próximamente"])assert(await news.getByText(label,{exact:true}).isVisible());
+   for(const label of ["Nuevo","En promoción","Próximamente"])assert(await news.getByText(label,{exact:true}).first().isVisible());
    assert.match(await news.locator("img").first().getAttribute("src"),/catalogo-vintage/);
    assert.equal(await page.locator("#menu-list").isVisible(),false);
    assert.equal(await page.locator("#filler-product-search").isVisible(),false);
    assert.equal(await news.getByRole("article").filter({hasText:"Pastel próximo"}).getByRole("button").count(),0);
+   await page.getByRole("button",{name:"Siguiente novedad"}).click();
+   await page.waitForFunction(()=>document.getElementById("fiiller-news-track").scrollLeft>5);
    await page.getByRole("link",{name:/Ver próximos/}).click();
    await page.locator("#proximos").getByRole("heading",{name:"Pastel próximo"}).waitFor();
    if(width<761){
@@ -57,11 +61,6 @@ async function main(){
      assert.equal(await page.getByRole("dialog",{name:"Más de Fiiller"}).isVisible(),true);
      await page.getByRole("button",{name:"Cerrar Más"}).click();
    }
-   const pickup=page.locator("#fiiller-pickup-strip");
-   await pickup.getByRole("button",{name:"Mañana"}).click();
-   await pickup.getByLabel("Hora de recogida").selectOption({label:"12:30 h"});
-   assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
-   assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
    await page.locator(".filler-nav-actions a[data-fiiller-view=menu]:visible, .fe-bottom-nav a[data-fiiller-view=menu]:visible").first().click();
    const input=page.locator("#filler-product-search");
    assert(await input.isVisible());
@@ -70,8 +69,6 @@ async function main(){
    await page.reload();
    await input.waitFor();
    assert.equal(await hero.isVisible(),false);
-   await page.locator("#fiiller-pickup-strip").getByRole("button",{name:"Mañana"}).click();
-   await page.locator("#fiiller-pickup-strip").getByLabel("Hora de recogida").selectOption({label:"12:30 h"});
    await input.fill("pizzeta");
    const menu=page.locator("#menu-list");
    const item=name=>menu.locator(".item").filter({has:page.getByRole("heading",{name})});
@@ -112,6 +109,8 @@ async function main(){
    }
    await page.locator("#customer-name").fill("Pedido de prueba");
    await page.locator("#customer-phone").fill("0000000000");
+   await page.locator("#pickup-date").selectOption("tomorrow");
+   await page.locator("#pickup-time").selectOption({label:"12:30 h"});
    assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
    assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
    await page.locator("#send-order").click();
@@ -129,7 +128,7 @@ async function main(){
    assert(await page.getByRole("dialog",{name:"Tu pedido"}).isVisible());
    await page.getByRole("button",{name:"Regresar al menú"}).click();
    await page.waitForFunction(()=>document.querySelector("#filler-cart")?.getAttribute("aria-hidden")==="true");
-   mangoStock=0;await page.reload();
+   featuredStock=0;await page.reload();
    await hero.getByRole("button",{name:"Lo quiero · $40"}).waitFor();
    assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/jugo-naranja/);
    assert.deepEqual(blockedWrites,[]);assert.deepEqual(errors,[]);

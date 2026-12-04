@@ -4,7 +4,15 @@
   const $=id=>document.getElementById(id);
   const home=$("inicio"),buy=$("fe-buy"),image=$("fe-product-art"),favorite=$("fe-favorite");
   if(!home||!buy||!image||!favorite)return;
-  const priority=["smoothie-mango","jugo-naranja","tpv029","frappe-oreo"];
+  // Orden de unidades entregadas, App Fiiller, corte 5 nov–4 dic de 2026.
+  // Solo identificadores públicos; no se publica el número de ventas.
+  const priority=["tpv010","jugo-naranja","sandwich-atun","avocado-toast","tpv013","ensalada-pollo","jugo-verde-1792010789028-489","sandwich-pollo","coctel-fruta","huevo-mexicana","tpv016","smoothie-mango","tpv029"];
+  const displayPhoto=p=>{
+    const curated=window.FiillerVintagePhoto?.(p?.id)?.url;
+    if(curated)return curated;
+    const src=p?.image;
+    return typeof src==="string"&&!src.includes("\\")&&/^(https:\/\/[^\s"'<>]+|(?:\.\/)?assets\/[A-Za-z0-9_./-]+)$/.test(src)?src:"";
+  };
   const price=new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2,minimumFractionDigits:0});
   let selectedId="",products=[],signature="";
   const visibleProducts=()=>Array.isArray(state?.menu)?state.menu:[];
@@ -15,7 +23,7 @@
   }
   function refresh(){
     const menu=visibleProducts();
-    products=window.FillerOnlineActive?priority.map(id=>menu.find(p=>p.id===id)).filter(p=>p&&available(p)&&window.FiillerVintagePhoto?.(p.id)): [];
+    products=window.FillerOnlineActive?priority.map(id=>menu.find(p=>p.id===id)).filter(p=>p&&available(p)&&displayPhoto(p)).slice(0,5): [];
     const p=products.find(x=>x.id===selectedId)||products[0];
     selectedId=p?.id||"";
     const next=JSON.stringify([p?.id,p?.name,p?.price,p?.description,products.length,window.FiillerFavoriteIds?.get().has(selectedId)]);
@@ -23,11 +31,14 @@
     signature=next;
     $("fe-title").textContent=p?.name||"Tu café, a tu hora";
     $("fe-description").textContent=String(p?.description||"").trim()||(p?"Elige algo fresco para tu próxima recogida.":"Explora el menú y elige cuándo recoger.");
-    const visual=p&&window.FiillerVintagePhoto?.(p.id);
-    const src=visual?.url||"assets/hero-cafe-croissant.webp";
+    const visual=Boolean(p&&window.FiillerVintagePhoto?.(p.id));
+    const src=displayPhoto(p)||"assets/hero-cafe-croissant.webp";
+    $("fe-kicker").textContent=p?"Los más vendidos":"Fiiller Café";
+    $("fe-ranking-note").hidden=!p;
     if(image.getAttribute("src")!==src)image.src=src;
     image.alt=p?String(p.name):"Café caliente con croissant de jamón";
     image.classList.toggle("fe-breakfast-fallback",!p);
+    image.classList.toggle("fe-photo-standard",Boolean(p&&!visual));
     buy.hidden=!p;
     $("fe-fallback").hidden=Boolean(p);
     if(p)buy.textContent="Lo quiero · "+price.format(p.price);
@@ -56,8 +67,8 @@
   $("fe-more").addEventListener("click",()=>more.showModal());
   $("fe-more-pickup").addEventListener("click",()=>{
     more.close();
-    const target=$("fiiller-pickup-preview-time");
-    if(!target?.disabled)target?.focus();else $("fiiller-pickup-strip")?.querySelector("[data-fiiller-pickup-day=tomorrow]")?.focus();
+    window.openFillerCart?.();
+    requestAnimationFrame(()=>$("pickup-date")?.focus());
   });
   for(const event of ["fiiller:catalog-ready","fiiller:menu-rendered","fiiller:favorites-updated","pageshow"])window.addEventListener(event,refresh);
   refresh();

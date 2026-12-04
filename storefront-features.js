@@ -8,6 +8,25 @@ const key="sb_publishable_17NekbDHp_ssL_Pf-CnqPg_v0acxqn3";
 const $=id=>document.getElementById(id);
 const promoSection=$("promociones"),comingSection=$("proximos"),newsSection=$("novedades");
 const newsTrack=$("fiiller-news-track");
+const newsControls=$("fiiller-news-controls"),previousNews=$("fiiller-news-prev"),nextNews=$("fiiller-news-next");
+function syncNewsControls(){
+ if(!newsTrack||!newsControls||!previousNews||!nextNews)return;
+ const max=newsTrack.scrollWidth-newsTrack.clientWidth;
+ newsControls.hidden=newsTrack.children.length<2||!newsTrack.clientWidth||max<8;
+ previousNews.disabled=newsTrack.scrollLeft<5;
+ nextNews.disabled=newsTrack.scrollLeft>=max-5;
+}
+function moveNews(direction){
+ const first=newsTrack?.firstElementChild;
+ if(!first)return;
+ const gap=parseFloat(getComputedStyle(newsTrack).columnGap)||0;
+ newsTrack.scrollBy({left:direction*(first.getBoundingClientRect().width+gap),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+previousNews?.addEventListener("click",()=>moveNews(-1));
+nextNews?.addEventListener("click",()=>moveNews(1));
+newsTrack?.addEventListener("scroll",syncNewsControls,{passive:true});
+if(newsTrack&&typeof ResizeObserver==="function")new ResizeObserver(syncNewsControls).observe(newsTrack);
+
 if(!promoSection||!comingSection)return;
 promoSection.hidden=true;comingSection.hidden=true;
 const promoLinks=[...document.querySelectorAll('a[href="#promociones"]')];
@@ -130,15 +149,16 @@ function renderNews(validPromos,upcomingRows){
  for(const item of types)cards.push(promoCard(item.r,item.p,true));
  if(upcomingRows.length)cards.push(comingCard(upcomingRows[0]));
  for(const item of validPromos){
-  if(cards.length===3)break;
+  if(cards.length===8)break;
   if(!types.includes(item))cards.push(promoCard(item.r,item.p,true));
  }
  for(const row of upcomingRows.slice(1)){
-  if(cards.length===3)break;
+  if(cards.length===8)break;
   cards.push(comingCard(row));
  }
  newsTrack.replaceChildren(...cards);
  newsSection.hidden=cards.length===0;
+ requestAnimationFrame(syncNewsControls);
 }
 function update(){
  if(loaded)refreshPromoPhotos();
