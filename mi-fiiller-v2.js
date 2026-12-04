@@ -55,12 +55,16 @@ window.addEventListener("fiiller:my-favorites-count",event=>{
 // La barra de pestañas no debe tapar campos al abrirse el teclado móvil.
 const editable=element=>element?.matches?.('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]');
 function updateKeyboardState(){
- const mobile=window.matchMedia?.("(max-width: 740px)")?.matches;
- document.body.classList.toggle("mi-v2-keyboard-open",Boolean(mobile && member.contains(document.activeElement) && editable(document.activeElement)));
+ const mobile=window.matchMedia?.("(max-width: 760px)")?.matches;
+ document.body.classList.toggle("mi-v2-keyboard-open",Boolean(mobile && document.querySelector("main")?.contains(document.activeElement) && editable(document.activeElement)));
 }
-member.addEventListener("focusin",updateKeyboardState);
-member.addEventListener("focusout",()=>window.requestAnimationFrame(updateKeyboardState));
+document.addEventListener("focusin",updateKeyboardState);
+document.addEventListener("focusout",()=>window.requestAnimationFrame(updateKeyboardState));
 window.addEventListener("resize",updateKeyboardState);
+const moreDialog=document.getElementById("mi-global-more-dialog");
+const moreButton=document.getElementById("mi-global-more");
+moreButton?.addEventListener("click",()=>{if(moreDialog&&!moreDialog.open)moreDialog.showModal();});
+moreDialog?.addEventListener("click",event=>{if(event.target.closest("a"))moreDialog.close();});
 if(!member.hidden)document.body.classList.add("mi-v2-authenticated");
 choose(hashToView[location.hash]||"inicio",{writeHistory:false});
 window.MiFiillerView=Object.freeze({open:view=>choose(view,{focus:true}),current:()=>selected});

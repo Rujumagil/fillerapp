@@ -1,4 +1,4 @@
-const CACHE_NAME = "filler-app-v126";
+const CACHE_NAME = "filler-app-v127";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,9 +6,9 @@ const APP_SHELL = [
   "./encuesta-satisfaccion.html",
   "./encuesta-satisfaccion.js",
   "./mi-filler.js?v=59",
-  "./mi-fiiller-editorial.css?v=1",
+  "./mi-fiiller-editorial.css?v=2",
   "./mi-fiiller-v2.css",
-  "./mi-fiiller-v2.js",
+  "./mi-fiiller-v2.js?v=3",
   "./fiiller-order-actions.js",
   "./pedido.html",
   "./order-tracking.js",

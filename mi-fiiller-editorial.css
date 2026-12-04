@@ -83,3 +83,41 @@ body.mi-v2-authenticated #mi-support-settings #fiiller-message-alerts :is(a,butt
   #member .mi-editorial-utilities .quick-card{min-height:64px}
   #member .quick-icon{width:31px;height:31px}
 }
+
+/* Barra principal de la app, disponible también antes de iniciar sesión. */
+.mi-global-nav{display:none}
+#mi-global-more-dialog{
+  box-sizing:border-box;width:min(92vw,410px);border:1px solid var(--account-line);
+  border-radius:15px;padding:16px;color:var(--account-cacao);background:var(--account-cream);
+}
+#mi-global-more-dialog::backdrop{background:#281b13a0}
+.mi-global-more-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mi-global-more-header h2{margin:0;font:700 1.55rem/1.1 var(--account-serif)}
+.mi-global-more-header button,.mi-global-more-links>a{
+  display:flex;align-items:center;min-height:44px;padding:7px 12px;border:1px solid var(--account-line);
+  border-radius:9px;background:#f8f0e0;color:var(--account-cacao);text-decoration:none;font-weight:750
+}
+.mi-global-more-links{display:grid;gap:8px}
+@media(max-width:760px){
+  main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .mi-global-nav{
+    position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;padding:4px 5px calc(5px + env(safe-area-inset-bottom));border-top:1px solid #554738;
+    background:#3b2e20;box-shadow:0 -7px 20px #3929191a
+  }
+  .mi-global-nav :is(a,button){
+    min-width:0;min-height:50px;display:grid;align-content:center;justify-items:center;gap:3px;
+    padding:3px 0;border:0;border-radius:7px;background:none;color:#e7dbcd;text-decoration:none;font-weight:750
+  }
+  .mi-global-nav [aria-current="page"]{color:#fff8ed;background:#5b4736}
+  .mi-global-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .mi-global-nav small{font-size:.69rem;line-height:1.15}
+  .mi-global-nav :is(a,button):focus-visible{outline:2px solid #efd6a7;outline-offset:-2px}
+  #member .mi-v2-nav,body.mi-v2-keyboard-open #member .mi-v2-nav{
+    display:grid;position:static;inset:auto;margin:9px 0 14px;padding:6px;box-shadow:none;
+    border:1px solid var(--account-line);border-radius:11px;background:#f4eddf
+  }
+  #member .mi-v2-nav button{color:#3a513e}
+  #member .mi-v2-nav button[aria-current="page"]{color:#294732;background:#dbe7ce}
+  body.mi-v2-keyboard-open .mi-global-nav{display:none}
+}

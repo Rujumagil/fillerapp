@@ -22,7 +22,7 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
  .visitor-intro .card{color:#183629} #temporary-password-required .auth-card{align-self:start}
 </style>
 <link rel="stylesheet" href="./mi-fiiller-v2.css?v=2">
-<link rel="stylesheet" href="./mi-fiiller-editorial.css?v=1">
+<link rel="stylesheet" href="./mi-fiiller-editorial.css?v=2">
 </head>
 <body>
 <header class="brand-bar"><div class="brand-inner">
@@ -212,10 +212,22 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 
 <p class="foot-note">Fiiller Café · <a href="./aviso-privacidad.html">Aviso de privacidad</a></p>
 </main>
+<nav class="mi-global-nav" aria-label="Navegación principal">
+<a href="./index.html#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><small>Inicio</small></a>
+<a href="./index.html#favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg><small>Favoritos</small></a>
+<a href="./index.html#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Menú</small></a>
+<a href="./mi-filler.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><small>Cuenta</small></a>
+<button type="button" id="mi-global-more" aria-haspopup="dialog" aria-controls="mi-global-more-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><small>Más</small></button>
+</nav>
+<dialog id="mi-global-more-dialog" aria-labelledby="mi-global-more-title">
+<div class="mi-global-more-header"><h2 id="mi-global-more-title">Más de Fiiller</h2><form method="dialog"><button type="submit" aria-label="Cerrar Más">✕</button></form></div>
+<div class="mi-global-more-links"><a href="./atencion.html">Ayuda y atención</a><a href="#mi-pedidos">Mis pedidos</a><a href="./index.html#carrito">Cambiar recogida</a></div>
+</dialog>
+
 <script src="./pwa.js?v=3"></script>
 <script src="./chicken-availability.js?v=6"></script>
 <script src="./mi-filler.js?v=59"></script>
-<script src="./mi-fiiller-v2.js?v=2"></script>
+<script src="./mi-fiiller-v2.js?v=3"></script>
 <script src="./fiiller-order-actions.js?v=2"></script><script src="./filler-sounds.js?v=39"></script><script src="./fiiller-support-alerts.js?v=2"></script><script src="./fiiller-support-push-client.js?v=2"></script>
 <script src="./filler-marketing-push-client.js?v=5"></script>
 
