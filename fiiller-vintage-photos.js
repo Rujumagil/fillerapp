@@ -34,6 +34,7 @@
     "tpv016": ["sandwich-salchicha-recorte-v1","crema"],
     "sandwich-atun": ["sandwich-atun-recorte-v1","crema"],
     "rojos-con-pollo": ["chilaquiles-rojos-pollo-recorte-v1","crema"],
+    "tpv021": ["cuernito-jamon-queso-recorte-v1","crema"],
   });
   window.FiillerVintagePhoto = id => {
     if (!Object.hasOwn(artwork, id)) return null;
