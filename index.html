@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fiiller-motion.css?v=1">
   <link rel="stylesheet" href="fiiller-checkout-v5.css?v=2">
   <link rel="stylesheet" href="fiiller-vintage-menu.css?v=4">
-  <link rel="stylesheet" href="fiiller-editorial.css?v=6">
+  <link rel="stylesheet" href="fiiller-editorial.css?v=7">
 </head>
 <body class="fiiller-catalog-pending fiiller-vintage" data-fiiller-screen="home">
   <header><div class="nav"><div class="brand"><img class="brand-mark" src="assets/filler-logo-oficial.webp" alt="Fiiller Café" width="95" height="72"><div><h1>Fiiller Café</h1><p>Menu digital para pedir y recoger</p></div></div><nav class="filler-nav-actions"><a href="#comprar-rapido" data-fiiller-view="menu">Menú</a><a class="fiiller-nav-feature" href="#novedades" hidden>Novedades</a><a class="fiiller-nav-feature" href="#proximos" hidden>Próximos</a><a href="./mi-filler.html" aria-label="Mi Fiiller: registro e inicio de sesión">Mi Fiiller</a><button type="button" id="filler-bell" class="filler-bell" aria-label="Mis avisos" aria-expanded="false" aria-controls="filler-alert-panel" title="Mis avisos">🔔<span id="filler-bell-dot" class="filler-bell-dot" hidden></span></button><button type="button" class="fiiller-header-bag" onclick="openFillerCart()" aria-label="Abrir mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Pedido</span><b id="filler-nav-cart-count" hidden>0</b></button></nav></div><section id="filler-alert-panel" class="filler-alert-panel" hidden aria-label="Centro de notificaciones"><div class="filler-alert-header"><h2>🔔 Mis avisos</h2><button id="filler-alert-close" class="filler-alert-close" type="button" aria-label="Cerrar avisos">✕</button></div><div id="filler-alert-content" role="status" aria-live="polite"><div class="fiiller-order-skeleton" aria-label="Cargando avisos"><div class="fiiller-skeleton-line"></div><div class="fiiller-skeleton-line short"></div></div></div></section></header>
@@ -26,13 +26,13 @@
     <section class="fe-home" id="inicio" aria-labelledby="fe-cover-title">
       <div class="fe-masthead"><p>Selección de</p><h2 id="fe-cover-title">Fiiller Café</h2></div>
       <div class="fe-grid">
-        <article class="fe-feature">
+        <article class="fe-feature" id="fe-carousel" aria-roledescription="carrusel" aria-label="Los más vendidos">
           <button type="button" id="fe-favorite" class="fe-favorite" aria-label="Guardar en Favoritos" aria-pressed="false" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg>
           </button>
           <div class="fe-copy"><p class="fe-kicker" id="fe-kicker">Los más vendidos</p><h3 id="fe-title">Tu café, a tu hora</h3>
           <p id="fe-description">Explora el menú y elige cuándo recoger.</p></div>
-          <div class="fe-stage">
+          <div class="fe-stage" id="fe-stage" role="group" aria-label="Foto del producto destacado">
           <div class="fe-doodles" aria-hidden="true">
   <svg class="fe-doodle fe-doodle-coffee" viewBox="0 0 60 60" fill="none"><path d="M13 28h31v10c0 8-6 14-14 14h-3c-8 0-14-6-14-14zM44 30h4c11 0 9 12 0 12h-5M7 55h46M22 23c-7-7 6-8 0-16M33 22c-6-6 6-9 2-15"/></svg>
   <svg class="fe-doodle fe-doodle-croissant" viewBox="0 0 60 60" fill="none"><path d="M9 44C3 42 6 31 14 24c5-5 14-8 18-8 9-1 17 5 20 10 5 8 5 15 1 18-4 2-9-1-14-5-4-3-11-3-15-1-6 4-9 8-15 6zM14 24c5 1 8 6 10 14M24 18c4 3 7 10 8 18M33 16c1 6 4 13 6 23M44 20c-1 5 1 12 3 23M10 32c2 0 5 2 6 4M53 31l-4 3"/></svg>
@@ -40,15 +40,15 @@
   <svg class="fe-doodle fe-doodle-avocado" viewBox="0 0 60 60" fill="none"><path d="M32 6c8 1 8 10 12 15 5 8 9 14 8 21-2 10-11 16-23 15-12 0-20-7-20-17 0-8 6-14 11-22 4-7 5-13 12-12zM32 11c5 1 6 8 9 13 5 8 7 12 6 17-2 8-8 12-18 11-8 0-15-4-15-12 0-6 5-12 10-19 4-6 3-9 8-10z"/><ellipse cx="29" cy="39" rx="9" ry="9"/></svg>
 </div>
 
-            <img id="fe-product-art" src="assets/catalogo-vintage/smoothie-mango.webp" alt="Bebida preparada en Fiiller Café" width="680" height="680" decoding="async" fetchpriority="high">
+            <img id="fe-product-art" draggable="false" src="assets/catalogo-vintage/smoothie-mango.webp" alt="Bebida preparada en Fiiller Café" width="680" height="680" decoding="async" fetchpriority="high">
           </div>
           <div class="fe-cta"><button type="button" id="fe-buy" class="fe-pill" hidden>Lo quiero</button><p id="fe-unavailable" class="fe-unavailable" role="status" hidden>No disponible por ahora</p><a id="fe-fallback" class="fe-pill" href="#comprar-rapido" data-fiiller-view="menu">Ver menú</a></div>
         </article>
-        <div class="fe-switcher" role="group" aria-label="Explorar los más vendidos" hidden>
-          <button type="button" id="fe-prev" aria-label="Producto anterior">‹</button>
-          <span id="fe-counter" aria-live="polite"></span>
-          <button type="button" id="fe-next" aria-label="Siguiente producto">›</button>
-        </div>
+        <button type="button" id="fe-swipe-hint" class="fe-swipe-hint" aria-label="Ver el siguiente favorito" hidden>
+          <span class="fe-swipe-touch">Desliza o toca para ver más</span>
+          <span class="fe-swipe-mouse">Arrastra o haz clic para ver más</span>
+        </button>
+        <span id="fe-carousel-status" class="fe-sr-only" role="status" aria-atomic="true"></span>
         <a class="fe-home-menu" href="#menu" data-fiiller-view="menu">Ver menú completo</a>
       </div>
     </section>
@@ -134,7 +134,7 @@
   <script src="filler-favorites-menu.js?v=3"></script>
   <script src="filler-cloud.js?v=52"></script>
   <script src="storefront-cloud.js?v=50"></script>
-  <script src="fiiller-editorial.js?v=7" defer></script>
+  <script src="fiiller-editorial.js?v=8" defer></script>
   <script src="storefront-features.js?v=12" defer></script>
   <script src="promo-deeplink.js?v=1"></script>
   <script src="fiiller-conversion.js?v=4" defer></script>

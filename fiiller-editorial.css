@@ -32,8 +32,15 @@
 .fe-favorite[aria-pressed=true] svg{fill:#843e25;stroke:#843e25}
 .fe-cta{position:relative;z-index:1}
 .fe-pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:999px;padding:8px 22px;background:var(--fe-cacao);color:#fff9ef;text-decoration:none;font-weight:800}
-.fe-switcher{display:flex;align-items:center;justify-content:center;gap:9px;font-size:.82rem;font-weight:750;color:#304534}
-.fe-switcher button{width:44px;height:44px;border-radius:50%;border:1px solid #8b9d85;background:none;color:#304534;font-size:1.4rem;padding:0;box-shadow:none}
+.fe-can-swipe{touch-action:pan-y pinch-zoom;cursor:grab}
+.fe-can-swipe:active{cursor:grabbing}
+.fe-can-swipe :is(.fe-stage,.fe-copy){user-select:none}
+.fe-stage:focus-visible{outline:2px solid #34472f;outline-offset:-3px;border-radius:8px}
+.fe-swipe-hint{justify-self:center;min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:none;color:#304534;font-size:.82rem;font-weight:650;box-shadow:none;cursor:pointer}
+.fe-swipe-hint:hover,.fe-swipe-hint:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.fe-swipe-touch{display:none}
+@media(pointer:coarse){.fe-swipe-touch{display:inline}.fe-swipe-mouse{display:none}}
+.fe-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fe-edition h3{font:700 1.45rem/1.1 var(--fe-serif);margin:5px 0 9px;color:var(--fe-cacao)}
 .fe-teasers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fe-teasers button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;text-align:left;gap:6px;min-height:65px;padding:5px;background:#fff9ef;color:var(--fe-cacao);border:1px solid var(--fe-line);border-radius:8px;box-shadow:none}
@@ -54,7 +61,7 @@
 @media(min-width:860px){
   .fe-home{max-width:1080px;margin:0 auto 20px}
   .fe-grid{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);align-items:start;gap:8px 18px}
-  .fe-switcher{grid-column:1}.fe-edition{grid-column:2;grid-row:1/span 2}
+  .fe-edition{grid-column:2;grid-row:1/span 2}
   .fe-teasers{grid-template-columns:1fr}.fe-teasers button{grid-template-columns:52px minmax(0,1fr) auto;min-height:68px;padding:7px}
   .fe-teasers img{width:52px;height:52px}.fe-teasers strong{font-size:1.13rem}.fe-breakfast{display:block}
 }
@@ -99,7 +106,7 @@
 @media(max-width:640px){#fiiller-news-track{grid-auto-columns:clamp(205px,77%,290px)}}
 
 /* Los PNG/WebP recortados conservan su silueta, sin marco ni máscara. */
-.fe-stage>img.fe-photo-cutout{mask-image:none;background:transparent;width:min(86%,320px)}
+.fe-stage>img.fe-photo-cutout{mask-image:none;background:transparent;width:min(100%,440px)}
 
 /* Las fotos de los especiales ocupan el marco, sin las franjas laterales. */
 :is(#novedades,#proximos,#promociones) .fiiller-feature-card > .fiiller-feature-photo[src^="assets/especiales/"] {
