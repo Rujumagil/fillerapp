@@ -34,6 +34,8 @@ function isSharedPizzaPoster(url){
 function promoPhoto(r,product){
  const saved=safeImage(r.image_url)?r.image_url:"";
  const catalog=safeImage(product?.image)?product.image:"";
+ const curated=window.FiillerVintagePhoto?.(r.product_id);
+ if(r.kind==="promotion"&&curated&&(!saved||isSharedPizzaPoster(saved)))return {url:curated.url,illustrative:true};
  if(r.kind==="promotion"&&(!saved||isSharedPizzaPoster(saved))){
   const dedicated=individualPizzaPhotos.get(String(r.product_id));
   if(dedicated){

@@ -1,0 +1,59 @@
+/* Escaparate de Fiiller. Scoped to the customer storefront, never Caja or Cocina. */
+.fiiller-vintage{
+  --vintage-ink:#213e31;--vintage-paper:#fbf5e9;--vintage-surface:#fffcf6;
+  --vintage-border:#dfd0ba;--vintage-accent:#85401f;--vintage-display:Georgia,"Times New Roman",serif;
+  background:var(--vintage-paper);
+}
+.fiiller-vintage .hero-copy h2,.fiiller-vintage .fiiller-news-heading h2,
+.fiiller-vintage #fiiller-catalog-heading,.fiiller-vintage #pedido .item h3,
+.fiiller-vintage .fiiller-feature-card h3{
+  font-family:var(--vintage-display);letter-spacing:-.028em;
+}
+.fiiller-vintage .hero-copy h2 span{color:#f5c69e!important}
+.fiiller-vintage .eyebrow,.fiiller-vintage .fiiller-feature-tag{letter-spacing:.05em}
+.fiiller-vintage .fiiller-news{background:var(--vintage-surface);border-color:var(--vintage-border)}
+.fiiller-vintage #pedido .fiiller-app-family .item{
+  color:var(--vintage-ink);background:var(--vintage-surface);border:1px solid var(--vintage-border);
+  border-radius:12px!important;min-width:0;
+}
+.fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .item{
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-media{
+  width:100%;aspect-ratio:1;margin:0;border-radius:8px;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo{
+  border-radius:8px!important;background-size:contain!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-details{display:flex;flex:1;flex-direction:column;text-align:left;min-width:0}
+.fiiller-vintage #pedido .fiiller-app-family .item h3{font-size:clamp(1rem,1.4vw,1.24rem)!important;overflow-wrap:anywhere}
+.fiiller-vintage #pedido .fiiller-app-family .item-bottom{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  width:100%;margin-top:auto;gap:6px!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-bottom .price{font-size:1rem!important;color:var(--vintage-ink);overflow-wrap:anywhere}
+.fiiller-vintage #pedido .fiiller-app-family .item-add{
+  width:auto!important;min-height:44px!important;min-width:56px!important;
+  padding:6px 10px!important;background:#224435!important;color:#fff!important;border-radius:8px!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-add>span:not(.item-add-plus){font-size:.875rem}
+.fiiller-vintage #pedido .fiiller-app-family .item-add .item-add-plus{display:none}
+.fiiller-vintage #pedido .fiiller-app-family .item-add:disabled{background:#e9dfcc!important;color:#675b4c!important;opacity:1}
+.fiiller-vintage #pedido .fiiller-app-family .item-add:focus-visible{outline:3px solid var(--vintage-accent);outline-offset:2px}
+.fiiller-vintage .fiiller-feature-buy{background:#224435!important}
+.fiiller-vintage .fiiller-feature-tag{color:var(--vintage-accent)}
+.fiiller-vintage .fiiller-feature-photo{object-fit:contain;background:#f4ead8}
+@media(max-width:1060px){
+  .fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:340px){
+  .fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{grid-template-columns:1fr!important}
+}
+/* The compact and featured layouts both prefer uncropped catalog photos. */
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"]{background-size:contain!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="crema"]{background-color:#f4ead8!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="salvia"]{background-color:#b6c4ad!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="cafe"]{background-color:#c6a487!important}
