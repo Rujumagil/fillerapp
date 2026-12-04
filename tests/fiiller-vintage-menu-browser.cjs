@@ -53,6 +53,13 @@ async function main(){
    for(const [i,name] of eight.entries()){
      assert.equal(await hero.locator("#fe-title").innerText(),name);
      assert.equal(await hero.locator("#fe-counter").innerText(),(i+1)+" de 8");
+     if(i===1 || i===2){
+       const art=hero.locator("#fe-product-art");
+       const expected=i===1?"club-sandwich-oroweat-recorte-v1":"chilaquiles-verdes-sencillos-recorte-v1";
+       assert.equal(await art.getAttribute("src"),"assets/catalogo-vintage/"+expected+".webp");
+       assert(await art.evaluate(el=>el.classList.contains("fe-photo-cutout")&&!el.classList.contains("fe-photo-standard")));
+       await page.waitForFunction(()=>document.querySelector("#fe-product-art").naturalWidth>0);
+     }
      if(i===5){
        assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/molletes-con-tocino-v1/);
        const cover=await hero.locator("#fe-product-art").evaluate(el=>({cutout:el.classList.contains("fe-photo-cutout"),mask:getComputedStyle(el).maskImage,background:getComputedStyle(el).backgroundColor}));
