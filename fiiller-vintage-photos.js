@@ -2,6 +2,8 @@
 (() => {
   "use strict";
   const artwork = Object.freeze({
+    "club-sandwich": ["club-sandwich-oroweat-recorte-v1","crema"],
+    "verdes-sencillos": ["chilaquiles-verdes-sencillos-recorte-v1","crema"],
     "mini-pizza-hawaiana": ["pizzeta-hawaiana","crema"],
     "mini-pizza-pepperoni": ["pizzeta-pepperoni","crema"],
     "fiiller-cafe-12": ["cafe-fiiller-recorte-v1","cafe"],
