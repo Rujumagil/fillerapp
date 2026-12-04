@@ -81,3 +81,19 @@
 .fe-home-menu{display:inline-flex;justify-content:center;align-items:center;min-height:44px;justify-self:center;padding:5px 16px;border-radius:9px;color:#314333;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .fe-home .fe-grid{grid-template-columns:minmax(0,1fr)}
 .fe-home{max-width:760px}
+
+/* Selección y novedades: dos planos distintos, visibles sin el selector de hora. */
+.fe-ranking-note{text-align:center;color:#60533f;font-size:.76rem;margin:0}
+.fe-stage>img.fe-photo-standard{mask-image:none;border-radius:13px;margin:10px auto;width:min(75%,290px);background:#f7efdf}
+#fiiller-home-news{max-width:880px;margin-inline:auto}
+.fiiller-news-controls{display:flex;justify-content:flex-end;gap:6px;margin:-4px 0 5px}
+.fiiller-news-controls[hidden]{display:none!important}
+.fiiller-news-controls button{width:44px;min-height:44px;display:grid;place-items:center;padding:0;background:#faf5e8;color:#34472f;border:1px solid #bcaa8a;border-radius:50%;font-size:1.4rem;box-shadow:none}
+.fiiller-news-controls button:disabled{opacity:.4}
+#fiiller-news-track{
+  display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(205px,38%,300px);
+  overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;gap:10px;padding:2px 1px 9px;
+}
+#fiiller-news-track>.fiiller-feature-card{scroll-snap-align:start}
+#fiiller-news-track>.fiiller-feature-card:only-child{min-width:0}
+@media(max-width:640px){#fiiller-news-track{grid-auto-columns:clamp(205px,77%,290px)}}
