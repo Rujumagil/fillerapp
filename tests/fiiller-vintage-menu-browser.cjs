@@ -2,6 +2,8 @@ const {chromium}=require("playwright");
 const assert=require("node:assert/strict"),fs=require("node:fs"),http=require("node:http"),path=require("node:path");
 const {products,promotions}=require("./fiiller-vintage-preview-data.cjs");
 const root=path.resolve(__dirname,"..");
+const approvedPhoto="assets/catalogo-vintage/ensalada-de-atun-recorte-v1.webp";
+const oldPhoto="assets/mini-pizza-salchicha.webp";
 const types={".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".png":"image/png", ".jpg":"image/jpeg", ".webp":"image/webp"};
 const server=http.createServer((req,res)=>{
  const file=path.resolve(root,"."+new URL(req.url,"http://127.0.0.1").pathname);
@@ -29,9 +31,13 @@ async function main(){
        orders.push(req.postDataJSON());data={code:"PRUEBA-37",total:37,tracking_token:null};
      }else if(!["GET","OPTIONS"].includes(req.method())){
        blockedWrites.push(u.pathname);return route.abort();
-     }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active),{id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
+     }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active).map(p=>p.id==="tpv033"?{...p,image_url:approvedPhoto}:p),
+        {id:"qa-foto-actual",name:"Ensalada foto vigente",price:50,stock:10,category:"Ensaladas",active:true,image_url:approvedPhoto},
+        {id:"qa-sin-foto",name:"Ensalada foto pendiente",price:50,stock:10,category:"Ensaladas",active:true,image_url:""},
+        {id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
      else if(u.pathname.endsWith("/filler_storefront_features"))data=[
-       ...promotions,{kind:"promotion",product_id:"smoothie-mango",title:"Nuevo smoothie",eyebrow:"Nuevo",image_url:"assets/catalogo-vintage/smoothie-mango.webp"},
+       ...promotions,{kind:"promotion",product_id:"qa-sin-foto",title:"Promoción con ilustración",image_url:oldPhoto},
+       {kind:"promotion",product_id:"smoothie-mango",title:"Nuevo smoothie",eyebrow:"Nuevo",image_url:"assets/catalogo-vintage/smoothie-mango.webp"},
        {kind:"upcoming",product_id:null,title:"Pastel próximo",image_url:"assets/filler-vitrina-hero-hd.webp"}
      ];
      return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
@@ -145,6 +151,24 @@ async function main(){
    featuredStock=0;await page.reload();
    await hero.getByRole("button",{name:"Lo quiero · $40"}).waitFor();
    assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/jugo-naranja/);
+   await page.evaluate(async old=>{
+     const blob=await (await fetch(old)).blob();
+     await window.FillerPhotos.putFile("qa-foto-actual",new File([blob],"antigua.webp",{type:"image/webp"}));
+     localStorage.setItem("fillerMenu",JSON.stringify([
+       {id:"qa-foto-actual",name:"Foto antigua",price:50,stock:10,cat:"Ensaladas",imageKey:"qa-foto-actual"},
+       {id:"qa-sin-foto",name:"Foto antigua sin ficha",price:50,stock:10,cat:"Ensaladas",image:old}
+     ]));
+   },oldPhoto);
+   await page.goto(origin+"/index.html#menu");await page.reload();
+   await page.locator("#fiiller-catalog-skeleton").waitFor({state:"hidden"});
+   const imageFor=async(name)=>{
+     await page.locator("#filler-product-search").fill(name);
+     const photo=page.locator("#menu-list .item-photo").first();await photo.waitFor();
+     return photo.evaluate(el=>getComputedStyle(el).backgroundImage);
+   };
+   assert((await imageFor("Ensalada foto vigente")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a IndexedDB");
+   assert(!(await imageFor("Ensalada foto pendiente")).includes(oldPhoto),"un producto sin foto no debe heredar promoción ni foto local");
+   assert((await imageFor("Frappé de café")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a una imagen local fija");
    assert.deepEqual(blockedWrites,[]);assert.deepEqual(errors,[]);
    console.log("PASS",width,"px · menú, buscador, existencias simuladas y pedido mock $37");
    await ctx.close();
