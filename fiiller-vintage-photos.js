@@ -8,10 +8,10 @@
     "tpv033": ["frappe-cafe-recorte-v1","cafe"],
     "tpv036": ["frappe-vainilla-recorte-v1","salvia"],
     "frappe-oreo": ["frappe-oreo-recorte-v1","salvia"],
-    "tpv029": ["smoothie-manzana","salvia"],
-    "tpv031": ["smoothie-pina-colada","salvia"],
-    "smoothie-mango": ["smoothie-mango","salvia"],
-    "jugo-naranja": ["jugo-naranja","salvia"],
+    "tpv029": ["smoothie-manzana-recorte-v1","salvia"],
+    "tpv031": ["smoothie-pina-colada-recorte-v1","salvia"],
+    "smoothie-mango": ["smoothie-mango-recorte-v1","salvia"],
+    "jugo-naranja": ["jugo-naranja-recorte-v1","salvia"],
     "jugo-verde-1792010789028-489": ["jugo-verde","salvia"],
     "vaso-de-fruta-1792010561706-701": ["vaso-fruta","salvia"],
     "crudite-1792010318907-147": ["crudites","crema"],
@@ -19,6 +19,8 @@
     "fiiller-cafe-16": ["cafe-fiiller-recorte-v1","cafe"],
     "tpv035": ["frappe-fresa-recorte-v1","salvia"],
     "tpv034": ["frappe-cajeta-recorte-v1","salvia"],
+    "licuado-de-platano-1792010641761-563": ["licuado-platano-recorte-v1","salvia"],
+    "licuado-de-lecho-con-chocolate-1792010613542-188": ["licuado-chocolate-recorte-v1","salvia"],
   });
   window.FiillerVintagePhoto = id => {
     if (!Object.hasOwn(artwork, id)) return null;
