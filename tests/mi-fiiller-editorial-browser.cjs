@@ -47,6 +47,24 @@ async function main(){
   assert.equal(await page.locator("#fiiller-message-alerts").isVisible(),false);
   assert(!seen.some(path=>/support|filler_orders/.test(path)));
   assert.equal(await page.getByRole("link",{name:"Pedir sin cuenta"}).getAttribute("href"),"./index.html#menu");
+  const bottom=page.getByRole("navigation",{name:"Navegación principal"});
+  assert.equal(await bottom.isVisible(),width<=760);
+  if(width<=760){
+    assert.deepEqual(await bottom.locator("a,button").allTextContents(),["Inicio","Favoritos","Menú","Cuenta","Más"]);
+    assert.equal(await bottom.getByRole("link",{name:"Cuenta"}).getAttribute("aria-current"),"page");
+    for(const [label,href] of [["Inicio","./index.html#inicio"],["Favoritos","./index.html#favoritos"],["Menú","./index.html#menu"]])
+      assert.equal(await bottom.getByRole("link",{name:label,exact:true}).getAttribute("href"),href);
+    await bottom.getByRole("button",{name:"Más",exact:true}).click();
+    const more=page.getByRole("dialog",{name:"Más de Fiiller"});
+    await more.waitFor();
+    assert.equal(await more.getByRole("link",{name:"Cambiar recogida"}).getAttribute("href"),"./index.html#carrito");
+    await more.getByRole("button",{name:"Cerrar Más"}).click();
+    await page.locator("#login input[name=email]").focus();
+    assert.equal(await bottom.isVisible(),false);
+    await page.locator("#login input[name=email]").blur();
+    await bottom.waitFor();
+  }
+
   assert.equal(await page.locator("main img[alt='Fiiller Café']:visible").count(),0);
   await page.locator("#tab-register").click();
   assert.equal(await page.locator("#tab-register").getAttribute("aria-pressed"),"true");
@@ -61,6 +79,11 @@ async function main(){
   await page.locator("#login input[name=password]").fill("UnicamentePrueba1");
   await page.locator("#login button[type=submit]").click();
   await page.locator("#member").waitFor();
+  if(width<=760){
+    await bottom.waitFor();
+    assert.equal(await page.locator("#mi-v2-nav").evaluate(el=>getComputedStyle(el).position),"static");
+  }
+
   assert.equal(await page.locator("#visitor").isVisible(),false);
   assert.equal(await page.locator("#fiiller-message-alerts").isVisible(),false);
   const primary=page.locator("#mi-v2-home .quick-grid button");
