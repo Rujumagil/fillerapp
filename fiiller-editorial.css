@@ -97,3 +97,6 @@
 #fiiller-news-track>.fiiller-feature-card{scroll-snap-align:start}
 #fiiller-news-track>.fiiller-feature-card:only-child{min-width:0}
 @media(max-width:640px){#fiiller-news-track{grid-auto-columns:clamp(205px,77%,290px)}}
+
+/* Los PNG/WebP recortados conservan su silueta, sin marco ni máscara. */
+.fe-stage>img.fe-photo-cutout{mask-image:none;background:transparent;width:min(86%,320px)}

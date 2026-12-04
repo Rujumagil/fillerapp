@@ -12,7 +12,7 @@
     "tpv031": ["smoothie-pina-colada-recorte-v1","salvia"],
     "smoothie-mango": ["smoothie-mango-recorte-v1","salvia"],
     "jugo-naranja": ["jugo-naranja-recorte-v1","salvia"],
-    "jugo-verde-1792010789028-489": ["jugo-verde","salvia"],
+    "jugo-verde-1792010789028-489": ["jugo-verde-recorte-v1","salvia"],
     "vaso-de-fruta-1792010561706-701": ["vaso-fruta-recorte-v1","salvia"],
     "crudite-1792010318907-147": ["crudites-recorte-v1","crema"],
     "fiiller-cafe-8": ["cafe-fiiller-recorte-v1","cafe"],
@@ -29,6 +29,7 @@
     "chilaquiles-rojos-sencillos": ["chilaquiles-rojos-sencillos-recorte-v1","crema"],
     "ensalada-pollo": ["ensalada-de-pollo-recorte-v1","crema"],
     "ensalada-de-atun-75939": ["ensalada-de-atun-recorte-v1","crema"],
+    "tpv010": ["sincronizada-jamon-manchego-recorte-v1","crema"],
   });
   window.FiillerVintagePhoto = id => {
     if (!Object.hasOwn(artwork, id)) return null;

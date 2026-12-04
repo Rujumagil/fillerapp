@@ -49,7 +49,9 @@
     if(image.getAttribute("src")!==src)image.src=src;
     image.alt=p?String(p.name):"Café caliente con croissant de jamón";
     image.classList.toggle("fe-breakfast-fallback",!p);
-    image.classList.toggle("fe-photo-standard",Boolean(p&&!visual));
+    const cutout=/\/assets\/catalogo-recortes\//.test("/"+src)||/-recorte-v\d+\.webp(?:[?#]|$)/.test(src);
+    image.classList.toggle("fe-photo-cutout",cutout);
+    image.classList.toggle("fe-photo-standard",Boolean(p&&!visual&&!cutout));
     buy.hidden=!canBuy;
     $("fe-unavailable").hidden=!p||canBuy;
     $("fe-fallback").hidden=Boolean(p);
@@ -77,6 +79,7 @@
     if(!image.getAttribute("src")?.endsWith("hero-cafe-croissant.webp")){
       image.src="assets/hero-cafe-croissant.webp";
       image.alt="";
+      image.classList.remove("fe-photo-cutout","fe-photo-standard");
       image.classList.add("fe-breakfast-fallback");
     }
   });
