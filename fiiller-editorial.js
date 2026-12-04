@@ -7,7 +7,7 @@
   if(!home||!buy||!image||!favorite||!carousel||!stage||!hint||!announcement)return;
   const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
   let gesture=null,photoAnimation;
-  // Selección editorial: incluye clásicos pausados, solo para mostrar.
+  // Los favoritos editoriales solo entran en portada si se pueden pedir.
   // Precio, disponibilidad y pedidos siempre vienen del catálogo en vivo.
   const photoBase="https://qwxydjotwhniahaovrff.supabase.co/storage/v1/object/public/filler-product-images/productos/";
   const picks=[
@@ -32,13 +32,14 @@
   }
   function refresh(){
     const menu=new Map(visibleProducts().map(p=>[p.id,p]));
-    products=window.FillerOnlineActive?picks.map(([id,name,photo])=>{
+    products=window.FillerOnlineActive?picks.flatMap(([id,name,photo])=>{
       const current=menu.get(id);
-      return {id,name,coverImage:photo.startsWith("assets/")?photo:photoBase+photo,...current,canBuy:Boolean(current&&available(current))};
+      if(!current||!available(current))return [];
+      return [{id,name,coverImage:photo.startsWith("assets/")?photo:photoBase+photo,...current}];
     }):[];
-    const p=products.find(x=>x.id===selectedId)||products.find(x=>x.canBuy)||products[0];
+    const p=products.find(x=>x.id===selectedId)||products[0];
     selectedId=p?.id||"";
-    const canBuy=Boolean(p?.canBuy);
+    const canBuy=Boolean(p);
     const src=displayPhoto(p)||"assets/hero-cafe-croissant.webp";
     const liked=canBuy&&Boolean(window.FiillerFavoriteIds?.get().has(selectedId));
     const multiple=products.length>1;
@@ -56,7 +57,6 @@
     image.classList.toggle("fe-photo-cutout",cutout);
     image.classList.toggle("fe-photo-standard",Boolean(p&&!visual&&!cutout));
     buy.hidden=!canBuy;
-    $("fe-unavailable").hidden=!p||canBuy;
     $("fe-fallback").hidden=Boolean(p);
     if(canBuy)buy.textContent="Lo quiero · "+price.format(p.price);
     favorite.hidden=!canBuy;
@@ -84,10 +84,10 @@
   buy.addEventListener("click",()=>{
     const before=selectedId;refresh();
     if(!before||before!==selectedId){if(typeof toast==="function")toast("La recomendación cambió. Revisa antes de pedir.");return;}
-    if(!products.find(p=>p.id===before)?.canBuy)return;
+    if(!products.some(p=>p.id===before))return;
     document.dispatchEvent(new CustomEvent("fiiller:promo-product",{detail:{productId:before}}));
   });
-  favorite.addEventListener("click",()=>{if(products.find(p=>p.id===selectedId)?.canBuy)window.FiillerFavoriteIds?.toggle(selectedId,favorite);});
+  favorite.addEventListener("click",()=>{if(products.some(p=>p.id===selectedId))window.FiillerFavoriteIds?.toggle(selectedId,favorite);});
   image.addEventListener("error",()=>{
     if(!image.getAttribute("src")?.endsWith("hero-cafe-croissant.webp")){
       image.src="assets/hero-cafe-croissant.webp";
