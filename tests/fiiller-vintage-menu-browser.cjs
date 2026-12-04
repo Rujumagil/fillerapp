@@ -42,6 +42,20 @@ async function main(){
    assert.equal(await hero.locator("h2").innerText(),"Fiiller Café");
    assert.equal(await hero.locator("#fe-product-art").getAttribute("src"),"assets/filler-vitrina-hero-hd.webp");
    assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
+   const eight=["Sincronizada de jamón y queso manchego","Club sandwich Oroweat","Chilaquiles Verdes sencillos","Cuernito de jamón y queso","Jugo Verde","Molletes con tocino","Ensalada de pollo","Jugo de naranja"];
+   for(const [i,name] of eight.entries()){
+     assert.equal(await hero.locator("#fe-title").innerText(),name);
+     assert.equal(await hero.locator("#fe-counter").innerText(),(i+1)+" de 8");
+     if([1,2,3,5].includes(i)){
+       assert(await hero.getByText("No disponible por ahora").isVisible());
+       assert.equal(await hero.locator("#fe-buy").isVisible(),false);
+       assert.equal(await hero.locator("#fe-favorite").isVisible(),false);
+       await hero.locator("#fe-buy").evaluate(button=>button.dispatchEvent(new MouseEvent("click")));
+       assert.equal(await page.locator("#cart-total").textContent(),"$0");
+     }
+     await hero.getByRole("button",{name:"Siguiente producto"}).click();
+   }
+   assert.equal(await hero.locator("#fe-title").innerText(),eight[0]);
    assert.equal(await page.locator("#fiiller-pickup-strip").count(),0);
    assert.equal(await hero.locator(".fe-doodle").count(),4);
    const news=page.locator("#fiiller-news-track");

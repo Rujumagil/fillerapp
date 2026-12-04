@@ -83,7 +83,7 @@
 .fe-home{max-width:760px}
 
 /* Selección y novedades: dos planos distintos, visibles sin el selector de hora. */
-.fe-ranking-note{text-align:center;color:#60533f;font-size:.76rem;margin:0}
+.fe-unavailable{display:inline-flex;margin:0;padding:.65rem 1.1rem;border:1px solid currentColor;border-radius:2rem;color:#294633;font-size:.87rem;font-weight:700}.fe-unavailable[hidden]{display:none}
 .fe-stage>img.fe-photo-standard{mask-image:none;border-radius:13px;margin:10px auto;width:min(75%,290px);background:#f7efdf}
 #fiiller-home-news{max-width:880px;margin-inline:auto}
 .fiiller-news-controls{display:flex;justify-content:flex-end;gap:6px;margin:-4px 0 5px}
