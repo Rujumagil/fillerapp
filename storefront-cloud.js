@@ -72,7 +72,16 @@
     const total=document.getElementById("filler-sticky-total")?.textContent.trim();
     return {label:total?"Confirmar pedido · "+total:"Confirmar pedido"};
   }
+  const pickupSummary=document.getElementById("filler-sticky-pickup");
   function syncAction(){
+    if(pickupSummary){
+      const day=document.getElementById("pickup-date").value;
+      const time=document.getElementById("pickup-time");
+      // Formato de las opciones válidas del selector: AAAA-MM-DD HH:mm.
+      const hour=!time.disabled&&time.value.match(/^\d{4}-\d{2}-\d{2} (\d{2}:\d{2})$/)?.[1];
+      const summary=hour&&cartItems().length?"Recoges "+(day==="tomorrow"?"mañana":"hoy")+" a las "+hour:"";
+      if(pickupSummary.textContent!==summary)pickupSummary.textContent=summary;
+    }
     const attempt=readAttempt(),ready=enabled&&!working&&!attempt;
     const step=ready?checkoutStep():null;
     const text=working?"Enviando a cocina…":attempt?"Pedido sin confirmar":step?step.label:"Pedidos en línea aún no disponibles";

@@ -31,6 +31,7 @@
 #filler-cart .filler-checkout-action{box-shadow:0 -7px 23px #1638241b!important}
 #filler-cart .filler-checkout-action-summary{display:flex!important;justify-content:space-between;align-items:center;font-size:13px;font-weight:750}
 #filler-cart .filler-checkout-action-summary strong{font-size:19px;font-weight:900;color:#006241;font-variant-numeric:tabular-nums}
+#filler-cart #filler-sticky-pickup:not(:empty){display:block;margin-top:2px;color:#3b624d;font-size:12px;line-height:1.3;font-weight:650}
 #filler-cart #send-order{min-height:48px!important;font-size:15px!important}
 #filler-cart #customer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #filler-cart label{min-width:0!important;line-height:1.35;color:#3b624d;font-size:12px!important;font-weight:780!important}
