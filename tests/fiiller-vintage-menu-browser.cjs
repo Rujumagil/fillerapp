@@ -20,7 +20,7 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",hasTouch:width<761,reducedMotion:width===320?"reduce":"no-preference"});
    const page=await ctx.newPage(),orders=[],errors=[],blockedWrites=[];
    page.setDefaultTimeout(7000);
-   let featuredStock=10;
+   let featuredStock=10, juiceStock=10, clubStock=null;
    page.on("pageerror",error=>errors.push(error.message));
    await page.route("**/*",async route=>{
      const req=route.request(),u=new URL(req.url());
@@ -31,10 +31,12 @@ async function main(){
        orders.push(req.postDataJSON());data={code:"PRUEBA-37",total:37,tracking_token:null};
      }else if(!["GET","OPTIONS"].includes(req.method())){
        blockedWrites.push(u.pathname);return route.abort();
-     }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active).map(p=>p.id==="tpv033"?{...p,image_url:approvedPhoto}:p),
+     }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active).map(p=>p.id==="tpv033"?{...p,image_url:approvedPhoto}:p.id==="jugo-naranja"?{...p,stock:juiceStock}:p),
         ...[["tpv013","Sándwich de jamón"],["tpv016","Sándwich de salchicha"],["sandwich-atun","Sandwich de atun"]].map(([id,name])=>({id,name,price:50,stock:10,category:"Sándwiches y más",active:true,image_url:""})),
         {id:"qa-foto-actual",name:"Ensalada foto vigente",price:50,stock:10,category:"Ensaladas",active:true,image_url:approvedPhoto},
         {id:"qa-sin-foto",name:"Ensalada foto pendiente",price:50,stock:10,category:"Ensaladas",active:true,image_url:""},
+        {id:"jugo-verde-1792010789028-489",name:"Jugo Verde agotado",price:55,stock:0,category:"Bebidas frías",active:true},
+        ...(clubStock===null?[]:[{id:"club-sandwich",name:"Club sandwich Oroweat",price:57,stock:clubStock,category:"Sándwiches y más",active:true}]),
         {id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
      else if(u.pathname.endsWith("/filler_storefront_features"))data=[
        ...promotions,{kind:"promotion",product_id:"qa-sin-foto",title:"Promoción con ilustración",image_url:oldPhoto},
@@ -73,7 +75,7 @@ async function main(){
    await swipe(1,true);
    assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
    await swipe(1);
-   assert.equal(await hero.locator("#fe-title").innerText(),"Club sandwich Oroweat");
+   assert.equal(await hero.locator("#fe-title").innerText(),"Jugo de naranja");
    const animating=await hero.locator("#fe-product-art").evaluate(el=>el.getAnimations().length);
    assert.equal(animating,width===320?0:1);
    await swipe(-1);
@@ -82,33 +84,12 @@ async function main(){
    assert.equal(await hero.locator("#fe-title").innerText(),"Jugo de naranja");
    await hero.getByRole("button",{name:"Ver el siguiente favorito"}).click();
    assert.equal(await hero.locator("#fe-title").innerText(),"Sincronizada de jamón y queso manchego");
-   const eight=["Sincronizada de jamón y queso manchego","Club sandwich Oroweat","Chilaquiles Verdes sencillos","Cuernito de jamón y queso","Jugo Verde","Molletes con tocino","Ensalada de pollo","Jugo de naranja"];
-   for(const [i,name] of eight.entries()){
+   const expected=["Sincronizada de jamón y queso manchego","Jugo de naranja","Sincronizada de jamón y queso manchego","Jugo de naranja"];
+   for(const name of expected){
      assert.equal(await hero.locator("#fe-title").innerText(),name);
-     if(i===1 || i===2){
-       const art=hero.locator("#fe-product-art");
-       const expected=i===1?"club-sandwich-oroweat-recorte-v1":"chilaquiles-verdes-sencillos-recorte-v1";
-       assert.equal(await art.getAttribute("src"),"assets/catalogo-vintage/"+expected+".webp");
-       assert(await art.evaluate(el=>el.classList.contains("fe-photo-cutout")&&!el.classList.contains("fe-photo-standard")));
-       const ratio=await art.evaluate(el=>el.offsetWidth/el.parentElement.clientWidth);
-       assert(ratio>.9||await art.evaluate(el=>el.offsetWidth>=420));
-       await page.waitForFunction(()=>document.querySelector("#fe-product-art").naturalWidth>0);
-     }
-     if(i===5){
-       assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/molletes-con-tocino-v1/);
-       const cover=await hero.locator("#fe-product-art").evaluate(el=>({cutout:el.classList.contains("fe-photo-cutout"),mask:getComputedStyle(el).maskImage,background:getComputedStyle(el).backgroundColor}));
-       assert.deepEqual(cover,{cutout:true,mask:"none",background:"rgba(0, 0, 0, 0)"});
-     }
-     if([1,2,3,5].includes(i)){
-       assert(await hero.getByText("No disponible por ahora").isVisible());
-       assert.equal(await hero.locator("#fe-buy").isVisible(),false);
-       assert.equal(await hero.locator("#fe-favorite").isVisible(),false);
-       await hero.locator("#fe-buy").evaluate(button=>button.dispatchEvent(new MouseEvent("click")));
-       assert.equal(await page.locator("#cart-total").textContent(),"$0");
-     }
+     assert.equal(await hero.locator("#fe-buy").isVisible(),true);
      await stage.press("ArrowRight");
    }
-   assert.equal(await hero.locator("#fe-title").innerText(),eight[0]);
    assert.equal(await page.locator("#fiiller-pickup-strip").count(),0);
    assert.equal(await hero.locator(".fe-doodle").count(),4);
    const news=page.locator("#fiiller-news-track");
@@ -195,9 +176,26 @@ async function main(){
    assert(await page.getByRole("dialog",{name:"Tu pedido"}).isVisible());
    await page.getByRole("button",{name:"Regresar al menú"}).click();
    await page.waitForFunction(()=>document.querySelector("#filler-cart")?.getAttribute("aria-hidden")==="true");
-   featuredStock=0;await page.reload();
+   async function refreshCatalog(){
+     const got=page.waitForResponse(r=>r.url().includes("/filler_products?")&&r.request().method()==="GET");
+     await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+     await got;
+   }
+   featuredStock=0;await refreshCatalog();
    await hero.getByRole("button",{name:"Lo quiero · $40"}).waitFor();
    assert.match(await hero.locator("#fe-product-art").getAttribute("src"),/jugo-naranja/);
+   assert.equal(await hero.locator("#fe-swipe-hint").isVisible(),false);
+   juiceStock=0;await refreshCatalog();
+   await hero.getByRole("heading",{name:"Tu café, a tu hora"}).waitFor();
+   assert.equal(await hero.locator("#fe-buy").isVisible(),false);
+   assert.equal(await hero.locator("#fe-favorite").isVisible(),false);
+   assert(await hero.getByRole("link",{name:"Ver menú",exact:true}).isVisible());
+   clubStock=3;await refreshCatalog();
+   await hero.getByRole("heading",{name:"Club sandwich Oroweat"}).waitFor();
+   const restocked=hero.locator("#fe-product-art");
+   assert.match(await restocked.getAttribute("src"),/club-sandwich-oroweat-recorte-v1/);
+   assert(await restocked.evaluate(el=>el.classList.contains("fe-photo-cutout")&&!el.classList.contains("fe-photo-standard")));
+   assert(await hero.locator("#fe-buy").isVisible());
    await page.evaluate(async old=>{
      const blob=await (await fetch(old)).blob();
      await window.FillerPhotos.putFile("qa-foto-actual",new File([blob],"antigua.webp",{type:"image/webp"}));
