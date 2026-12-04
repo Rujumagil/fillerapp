@@ -101,7 +101,11 @@ async function main(){
    assert.equal(await news.getByRole("article").filter({hasText:"Pastel próximo"}).getByRole("button").count(),0);
    await page.getByRole("button",{name:"Siguiente novedad"}).click();
    await page.waitForFunction(()=>document.getElementById("fiiller-news-track").scrollLeft>5);
-   await page.getByRole("link",{name:/Ver próximos/}).click();
+   const newsSection=page.locator("#novedades");
+   assert.equal(await newsSection.getByText("En Fiiller Café",{exact:true}).count(),0);
+   assert.equal(await newsSection.getByRole("link",{name:/Ver próximos/i}).count(),0);
+   assert(await newsSection.getByRole("heading",{name:"Novedades de Fiiller"}).isVisible());
+   await page.goto(origin+"/index.html#proximos");
    await page.locator("#proximos").getByRole("heading",{name:"Pastel próximo"}).waitFor();
    if(width<761){
      assert.equal(await page.locator(".fe-bottom-nav :is(a,button)").count(),5);
