@@ -8,6 +8,7 @@
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const safeProductPhoto=url=>typeof url==="string"&&!url.includes("\\")&&/^(https:\/\/[^\s"'<>]+|(?:\.\/)?assets\/[A-Za-z0-9_./-]+)$/.test(url);
   const vintagePhoto=item=>window.FiillerVintagePhoto?.(item?.id);
+  const breadTone=item=>window.FiillerBreadPhotoTone?.(item)||"";
   // Una foto publicada en la ficha gana; los anuncios nunca rellenan fotos de catálogo.
   const productPhoto=item=>safeProductPhoto(item?.image)?item.image:(vintagePhoto(item)?.url||"");
   let searchQuery="";
@@ -265,6 +266,7 @@
       if(photoUrl){
         const photo=document.createElement("img");
         photo.src=photoUrl;photo.alt="";photo.width=72;photo.height=60;
+        photo.className="fx-classic-photo";photo.dataset.vintageTone=breadTone(item);
         photo.style.cssText="display:block;width:72px;height:60px;object-fit:contain;margin:0 auto .3rem";
         photo.addEventListener("error",()=>photo.remove(),{once:true});
         button.append(photo);
@@ -428,7 +430,8 @@
       const selected = variants ? (variants.find(v => Number(v.stock) - reserved(v.id) > 0) || variants[0]) : item;
       const available = groupVariants ? groupVariants.reduce((sum,v)=>sum+Math.max(0,Number(v.stock)-reserved(v.id)),0) : Number(selected.stock) - reserved(selected.id);
       const visual=vintagePhoto(item)||variants?.map(vintagePhoto).find(Boolean);
-      const image = productPhoto(selected)||productPhoto(item)||variants?.map(productPhoto).find(Boolean)||"";
+      const representative=groupVariants?.find(v=>Number(v.stock)>reserved(v.id))||groupVariants?.[0]||selected;
+      const image = productPhoto(representative)||productPhoto(item)||variants?.map(productPhoto).find(Boolean)||"";
       const photo = image ? 'style="background-image:url(&quot;' + esc(image) + '&quot;);background-size:contain;background-position:center center;background-repeat:no-repeat;background-color:#fff"' : "";
       const options = eligible(selected) && extrasFor(selected).length;
       const stockLabel = available <= 0 ? "Agotado temporalmente" : "Disponible";
@@ -441,7 +444,7 @@
       const displayPrice = prices.length ? Math.min(...prices) : Number(selected.price);
       const sizeSelector = variants ? '<div class="fx-size-picker"><label for="size-' + esc(selected.id) + '">Elige tu tamaño</label><select id="size-' + esc(selected.id) + '" data-coffee-size aria-label="Tamaño de ' + esc(item.name) + '">' + variants.map(v => '<option value="' + esc(v.id) + '" data-price="' + Number(v.price) + '" data-stock="' + Math.max(0,Number(v.stock)-reserved(v.id)) + '"' + (v.id===selected.id?' selected':'') + (Number(v.stock)-reserved(v.id)<=0?' disabled':'') + '>' + v.sizeOz + ' oz · ' + money(Number(v.price)) + (Number(v.stock)-reserved(v.id)<=0?' · Agotado':'') + '</option>').join('') + '</select></div>' : '';
       const badge='<span class="item-stock-badge ' + stockClass + '">' + stockLabel + '</span>';
-      return '<article class="item"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Pedir ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
+      return '<article class="item"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(breadTone(item) || breadTone(selected) || visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Pedir ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
     }
 
     // Mantener la posición del carrusel cuando se actualiza el carrito o el stock.

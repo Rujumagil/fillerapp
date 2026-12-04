@@ -220,12 +220,21 @@ async function main(){
    assert((await imageFor("Ensalada foto vigente")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a IndexedDB");
    assert(!(await imageFor("Ensalada foto pendiente")).includes(oldPhoto),"un producto sin foto no debe heredar promoción ni foto local");
    assert((await imageFor("Frappé de café")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a una imagen local fija");
+   await page.locator("#filler-product-search").fill("Jugo de naranja");
+   const juice=page.locator("#menu-list .item-photo").first();
+   assert.equal(await juice.getAttribute("data-vintage-tone"),"salvia");
+   assert.equal(await juice.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage),"none");
    await page.locator("#filler-product-search").fill("sandwich");
+   const photo=page.locator("#menu-list .item-photo[data-vintage-tone=madera]").first();
+   await photo.waitFor();
+   assert.match(await photo.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage),/repeating-linear-gradient/);
+   assert.equal(await photo.evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)");
    await page.getByRole("button",{name:"Elegir Sándwiches"}).click();
    const picker=page.getByRole("dialog",{name:"Elige tu sándwich"});
    for(const [name,slug] of [["De jamón","sandwich-jamon"],["De salchicha","sandwich-salchicha"],["De atún","sandwich-atun"]]){
      const thumbnail=picker.getByRole("button",{name:new RegExp(name,"i")}).locator("img");
      assert.match(await thumbnail.getAttribute("src"),new RegExp(slug+"-recorte-v1"));
+     assert.equal(await thumbnail.getAttribute("data-vintage-tone"),"madera");
    }
    await picker.getByRole("button",{name:"Cancelar"}).click();
    // La ruta de Favoritos es propia aun si venimos de una búsqueda activa.

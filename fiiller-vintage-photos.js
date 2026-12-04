@@ -1,7 +1,20 @@
 /* Imágenes del escaparate por SKU confirmado. No modifica el catálogo operativo. */
 (() => {
   "use strict";
+  const plain = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const breadIds = new Set(["club-sandwich","tpv013","tpv016","sandwich-atun","sandwich-pollo",
+    "tpv018","tpv017","tpv020","tpv021","tpvs065","molletes-con-tocino-1792010418029-535",
+    "croque-madame-1792010869308-203","avocado-toast","pan-dulce"]);
+  window.FiillerBreadPhotoTone = item => breadIds.has(String(item?.id||"")) ||
+    plain(item?.cat||item?.category)==="panaderia" ||
+    /\b(?:sandwich(?:es)?|tortas?|lonches?|cuernitos?|croissants?|molletes?|croque|tostadas?|toast|baguettes?|paninis?|chapatas?|pan(?:es)?)\b/.test(plain(item?.name))
+      ? "madera" : "";
   const artwork = Object.freeze({
+    "avocado-toast": ["avocado-toast-recorte-v1","madera"],
+    "croque-madame-1792010869308-203": ["croque-madame-recorte-v1","madera"],
+    "sandwich-pollo": ["sandwich-pollo-recorte-v1","madera"],
+    "tpv017": ["torta-de-milanesa-recorte-v1","madera"],
+    "pan-dulce": ["pan-dulce-recorte-v1","madera"],
     "club-sandwich": ["club-sandwich-oroweat-recorte-v1","crema"],
     "verdes-sencillos": ["chilaquiles-verdes-sencillos-recorte-v1","crema"],
     "mini-pizza-hawaiana": ["pizzeta-hawaiana","crema"],
