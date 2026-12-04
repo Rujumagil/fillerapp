@@ -27,6 +27,8 @@
     "coctel-fruta": ["coctel-fruta-recorte-v1","salvia"],
     "parfait": ["parfait-recorte-v1","crema"],
     "chilaquiles-rojos-sencillos": ["chilaquiles-rojos-sencillos-recorte-v1","crema"],
+    "ensalada-pollo": ["ensalada-de-pollo-recorte-v1","crema"],
+    "ensalada-de-atun-75939": ["ensalada-de-atun-recorte-v1","crema"],
   });
   window.FiillerVintagePhoto = id => {
     if (!Object.hasOwn(artwork, id)) return null;
