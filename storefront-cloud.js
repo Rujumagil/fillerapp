@@ -188,7 +188,9 @@
     if(info.added){toast("Tu pedido está preparado. Abre «Ver pedido» cuando quieras confirmarlo.");}
     else toast("Revisa los productos disponibles del menú.");
   }
-  let catalogInFlight=null;
+  let catalogInFlight=null,catalogRevision=null;
+  // El orden de la respuesta no convierte una lectura en un cambio de inventario.
+  const orderedRows=rows=>[...rows].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   function refresh(){
     if(catalogInFlight)return catalogInFlight;
     catalogInFlight=refreshFromCloud().finally(()=>{catalogInFlight=null;});
@@ -197,32 +199,53 @@
   async function refreshFromCloud(){
     try {
       const [products,extras]=await Promise.all([FillerCloud.catalog(),FillerCloud.extras()]);
-      window.FillerCloudExtras=extras;
       if(!products.length) {block("El menú de la nube aún no está configurado. Estamos preparando los pedidos entre dispositivos.");return;}
-      if(state.category!=="Todos"&&state.category!=="Los más vendidos"&&!products.some(p=>p.cat===state.category))state.category="Todos";
-      // El menú público usa la ficha compartida, no fotografías antiguas de este navegador.
-      state.menu=products;
-      // Revisión de carrito cuando el stock cambia remotamente.
+      const established=window.FillerOnlineActive===true;
+      const wasEnabled=enabled;
+      const revision=JSON.stringify([orderedRows(products),orderedRows(extras)]);
+      const changed=!established||revision!==catalogRevision;
+      if(changed){
+        window.FillerCloudExtras=extras;
+        if(state.category!=="Todos"&&state.category!=="Los más vendidos"&&!products.some(p=>p.cat===state.category))state.category="Todos";
+        // El menú público usa la ficha compartida, no fotografías antiguas de este navegador.
+        state.menu=products;
+      }
+      let cartChanged=false;
       if(!window.FiillerOrderEditingLocked())for(const key of Object.keys(state.cart)){
-        const id=key.split("::")[0];
+        const id=key.split("::")[0],before=state.cart[key];
         const product=state.menu.find(x=>x.id===id);
-        if(!product){delete state.cart[key];continue;}
+        if(!product){delete state.cart[key];cartChanged=true;continue;}
         const wanted=Object.entries(state.cart).filter(([k])=>k.split("::")[0]===id).reduce((n,[,qty])=>n+Number(qty),0);
-        if(wanted>product.stock)state.cart[key]=Math.max(0,Number(state.cart[key])- (wanted-product.stock));
+        if(wanted>product.stock)state.cart[key]=Math.max(0,Number(before)-(wanted-product.stock));
         if(!state.cart[key])delete state.cart[key];
+        if(state.cart[key]!==before)cartChanged=true;
       }
       const draftInfo=window.FiillerOrderEditingLocked()?null:consumePendingDraft();
-      window.FillerOnlineActive = true;
-      enabled=true;syncCheckout();
-      status("✓ Menú actualizado · Elige tus favoritos y recógelos en Fiiller Café");
-      if(loader)loader.hidden=true;
-      if(catalogLoader)catalogLoader.hidden=true;
-      if(catalogError)catalogError.hidden=true;
-      document.body.classList.remove("fiiller-catalog-pending","fiiller-catalog-error");
-      render();
-      window.dispatchEvent(new CustomEvent("fiiller:catalog-ready"));
+      window.FillerOnlineActive=true;
+      enabled=true;
+      if(!wasEnabled){
+        status("✓ Menú actualizado · Elige tus favoritos y recógelos en Fiiller Café");
+        if(loader)loader.hidden=true;
+        if(catalogLoader)catalogLoader.hidden=true;
+        if(catalogError)catalogError.hidden=true;
+        document.body.classList.remove("fiiller-catalog-pending","fiiller-catalog-error");
+      }
+      if(changed||cartChanged||draftInfo?.added){
+        render({backgroundRefresh:established});
+        catalogRevision=revision;
+        window.dispatchEvent(new CustomEvent("fiiller:catalog-ready"));
+        syncCheckout();
+      }else if(!wasEnabled)syncCheckout();
       if(draftInfo)showDraftNotice(draftInfo);
-    }catch(error){block("No se puede comprobar la recepción de pedidos. "+error.message);}
+    }catch(error){
+      if(window.FillerOnlineActive&&catalogRevision!==null){
+        // La última carta validada sigue visible, pero no se confirman pedidos sin conexión.
+        if(enabled){
+          enabled=false;syncCheckout();
+          status("No pudimos verificar las existencias. Puedes seguir viendo el menú. Reintentaremos la conexión antes de confirmar tu pedido.",true);
+        }
+      }else block("No se puede comprobar la recepción de pedidos. "+error.message);
+    }
   }
   async function loadCustomerAccount(){
     const panel=document.getElementById("customer-account");

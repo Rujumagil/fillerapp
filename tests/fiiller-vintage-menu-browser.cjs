@@ -20,13 +20,15 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",hasTouch:width<761,reducedMotion:width===320?"reduce":"no-preference"});
    const page=await ctx.newPage(),orders=[],errors=[],blockedWrites=[];
    page.setDefaultTimeout(7000);
-   let featuredStock=10, juiceStock=10, clubStock=null;
+   let featuredStock=10, juiceStock=10, clubStock=null, catalogTimeout=false;
    page.on("pageerror",error=>errors.push(error.message));
    await page.route("**/*",async route=>{
      const req=route.request(),u=new URL(req.url());
      if(u.origin===origin)return route.continue();
      if(u.host!=="qwxydjotwhniahaovrff.supabase.co")return route.abort();
      let data=[];
+     if(catalogTimeout&&req.method()==="GET"&&u.pathname.endsWith("/filler_products"))
+       return route.fulfill({status:503,json:{message:"offline fixture"},headers:{"access-control-allow-origin":"*"}});
      if(req.method()==="POST"&&u.pathname.endsWith("/rpc/filler_place_order")){
        orders.push(req.postDataJSON());data={code:"PRUEBA-37",total:37,tracking_token:null};
      }else if(!["GET","OPTIONS"].includes(req.method())){
@@ -237,6 +239,34 @@ async function main(){
      assert.equal(await thumbnail.getAttribute("data-vintage-tone"),"madera");
    }
    await picker.getByRole("button",{name:"Cancelar"}).click();
+   if(width===390){
+     await page.locator("#filler-product-search").fill("Café Fiiller");
+     const size=page.locator("#menu-list [data-coffee-size]").first();
+     await size.selectOption("fiiller-cafe-16");
+     await size.evaluate(el=>{el.dataset.qaOriginal="yes";});
+     const initialY=await page.evaluate(()=>window.scrollY);
+     async function finishRefresh(){
+       const pending=["/filler_products?","/filler_extras?"].map(path=>page.waitForResponse(r=>r.url().includes(path)&&r.request().method()==="GET"));
+       await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+       await Promise.all((await Promise.all(pending)).map(r=>r.finished()));
+       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     }
+     await finishRefresh();
+     assert.equal(await size.getAttribute("data-qa-original"),"yes","Un inventario idéntico no debe reconstruir la tarjeta");
+     assert.equal(await size.inputValue(),"fiiller-cafe-16","El tamaño elegido no debe saltar durante la actualización");
+     assert.equal(await page.evaluate(()=>window.scrollY),initialY);
+     catalogTimeout=true;await finishRefresh();
+     await page.waitForFunction(()=>document.querySelector("#send-order").disabled);
+     assert(await size.isVisible(),"Una falla breve no debe ocultar el menú ya cargado");
+     assert.equal(await size.getAttribute("data-qa-original"),"yes");
+     catalogTimeout=false;
+     featuredStock=2;await finishRefresh();
+     await page.waitForFunction(()=>!document.querySelector("#send-order").disabled);
+     assert.equal(await size.inputValue(),"fiiller-cafe-16","Un cambio de existencias no debe reiniciar el tamaño elegido");
+     assert.equal(await page.locator("#menu-list").evaluate(el=>el.classList.contains("fiiller-background-refresh")),true);
+     assert(Math.abs((await page.evaluate(()=>window.scrollY))-initialY)<=1);
+     assert.equal(orders.length,1,"Refrescar no puede enviar pedidos");
+   }
    // La ruta de Favoritos es propia aun si venimos de una búsqueda activa.
    await page.goto(origin+"/index.html#favoritos");
    await page.getByRole("heading",{name:"Mis favoritos",exact:true}).waitFor();
