@@ -157,3 +157,25 @@
   .fiiller-pickup-days button{padding-inline:7px}
   .fiiller-pickup-days{gap:4px}
 }
+
+
+/* Portada Fiiller: fotografías de marca (con fondo sólido de respaldo). */
+.fiiller-vintage #inicio.hero .hero-copy {
+  background: #224435 url("assets/hero-fondo-verde.webp") center / 100% 100% no-repeat !important;
+}
+.fiiller-vintage #inicio.hero .hero-copy .eyebrow {
+  color: #f5c8a7 !important;
+}
+.fiiller-vintage #inicio.hero .hero-copy h2,
+.fiiller-vintage #inicio.hero .hero-copy p {
+  text-shadow: 0 1px 5px #062b20;
+}
+.fiiller-vintage #inicio.hero .hero-visual img.fiiller-breakfast-photo {
+  object-fit: cover !important;
+  object-position: center !important;
+  z-index: 1;
+}
+.fiiller-vintage #inicio.hero .fiiller-hero-stamp { z-index: 2; }
+@media(max-width:740px) {
+  .fiiller-vintage #inicio.hero .hero-visual { height:auto!important; aspect-ratio: 3/2; }
+}
