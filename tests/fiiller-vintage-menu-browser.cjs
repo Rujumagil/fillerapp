@@ -32,6 +32,7 @@ async function main(){
      }else if(!["GET","OPTIONS"].includes(req.method())){
        blockedWrites.push(u.pathname);return route.abort();
      }else if(u.pathname.endsWith("/filler_products"))data=[...products.filter(p=>p.active).map(p=>p.id==="tpv033"?{...p,image_url:approvedPhoto}:p),
+        ...[["tpv013","Sándwich de jamón"],["tpv016","Sándwich de salchicha"],["sandwich-atun","Sandwich de atun"]].map(([id,name])=>({id,name,price:50,stock:10,category:"Sándwiches y más",active:true,image_url:""})),
         {id:"qa-foto-actual",name:"Ensalada foto vigente",price:50,stock:10,category:"Ensaladas",active:true,image_url:approvedPhoto},
         {id:"qa-sin-foto",name:"Ensalada foto pendiente",price:50,stock:10,category:"Ensaladas",active:true,image_url:""},
         {id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
@@ -174,6 +175,14 @@ async function main(){
    assert((await imageFor("Ensalada foto vigente")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a IndexedDB");
    assert(!(await imageFor("Ensalada foto pendiente")).includes(oldPhoto),"un producto sin foto no debe heredar promoción ni foto local");
    assert((await imageFor("Frappé de café")).includes(approvedPhoto),"la foto de catálogo debe ganar frente a una imagen local fija");
+   await page.locator("#filler-product-search").fill("sandwich");
+   await page.getByRole("button",{name:"Elegir Sándwiches"}).click();
+   const picker=page.getByRole("dialog",{name:"Elige tu sándwich"});
+   for(const [name,slug] of [["De jamón","sandwich-jamon"],["De salchicha","sandwich-salchicha"],["De atún","sandwich-atun"]]){
+     const thumbnail=picker.getByRole("button",{name:new RegExp(name,"i")}).locator("img");
+     assert.match(await thumbnail.getAttribute("src"),new RegExp(slug+"-recorte-v1"));
+   }
+   await picker.getByRole("button",{name:"Cancelar"}).click();
    assert.deepEqual(blockedWrites,[]);assert.deepEqual(errors,[]);
    console.log("PASS",width,"px · menú, buscador, existencias simuladas y pedido mock $37");
    await ctx.close();

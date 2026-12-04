@@ -261,6 +261,14 @@
       button.type="button";button.className="fx-chilaquiles-option";button.disabled=disabled;button.setAttribute("aria-pressed","false");
       const name=document.createElement("strong");name.textContent=classicLabel(item);
       const detail=document.createElement("small");detail.textContent=disabled?"Agotado":money(Number(item.price));
+      const photoUrl=productPhoto(item);
+      if(photoUrl){
+        const photo=document.createElement("img");
+        photo.src=photoUrl;photo.alt="";photo.width=72;photo.height=60;
+        photo.style.cssText="display:block;width:72px;height:60px;object-fit:contain;margin:0 auto .3rem";
+        photo.addEventListener("error",()=>photo.remove(),{once:true});
+        button.append(photo);
+      }
       button.append(name,detail);
       button.addEventListener("click",()=>{
         chosen=item.id;

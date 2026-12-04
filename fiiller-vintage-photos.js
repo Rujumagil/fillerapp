@@ -30,6 +30,10 @@
     "ensalada-pollo": ["ensalada-de-pollo-recorte-v1","crema"],
     "ensalada-de-atun-75939": ["ensalada-de-atun-recorte-v1","crema"],
     "tpv010": ["sincronizada-jamon-manchego-recorte-v1","crema"],
+    "tpv013": ["sandwich-jamon-recorte-v1","crema"],
+    "tpv016": ["sandwich-salchicha-recorte-v1","crema"],
+    "sandwich-atun": ["sandwich-atun-recorte-v1","crema"],
+    "rojos-con-pollo": ["chilaquiles-rojos-pollo-recorte-v1","crema"],
   });
   window.FiillerVintagePhoto = id => {
     if (!Object.hasOwn(artwork, id)) return null;
