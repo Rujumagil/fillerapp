@@ -1,0 +1,159 @@
+/* Escaparate de Fiiller. Scoped to the customer storefront, never Caja or Cocina. */
+.fiiller-vintage{
+  --vintage-ink:#213e31;--vintage-paper:#fbf5e9;--vintage-surface:#fffcf6;
+  --vintage-border:#dfd0ba;--vintage-accent:#85401f;--vintage-display:Georgia,"Times New Roman",serif;
+  background:var(--vintage-paper);
+}
+.fiiller-vintage .hero-copy h2,.fiiller-vintage .fiiller-news-heading h2,
+.fiiller-vintage #fiiller-catalog-heading,.fiiller-vintage #pedido .item h3,
+.fiiller-vintage .fiiller-feature-card h3{
+  font-family:var(--vintage-display);letter-spacing:-.028em;
+}
+.fiiller-vintage .hero-copy h2 span{color:#f5c69e!important}
+.fiiller-vintage .eyebrow,.fiiller-vintage .fiiller-feature-tag{letter-spacing:.05em}
+.fiiller-vintage .fiiller-news{background:var(--vintage-surface);border-color:var(--vintage-border)}
+.fiiller-vintage #pedido .fiiller-app-family .item{
+  color:var(--vintage-ink);background:var(--vintage-surface);border:1px solid var(--vintage-border);
+  border-radius:12px!important;min-width:0;
+}
+.fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .item{
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-media{
+  width:100%;aspect-ratio:1;margin:0;border-radius:8px;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo{
+  border-radius:8px!important;background-size:contain!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-details{display:flex;flex:1;flex-direction:column;text-align:left;min-width:0}
+.fiiller-vintage #pedido .fiiller-app-family .item h3{font-size:clamp(1rem,1.4vw,1.24rem)!important;overflow-wrap:anywhere}
+.fiiller-vintage #pedido .fiiller-app-family .item-bottom{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  width:100%;margin-top:auto;gap:6px!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-bottom .price{font-size:1rem!important;color:var(--vintage-ink);overflow-wrap:anywhere}
+.fiiller-vintage #pedido .fiiller-app-family .item-add{
+  width:auto!important;min-height:44px!important;min-width:56px!important;
+  padding:6px 10px!important;background:#224435!important;color:#fff!important;border-radius:8px!important;
+}
+.fiiller-vintage #pedido .fiiller-app-family .item-add>span:not(.item-add-plus){font-size:.875rem}
+.fiiller-vintage #pedido .fiiller-app-family .item-add .item-add-plus{display:none}
+.fiiller-vintage #pedido .fiiller-app-family .item-add:disabled{background:#e9dfcc!important;color:#675b4c!important;opacity:1}
+.fiiller-vintage #pedido .fiiller-app-family .item-add:focus-visible{outline:3px solid var(--vintage-accent);outline-offset:2px}
+.fiiller-vintage .fiiller-feature-buy{background:#224435!important}
+.fiiller-vintage .fiiller-feature-tag{color:var(--vintage-accent)}
+.fiiller-vintage .fiiller-feature-photo{object-fit:contain;background:#f4ead8}
+@media(max-width:1060px){
+  .fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:340px){
+  .fiiller-vintage #pedido .fiiller-app-family.fiiller-compact-list .filler-family-track{grid-template-columns:1fr!important}
+}
+/* The compact and featured layouts both prefer uncropped catalog photos. */
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"]{background-size:contain!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="crema"]{background-color:#f4ead8!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="salvia"]{background-color:#b6c4ad!important}
+.fiiller-vintage #pedido .fiiller-app-family .item-photo[data-has-photo="true"][data-vintage-tone="cafe"]{background-color:#c6a487!important}
+
+/* La muestra aprobada: portada crema con foto, y menú antes que promociones. */
+.fiiller-vintage #inicio.hero{
+  display:grid!important;grid-template-columns:1.05fr 1fr!important;
+  height:auto!important;min-height:0!important;overflow:hidden;border-radius:12px!important;
+  background:#224435!important;box-shadow:none;margin-bottom:24px!important;
+}
+.fiiller-vintage #inicio.hero .hero-copy{
+  justify-content:center;align-self:stretch;min-height:0!important;height:auto!important;
+  padding:clamp(28px,5vw,65px)!important;border-radius:0!important;box-shadow:none;
+  background:#224435!important;gap:14px!important;
+}
+.fiiller-vintage #inicio.hero .hero-copy .eyebrow{
+  background:none;border:0;padding:0!important;color:#f5c8a7;box-shadow:none;
+  font-size:.875rem!important;letter-spacing:.09em;text-transform:uppercase;
+}
+.fiiller-vintage #inicio.hero .hero-copy h2{
+  font-size:clamp(2.6rem,5.5vw,5.5rem)!important;color:#fff;text-shadow:none;
+  margin:.15em 0 .24em!important;max-width:none;line-height:1.03;
+}
+.fiiller-vintage #inicio.hero .hero-copy p{
+  color:#edf1eb;font-size:1rem!important;line-height:1.5;max-width:34ch;
+}
+.fiiller-vintage #inicio.hero .hero-actions button:first-child{
+  min-height:44px!important;background:#f5c8a7!important;color:#332015!important;
+  border-radius:8px!important;font-size:1rem!important;padding:8px 16px!important;
+}
+.fiiller-vintage #inicio.hero .hero-visual{
+  position:relative;display:grid!important;place-items:center;overflow:hidden;
+  min-height:310px!important;height:auto!important;width:100%;background:#f4ead8;
+}
+.fiiller-vintage #inicio.hero .hero-visual img{
+  position:absolute;inset:0;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+}
+.fiiller-vintage .fiiller-hero-stamp{
+  position:absolute;right:14px;bottom:14px;background:#f6dbbd;color:#843e25;
+  border:1px solid #a35d3d;border-radius:999px;padding:5px 11px;font-size:.82rem;font-weight:700;
+}
+.fiiller-vintage #pedido .fiiller-vintage-summary{display:none}
+.fiiller-vintage #order-bubble{background:#224435!important;border-color:#224435}
+@media(min-width:1100px){
+  .fiiller-vintage #pedido.order-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(230px,295px)!important;align-items:start;gap:22px}
+  .fiiller-vintage #pedido #filters{display:none!important}
+  .fiiller-vintage #pedido .fiiller-vintage-summary{
+    display:block;align-self:start;position:sticky;top:95px;min-width:0;
+    padding:16px;background:var(--vintage-surface);border:1px solid var(--vintage-border);border-radius:10px;color:var(--vintage-ink);
+  }
+  .fiiller-vintage-summary-kicker{text-transform:uppercase;letter-spacing:.1em;margin:0 0 5px;font-size:.8125rem;font-weight:800}
+  .fiiller-vintage-summary h2{font-family:var(--vintage-display);font-size:1.65rem;margin:0 0 12px}
+  #fiiller-vintage-summary-lines{max-height:25vh;overflow:auto}
+  #fiiller-vintage-summary-lines p{margin:0 0 12px}
+  #fiiller-vintage-summary-lines ul{list-style:none;padding:0;margin:0}
+  #fiiller-vintage-summary-lines li,.fiiller-vintage-summary-total{
+    display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--vintage-border);
+  }
+  #fiiller-vintage-summary-lines li strong{flex:none}
+  #fiiller-vintage-summary-open{width:100%;min-height:44px;border-radius:8px;border:0;background:#224435;color:white;padding:8px 10px;font-weight:750}
+  #fiiller-vintage-summary-open:disabled{background:#e9dfcc;color:#675b4c}
+}
+@media(max-width:740px){
+  .fiiller-vintage #inicio.hero{grid-template-columns:1fr!important}
+  .fiiller-vintage #inicio.hero .hero-copy{padding:25px 20px!important}
+  .fiiller-vintage #inicio.hero .hero-visual{min-height:0!important;aspect-ratio:1.7}
+  .fiiller-vintage .fiiller-hero-stamp{right:10px;bottom:10px}
+}
+
+/* Recogida a la vista, con un solo selector real detrás de las dos superficies. */
+.fiiller-vintage .fiiller-reorder-link{
+  min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;
+  border:1px solid #e9e7d7;border-radius:8px;color:#fff;text-decoration:none;font-weight:750;
+}
+.fiiller-pickup-strip[hidden]{display:none!important}
+.fiiller-pickup-strip{
+  display:grid;grid-template-columns:minmax(128px,1fr) auto minmax(138px,auto);
+  align-items:end;gap:10px 16px;padding:14px 16px;margin:0 0 14px;
+  border:1px solid var(--vintage-border);background:var(--vintage-surface);
+  border-radius:10px;color:var(--vintage-ink);
+}
+.fiiller-pickup-location{display:grid;gap:2px;align-self:center}
+.fiiller-pickup-location span,.fiiller-pickup-time{font-size:.875rem;color:#4c594a;font-weight:700}
+.fiiller-pickup-location strong{font-size:1.15rem;font-family:var(--vintage-display)}
+.fiiller-pickup-days{display:flex;gap:6px}
+.fiiller-pickup-days button{
+  min-height:44px;padding:6px 12px;border-radius:7px;border:1px solid #d4c7b4;
+  color:#224435;background:#fbf5e9;font-weight:750;font-size:.875rem;
+}
+.fiiller-pickup-days button[aria-pressed="true"]{background:#224435;color:white;border-color:#224435}
+.fiiller-pickup-time{display:grid;gap:3px;margin:0}
+.fiiller-pickup-time select{
+  width:100%;min-height:44px;padding:5px 8px;margin:0;color:#224435;
+  background:#fff;border:1px solid #d4c7b4;border-radius:7px;font-size:1rem;
+}
+#fiiller-pickup-preview-hint{grid-column:1/-1;margin:0;font-size:.875rem;color:#4c594a}
+@media(max-width:620px){
+  .fiiller-pickup-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .fiiller-pickup-location{grid-column:1/-1}
+  .fiiller-pickup-days button{padding-inline:7px}
+  .fiiller-pickup-days{gap:4px}
+}
