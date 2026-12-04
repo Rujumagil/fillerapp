@@ -130,10 +130,7 @@ link.addEventListener("click",event=>{
 note.append(title,explanation,link);
 cartLines.after(note);
 
-const upsell=document.createElement("section");
-upsell.className="fiiller-cart-upsell";upsell.hidden=true;
-upsell.setAttribute("aria-label","Productos para complementar tu pedido");
-cartLines.after(upsell);
+const upsell=$("checkout-suggestions"),upsellItems=$("checkout-suggestion-items");
 function currentCart(){
  const lines=typeof cartItems==="function"?cartItems():[];
  return Array.isArray(lines)?lines:[];
@@ -181,16 +178,11 @@ function suggestions(){
 }
 
 function drawSuggestions(){
+ if(!upsell||!upsellItems)return;
  const offers=suggestions();
  upsell.hidden=offers.length===0;
- upsell.replaceChildren();
- if(!offers.length)return;
- const heading=document.createElement("h3");
- heading.textContent=currentCart().some(p=>window.FiillerMenuPriority?.isComplementProduct(p)!==true)
-  ? "¿Le agregamos algo para acompañar?" : "¿Qué te preparamos para acompañarlo?";
- const subtitle=document.createElement("p");
- subtitle.textContent="Una opción preparada para acompañar tu pedido.";
- upsell.append(heading,subtitle);
+ upsellItems.replaceChildren();
+ if(!offers.length){upsell.open=false;return;}
  for(const p of offers){
   const row=document.createElement("div");row.className="fiiller-cart-upsell-item";
   const details=document.createElement("span");
@@ -206,7 +198,7 @@ function drawSuggestions(){
    // Misma ruta que utiliza el catálogo: respeta extras, tamaño y validación de existencias.
    addToCart(fresh.id);
   });
-  row.append(details,add);upsell.append(row);
+  row.append(details,add);upsellItems.append(row);
  }
 }
 if(typeof renderCart==="function"){

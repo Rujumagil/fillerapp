@@ -163,13 +163,38 @@ async function main(){
       assert.equal(await summary.isVisible(),false);
       await page.locator("#order-bubble").click();
    }
-   await page.locator("#customer-name").fill("Pedido de prueba");
-   await page.locator("#customer-phone").fill("0000000000");
+   const checkoutPanel=page.locator("#filler-cart");
+   assert.equal(await checkoutPanel.locator(".filler-checkout-steps").count(),0);
+   assert.deepEqual(await checkoutPanel.locator(":scope > :is(#cart-lines,#checkout-pickup,#checkout-contact,#checkout-suggestions)").evaluateAll(nodes=>nodes.map(n=>n.id)),["cart-lines","checkout-pickup","checkout-contact","checkout-suggestions"]);
+   const suggestions=checkoutPanel.locator("#checkout-suggestions");
+   assert.equal(await suggestions.evaluate(el=>el.open),false);
+   assert(await checkoutPanel.getByRole("link",{name:"entra a Mi Fiiller",exact:true}).isVisible());
+   const action=checkoutPanel.locator("#send-order");
+   assert.equal(await action.textContent(),"Elegir horario");
+   await action.click();
+   assert.equal(orders.length,0,"El botón de elegir horario no puede enviar el pedido");
+   assert(await page.evaluate(()=>["pickup-date","pickup-time"].includes(document.activeElement.id)));
    assert.equal(await page.locator("#pickup-date").evaluate(el=>el.labels[0].firstChild.textContent.trim()),"¿Cuándo quieres recoger tu pedido?");
    assert.equal(await page.locator("#pickup-time").evaluate(el=>el.labels[0].firstChild.textContent.trim()),"Hora de recolección");
    await page.locator("#pickup-date").selectOption("tomorrow");
    assert.match(await page.locator("#pickup-help").textContent(),/Recolección de 8:00 a 16:30 h/);
+   assert.equal(await page.locator("#pickup-time").inputValue(),"");
    await page.locator("#pickup-time").selectOption({label:"12:30 h"});
+   assert.equal(await action.textContent(),"Completar mis datos");
+   await action.click();
+   assert.equal(orders.length,0,"Completar datos tampoco puede enviar el pedido");
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"customer-name");
+   await page.locator("#customer-name").fill("Pedido de prueba");
+   await page.locator("#customer-phone").fill("0000000000");
+   assert.equal(await action.textContent(),"Confirmar pedido · $37");
+   if(await suggestions.isVisible()){
+     await suggestions.locator("summary").click();
+     assert.equal(await suggestions.evaluate(el=>el.open),true);
+     assert(await suggestions.locator("button").first().isVisible());
+     await suggestions.locator("summary").click();
+   }
+   if(process.env.FIILLER_PREVIEW_DIR&&width===390)
+     await checkoutPanel.screenshot({path:path.join(process.env.FIILLER_PREVIEW_DIR,"checkout-recoleccion-390.png")});
    assert.equal(await page.locator("#pickup-date").inputValue(),"tomorrow");
    assert.match(await page.locator("#pickup-time").inputValue(),/12:30$/);
    await page.locator("#send-order").click();
@@ -259,12 +284,16 @@ async function main(){
      assert.equal(await size.inputValue(),"fiiller-cafe-16","El tamaño elegido no debe saltar durante la actualización");
      assert.equal(await page.evaluate(()=>window.scrollY),initialY);
      catalogTimeout=true;await finishRefresh();
-     await page.waitForFunction(()=>document.querySelector("#send-order").disabled);
+     await page.waitForFunction(()=>{
+       const banner=document.querySelector("#filler-online-status");
+       return !banner.hidden&&banner.textContent.includes("No pudimos verificar");
+     });
+     assert.equal(await page.locator("#send-order").isDisabled(),true);
      assert(await size.isVisible(),"Una falla breve no debe ocultar el menú ya cargado");
      assert.equal(await size.getAttribute("data-qa-original"),"yes");
      catalogTimeout=false;
      featuredStock=2;await finishRefresh();
-     await page.waitForFunction(()=>!document.querySelector("#send-order").disabled);
+     await page.waitForFunction(()=>document.querySelector("#filler-online-status").hidden);
      assert.equal(await size.inputValue(),"fiiller-cafe-16","Un cambio de existencias no debe reiniciar el tamaño elegido");
      assert.equal(await page.locator("#menu-list").evaluate(el=>el.classList.contains("fiiller-background-refresh")),true);
      assert(Math.abs((await page.evaluate(()=>window.scrollY))-initialY)<=1);

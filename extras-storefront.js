@@ -611,6 +611,7 @@
       b.addEventListener("click", () => changeQty(b.dataset.qty, Number(b.dataset.delta)));
     });
     document.getElementById("cart-total").textContent = money(total);
+    window.dispatchEvent(new Event("fiiller:cart-updated"));
   };
   // Las promociones utilizan exclusivamente los SKUs y precios del catálogo real.
   // Para cafés, ofrecer variantes del mismo producto antes del modal de extras.

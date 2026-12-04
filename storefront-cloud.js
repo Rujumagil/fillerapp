@@ -61,13 +61,30 @@
   function canResolve(a){
     return a&&!working&&(a.uncertain||Date.now()>=a.sentAt+24000);
   }
+  const validCustomer=name=>name.length>=2&&name.length<=90;
+  const validPhone=phone=>phone.replace(/\D/g,"").length>=8&&phone.length<=25;
+  function checkoutStep(){
+    if(!cartItems().length)return {label:"Agrega productos",empty:true};
+    const time=document.getElementById("pickup-time");
+    if(time.disabled||!time.value)return {label:"Elegir horario",field:time.disabled?"pickup-date":"pickup-time"};
+    if(!validCustomer(document.getElementById("customer-name").value.trim()))return {label:"Completar mis datos",field:"customer-name"};
+    if(!validPhone(document.getElementById("customer-phone").value.trim()))return {label:"Completar mis datos",field:"customer-phone"};
+    const total=document.getElementById("filler-sticky-total")?.textContent.trim();
+    return {label:total?"Confirmar pedido · "+total:"Confirmar pedido"};
+  }
+  function syncAction(){
+    const attempt=readAttempt(),ready=enabled&&!working&&!attempt;
+    const step=ready?checkoutStep():null;
+    const text=working?"Enviando a cocina…":attempt?"Pedido sin confirmar":step?step.label:"Pedidos en línea aún no disponibles";
+    button.disabled=!ready||Boolean(step?.empty);
+    if(button.textContent!==text)button.textContent=text;
+  }
   function syncCheckout(){
     const a=readAttempt(), waiting=Boolean(a&&!working);
     const resolve=canResolve(a);
     clearTimeout(syncTimer);
     if(waiting&&!resolve)syncTimer=setTimeout(syncCheckout,Math.max(1,a.sentAt+24000-Date.now()));
-    button.disabled=!enabled||working||Boolean(a);
-    button.textContent=working?"Enviando a cocina…":a?"Pedido sin confirmar":enabled?"Confirmar pedido":"Pedidos en línea aún no disponibles";
+    syncAction();
     pendingPanel.hidden=!waiting;
     pendingHome.hidden=!waiting;
     pendingPanel.querySelector("[data-fiiller-attempt-text]").textContent=waiting?
@@ -75,8 +92,7 @@
       "Hay un envío en curso para el pedido que quieres recoger el "+pickupLabel(a.pickup)+". Espera la confirmación antes de hacer otro pedido."):"";
     pendingPanel.querySelector(".fiiller-pending-actions").hidden=!resolve;
     const locked=working||Boolean(a);
-    const selectors=["#customer-fields","#customer-account","#fiiller-schedule-chips",
-      ...["pickup-date","pickup-time","notes"].map(id=>document.getElementById(id)?.closest("label")).filter(Boolean)];
+    const selectors=["#checkout-pickup","#checkout-contact","#checkout-notes","#checkout-suggestions"];
     document.querySelectorAll("#cart-lines [data-qty]").forEach(el=>el.disabled=locked);
     for(const target of selectors){
       const el=typeof target==="string"?document.querySelector(target):target;
@@ -255,37 +271,30 @@
     if(!panel||!fields||!name||!phone)return;
     const guest=()=>{
       // Datos solo del dispositivo del cliente; nunca se transfieren por estar guardados.
+      let restored=false;
       try{
         const cached=JSON.parse(localStorage.getItem("fiiller_guest_checkout_v1")||"null");
         if(cached&&Date.now()-Number(cached.savedAt)<90*24*3600*1000&&Date.now()>=Number(cached.savedAt)){
-          if(!name.value&&typeof cached.name==="string")name.value=cached.name.slice(0,90);
-          if(!phone.value&&typeof cached.phone==="string")phone.value=cached.phone.slice(0,25);
+          if(!name.value&&typeof cached.name==="string"){name.value=cached.name;restored=Boolean(name.value);}
+          if(!phone.value&&typeof cached.phone==="string"){phone.value=cached.phone;restored=restored||Boolean(phone.value);}
         }
       }catch{}
-      panel.textContent="";
-      const heading=document.createElement("strong");heading.textContent="☕ Compra sin registrarte";
-      const info=document.createElement("p");
-      info.textContent="Solo necesitamos tus datos y la hora para recoger.";
-      info.style.margin="5px 0";
+      panel.textContent="Pide como invitado o ";
       const link=document.createElement("a");
-      link.href="./mi-filler.html";link.textContent="¿Quieres guardar tus datos? Ir a Mi Fiiller";
-      link.style.cssText="display:inline-block;margin-top:2px;color:#006241;text-decoration:underline;text-underline-offset:2px;font-size:12px;font-weight:800";
-      panel.append(heading,info,link);
-      if(name.value||phone.value){
-        const hint=document.createElement("small");
-        hint.textContent="Datos recuperados de este dispositivo. Puedes eliminarlos cuando quieras.";
-        hint.style.cssText="display:block;font-size:11px;margin:7px 0;color:#5e7967";
+      link.href="./mi-filler.html?modo=ingresar";link.textContent="entra a Mi Fiiller";
+      panel.append(link,".");
+      if(restored){
         const forget=document.createElement("button");
-        forget.type="button";forget.className="secondary";
-        forget.textContent="Olvidar mis datos";
-        forget.style.cssText="padding:7px 10px;font-size:11px;border-radius:9px";
+        forget.type="button";forget.className="secondary fiiller-checkout-inline-action";
+        forget.textContent="Olvidar datos de este dispositivo";
         forget.addEventListener("click",()=>{
           try{localStorage.removeItem("fiiller_guest_checkout_v1");}catch{}
-          name.value="";phone.value="";hint.remove();forget.remove();name.focus();
+          name.value="";phone.value="";forget.remove();name.focus();syncAction();
         });
-        panel.append(hint,forget);
+        panel.append(forget);
       }
       fields.hidden=false;
+      syncAction();
     };
     let session;
     try{session=JSON.parse(localStorage.getItem("filler_customer_session_v1")||
@@ -320,21 +329,13 @@
       const displayPhone=String(customer?.phone||"").trim();
       if(displayName)name.value=displayName;
       if(displayPhone)phone.value=displayPhone;
-      panel.textContent="";
-      const heading=document.createElement("strong");
-      heading.textContent="✓ ¡Hola"+(displayName?", "+displayName.split(" ")[0]:"")+"! Sesión iniciada";
-      const info=document.createElement("p");
-      info.style.margin="7px 0";
-      info.textContent=displayName&&displayPhone?"Tus datos están guardados. Solo elige cuándo recoger.":"Completa los datos que faltan para confirmar este pedido.";
+      panel.textContent=displayName?"Sesión iniciada como "+displayName.split(" ")[0]+".":"Sesión iniciada.";
       const edit=document.createElement("button");
-      edit.type="button";edit.className="secondary";edit.textContent="Editar mis datos";
-      edit.style.cssText="font-size:13px;padding:8px 12px;margin-top:4px";
+      edit.type="button";edit.className="secondary fiiller-checkout-inline-action";edit.textContent="Editar mis datos";
       edit.addEventListener("click",()=>{fields.hidden=false;name.focus();});
-      const link=document.createElement("a");
-      link.href="./mi-filler.html";link.textContent="Mi perfil";
-      link.style.cssText="display:inline-block;margin-left:12px;color:#006241;font-weight:750";
-      panel.append(heading,info,edit,link);
+      panel.append(" ",edit);
       fields.hidden=Boolean(displayName&&displayPhone);
+      syncAction();
     }catch(error){guest();}
   }
   const errorPanel=document.getElementById("filler-checkout-error");
@@ -355,8 +356,13 @@
     toast(message);
   }
   ["customer-name","customer-phone","pickup-time","pickup-date","notes"].forEach(id=>{
-    document.getElementById(id)?.addEventListener("input",clearCheckoutError);
+    const field=document.getElementById(id);
+    const update=()=>{clearCheckoutError();syncAction();};
+    field?.addEventListener("input",update);
+    field?.addEventListener("change",update);
   });
+  window.addEventListener("fiiller:pickup-options-updated",syncAction);
+  window.addEventListener("fiiller:cart-updated",syncAction);
   async function checkout(){
     if(!enabled||working||readAttempt()){syncCheckout();return;}
     clearCheckoutError();
@@ -364,8 +370,8 @@
     const phone=document.getElementById("customer-phone").value.trim();
     const items=cartItems();
     if(!items.length)return showCheckoutError("Agrega al menos un producto para continuar.");
-    if(!customer || customer.length<2 || customer.length>90)return showCheckoutError("Escribe tu nombre completo (máximo 90 caracteres).","customer-name");
-    if(phone.replace(/\D/g,"").length<8 || phone.length>25)return showCheckoutError("Escribe un teléfono válido.","customer-phone");
+    if(!validCustomer(customer))return showCheckoutError("Escribe tu nombre completo (máximo 90 caracteres).","customer-name");
+    if(!validPhone(phone))return showCheckoutError("Escribe un teléfono válido.","customer-phone");
     renderPickupTimes();
     const pickupSelect=document.getElementById("pickup-time");
     if(pickupSelect.disabled || !pickupSelect.value)return showCheckoutError("Selecciona mañana para programar tu pedido, o elige un horario disponible.","pickup-time");
@@ -437,6 +443,19 @@
     }finally{working=false;syncCheckout();}
   }
   button.addEventListener("click",()=>{
+    if(!enabled||working||readAttempt()){syncCheckout();return;}
+    renderPickupTimes();
+    const step=checkoutStep();
+    if(step.empty){syncAction();return;}
+    if(step.field){
+      const field=document.getElementById(step.field);
+      const fields=document.getElementById("customer-fields");
+      if(fields?.contains(field))fields.hidden=false;
+      field?.scrollIntoView({behavior:"instant",block:"center"});
+      field?.focus({preventScroll:true});
+      syncAction();
+      return;
+    }
     // La exclusión entre pestañas está disponible en navegadores con Web Locks.
     if(navigator.locks?.request){
       let didStartHere=false;

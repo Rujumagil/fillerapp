@@ -89,11 +89,11 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
       const signature=target+"|"+slots.map(x=>x.value+":"+x.delay).join("|");
       if(select.dataset.available===signature)return;
       select.dataset.available=signature;
-      select.innerHTML=slots.length?slots.map(x=>'<option value="'+x.value+'"'+(x.delay?' data-quick-delay="'+x.delay+'"':'')+'>'+x.label+'</option>').join(""):'<option value="">Sin horarios hoy: elige mañana</option>';
+      select.innerHTML=slots.length?'<option value="" disabled>Elige un horario</option>'+slots.map(x=>'<option value="'+x.value+'"'+(x.delay?' data-quick-delay="'+x.delay+'"':'')+'>'+x.label+'</option>').join(""):'<option value="">Sin horarios hoy: elige mañana</option>';
       select.disabled=!slots.length;
       if(previous&&slots.some(x=>x.value===previous))select.value=previous;
       // Si el horario caducó mientras el cliente compraba, exigir una selección nueva.
-      else if(previous&&slots.length)select.value="";
+      else if(slots.length)select.value="";
       window.dispatchEvent(new Event("fiiller:pickup-options-updated"));
       const note=document.getElementById("pickup-help");
       if(note)note.textContent=selectedTomorrow?"Pedido programado para mañana ("+tomorrow+"). Recolección de 8:00 a 16:30 h.":"Pedidos del día hasta las 16:00 h (hora de Guadalajara). Recolección con mínimo 10 minutos de anticipación.";
