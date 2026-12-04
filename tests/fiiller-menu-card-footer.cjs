@@ -8,6 +8,7 @@ try{for(const viewport of [{width:1440,height:900,label:"desktop"},{width:390,he
 const ctx=await browser.newContext({viewport,serviceWorkers:"block"}),page=await ctx.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
 await page.route("https://qwxydjotwhniahaovrff.supabase.co/**",route=>route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(route.request().url().includes("filler_products")?products:[])}));
 await page.goto("http://127.0.0.1:8111/index.html",{waitUntil:"domcontentloaded"});
+await page.getByRole("link",{name:"Ver menú completo"}).click();
 await page.locator("#filler-product-search").fill("pizzeta");
 await page.locator(".filler-family-track .item").first().waitFor({timeout:15000});
 const result=await page.locator(".filler-family-track .item").evaluateAll(cards=>cards.map(card=>{
