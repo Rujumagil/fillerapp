@@ -25,21 +25,21 @@
  };
  function updateHead(){
    const heading=$("fiiller-catalog-heading"),sub=$("fiiller-catalog-subtitle"),all=$("fiiller-view-all");
-   const searching=Boolean($("filler-product-search")?.value.trim());
+   const searching=view!=="favorites"&&Boolean($("filler-product-search")?.value.trim());
    if(!heading||!sub||!all)return;
    const title=searching?"Resultados de búsqueda":view==="favorites"?"Mis favoritos":
       view==="category"?(labels[state.category]||state.category):
       view==="menu"?"Menú de preparados":"¿Qué se te antoja?";
    heading.textContent=title;
    sub.textContent=searching?"Encuentra exactamente lo que buscas.":
-     view==="favorites"?"Tus productos guardados para pedir más rápido.":
+     view==="favorites"?"Guarda lo que más te gusta y encuéntralo cuando vuelvas.":
      view==="category"?"Elige tu favorito, personalízalo y recógelo sin hacer fila.":
      view==="menu"?"Explora nuestras especialidades, sin recorrer un catálogo interminable.":
      "Nuestros favoritos de cocina, listos para ti.";
    all.hidden=view!=="home"||searching;
  }
  function updateNav(){
-   document.body.dataset.fiillerScreen=view==="home"?"home":"menu";
+   document.body.dataset.fiillerScreen=view==="home"||view==="favorites"?view:"menu";
    document.querySelectorAll("[data-fiiller-view]").forEach(el=>{
      const active=el.dataset.fiillerView===view;
      el.classList.toggle("is-active",active||el.dataset.fiillerView==="menu"&&view==="category");
@@ -55,7 +55,7 @@
    updateHead();updateNav();
    if(renderNow&&typeof render==="function")render();
    if(scroll){
-     const target=next==="home"?$("inicio"):$("comprar-rapido");
+     const target=next==="home"?$("inicio"):next==="favorites"?$("menu"):$("comprar-rapido");
      target?.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});
    }
  }

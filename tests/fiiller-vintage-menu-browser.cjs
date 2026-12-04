@@ -38,6 +38,8 @@ async function main(){
         {id:"jugo-verde-1792010789028-489",name:"Jugo Verde agotado",price:55,stock:0,category:"Bebidas frías",active:true},
         ...(clubStock===null?[]:[{id:"club-sandwich",name:"Club sandwich Oroweat",price:57,stock:clubStock,category:"Sándwiches y más",active:true}]),
         {id:"tpv010",name:"Sincronizada de jamón y queso manchego",price:57,stock:featuredStock,category:"Sándwiches y más",active:true,image_url:"assets/filler-vitrina-hero-hd.webp"}];
+     else if(u.pathname.endsWith("/auth/v1/user")&&req.headers().authorization==="Bearer fixture-favorite-token")data={id:"fixture-favorite-user",app_metadata:{}};
+     else if(u.pathname.endsWith("/filler_customer_favorites")&&req.headers().authorization==="Bearer fixture-favorite-token")data=[{product_id:"club-sandwich"}];
      else if(u.pathname.endsWith("/filler_storefront_features"))data=[
        ...promotions,{kind:"promotion",product_id:"qa-sin-foto",title:"Promoción con ilustración",image_url:oldPhoto},
        {kind:"promotion",product_id:"smoothie-mango",title:"Nuevo smoothie",eyebrow:"Nuevo",image_url:"assets/catalogo-vintage/smoothie-mango.webp"},
@@ -226,6 +228,27 @@ async function main(){
      assert.match(await thumbnail.getAttribute("src"),new RegExp(slug+"-recorte-v1"));
    }
    await picker.getByRole("button",{name:"Cancelar"}).click();
+   // La ruta de Favoritos es propia aun si venimos de una búsqueda activa.
+   await page.goto(origin+"/index.html#favoritos");
+   await page.getByRole("heading",{name:"Mis favoritos",exact:true}).waitFor();
+   await page.getByRole("heading",{name:"Tus antojos, a la mano"}).waitFor();
+   assert.equal(await page.getByRole("link",{name:"Entrar a Mi Fiiller"}).getAttribute("href"),"./mi-filler.html?modo=ingresar");
+   for(const clutter of ["#comprar-rapido",".fiiller-highlights",".fiiller-install-footer",".fiiller-contact-footer","#inicio"])
+     assert.equal(await page.locator(clutter).isVisible(),false);
+   await page.getByRole("link",{name:"Explorar el menú"}).click();
+   await page.locator("#filler-product-search").waitFor();
+   if(width===390){
+     await page.evaluate(()=>localStorage.setItem("filler_customer_session_v1",JSON.stringify({
+       access_token:"fixture-favorite-token",user:{id:"fixture-favorite-user"}
+     })));
+     await page.goto(origin+"/index.html#favoritos");await page.reload();
+     const card=page.locator("#menu-list .item").filter({has:page.getByRole("heading",{name:"Club sandwich Oroweat",exact:true})});
+     await card.waitFor();
+     await card.getByRole("button",{name:/Quitar de mis favoritos/i}).waitFor();
+     assert(await card.locator("[data-add]").isEnabled());
+     assert.equal(await page.getByRole("link",{name:"Entrar a Mi Fiiller"}).count(),0);
+     assert.equal(await page.locator("#menu-list article.item").count(),1);
+   }
    assert.deepEqual(blockedWrites,[]);assert.deepEqual(errors,[]);
    console.log("PASS",width,"px · menú, buscador, existencias simuladas y pedido mock $37");
    await ctx.close();
