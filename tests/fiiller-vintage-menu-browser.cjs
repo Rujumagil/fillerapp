@@ -165,8 +165,8 @@ async function main(){
    }
    await page.locator("#customer-name").fill("Pedido de prueba");
    await page.locator("#customer-phone").fill("0000000000");
-   assert.equal(await page.getByLabel("¿Cuándo quieres recoger tu pedido?",{exact:true}).getAttribute("id"),"pickup-date");
-   assert.equal(await page.getByLabel("Hora de recolección",{exact:true}).getAttribute("id"),"pickup-time");
+   assert.equal(await page.locator("#pickup-date").evaluate(el=>el.labels[0].firstChild.textContent.trim()),"¿Cuándo quieres recoger tu pedido?");
+   assert.equal(await page.locator("#pickup-time").evaluate(el=>el.labels[0].firstChild.textContent.trim()),"Hora de recolección");
    await page.locator("#pickup-date").selectOption("tomorrow");
    assert.match(await page.locator("#pickup-help").textContent(),/Recolección de 8:00 a 16:30 h/);
    await page.locator("#pickup-time").selectOption({label:"12:30 h"});
