@@ -199,3 +199,8 @@
 }
 .filler-favorite-mark{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
 .filler-favorite-toggle[aria-pressed="true"] .filler-favorite-mark{fill:currentColor}
+
+/* Favoritos reutiliza las tarjetas compactas del menú con la foto completa. */
+.fiiller-vintage[data-fiiller-screen="favorites"] #pedido .item-photo[data-has-photo="true"]{background-size:contain!important}
+.fiiller-vintage[data-fiiller-screen="favorites"] #pedido .item .filler-favorite-toggle{min-width:44px;min-height:44px}
+.mi-favorite-unavailable{display:grid;place-items:center;min-height:85px;background:#efe7d9;color:#52634e;font-size:32px}

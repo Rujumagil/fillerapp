@@ -55,9 +55,10 @@
     return method==="GET"?response.json():true;
   }
   window.FiillerFavoriteIds=Object.freeze({get:()=>new Set(saved),signedIn:()=>Boolean(currentUser),toggle:toggleFavorite});
+  const productId=card=>card?.dataset.favoriteProduct||card?.querySelector("[data-add]")?.dataset.add;
   function updateButtons(){
     document.querySelectorAll("#menu-list .filler-favorite-toggle").forEach(button=>{
-      const id=button.closest(".item")?.querySelector("[data-add]")?.dataset.add;
+      const id=productId(button.closest(".item"));
       if(!id)return;
       const favorite=saved.has(id);
       button.setAttribute("aria-pressed",String(favorite));
@@ -98,7 +99,7 @@
       media.append(button);
       button.addEventListener("click",async event=>{
         event.preventDefault();event.stopPropagation();
-        const id=card.querySelector("[data-add]")?.dataset.add;
+        const id=productId(card);
         await toggleFavorite(id,button);
       });
       card.querySelector("[data-coffee-size]")?.addEventListener("change",updateButtons);
