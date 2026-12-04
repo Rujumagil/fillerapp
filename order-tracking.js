@@ -84,6 +84,9 @@
       step.classList.toggle("current",n===config.index);
     });
     el("ready-banner").hidden=order.status!=="Listo";
+    const survey=el("order-survey");
+    const surveyHidden=order.status!=="Entregado";
+    if(survey&&survey.hidden!==surveyHidden)survey.hidden=surveyHidden;
     if(order.status==="Listo")document.title="🔔 ¡Tu pedido está listo! · Fiiller Café";
     else if(order.status==="Entregado")document.title="✓ Pedido entregado · Fiiller Café";
     else document.title="Mi pedido · Fiiller Café";

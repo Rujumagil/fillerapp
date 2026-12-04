@@ -204,3 +204,9 @@
 .fiiller-vintage[data-fiiller-screen="favorites"] #pedido .item-photo[data-has-photo="true"]{background-size:contain!important}
 .fiiller-vintage[data-fiiller-screen="favorites"] #pedido .item .filler-favorite-toggle{min-width:44px;min-height:44px}
 .mi-favorite-unavailable{display:grid;place-items:center;min-height:85px;background:#efe7d9;color:#52634e;font-size:32px}
+
+.fe-desktop-survey{display:none}
+@media(min-width:761px){
+  .fe-desktop-survey{display:block;text-align:center}
+  .fe-desktop-survey a{display:flex;align-items:center;justify-content:center;min-height:44px;width:fit-content;margin:4px auto 0;padding:5px 12px;font-weight:700;text-underline-offset:3px}
+}
