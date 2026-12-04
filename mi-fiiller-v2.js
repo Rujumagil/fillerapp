@@ -1,14 +1,20 @@
 /* Mi Fiiller V2 · navegación visual, sin duplicar autenticación ni pedidos */
 (()=>{
 "use strict";
-const screens=new Map(["inicio","pedidos","favoritos","cuenta"].map(name=>[name,document.querySelector('[data-mi-screen="'+name+'"]')]));
+const screens=new Map(["inicio","pedidos","cuenta"].map(name=>[name,document.querySelector('[data-mi-screen="'+name+'"]')]));
 const nav=document.getElementById("mi-v2-nav");
 const member=document.getElementById("member");
 if(!nav||!member||[...screens.values()].some(node=>!node))return;
-const hashToView={"#mi-inicio":"inicio","#mi-pedidos":"pedidos","#mi-favoritos":"favoritos","#mi-cuenta":"cuenta"};
+const hashToView={"#mi-inicio":"inicio","#mi-pedidos":"pedidos","#mi-cuenta":"cuenta"};
 const viewToHash=Object.fromEntries(Object.entries(hashToView).map(([hash,v])=>[v,hash]));
 const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 let selected="inicio";
+function redirectLegacyFavorites(){
+ if(location.hash!=="#mi-favoritos")return false;
+ location.replace("./index.html#favoritos");
+ return true;
+}
+if(redirectLegacyFavorites())return;
 function choose(view,{writeHistory=true,focus=false}={}){
  if(!screens.has(view))return;
  selected=view;
@@ -19,7 +25,7 @@ function choose(view,{writeHistory=true,focus=false}={}){
  });
  if(writeHistory&&location.hash!==viewToHash[view])history.replaceState(history.state,"",location.pathname+location.search+viewToHash[view]);
  if(focus){
-   const destination=screens.get(view)?.querySelector(".mi-v2-screen-head h2, .mi-v2-home-label h3");
+   const destination=screens.get(view)?.querySelector("h2");
    if(destination){
      destination.setAttribute("tabindex","-1");
      destination.focus({preventScroll:true});
@@ -35,6 +41,7 @@ member.addEventListener("click",event=>{
  choose(button.dataset.miView,{focus:true});
 });
 window.addEventListener("hashchange",()=>{
+ if(redirectLegacyFavorites())return;
  const view=hashToView[location.hash];
  if(view&&member.hidden===false)choose(view,{writeHistory:false,focus:false});
 });
@@ -45,12 +52,6 @@ window.addEventListener("fiiller:member-ready",()=>{
 window.addEventListener("fiiller:member-logout",()=>{
  document.body.classList.remove("mi-v2-authenticated","mi-v2-keyboard-open");
  choose("inicio",{writeHistory:false});
-});
-window.addEventListener("fiiller:my-favorites-count",event=>{
- const count=document.getElementById("mi-v2-favorites-count");
- if(!count)return;
- const n=Number(event.detail?.count)||0;
- count.textContent=n?n+" producto"+(n===1?"":"s")+" guardado"+(n===1?"":"s"):"Guarda tus productos preferidos";
 });
 // La barra de pestañas no debe tapar campos al abrirse el teclado móvil.
 const editable=element=>element?.matches?.('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]');

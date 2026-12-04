@@ -1,6 +1,6 @@
 /* Fiiller: acciones seguras sobre pedidos del cliente (cuenta autenticada). */
 (function(){
-const anchor=document.getElementById("member-orders-list");if(!anchor)return;
+const anchor=document.getElementById("member-order-actions-anchor")||document.getElementById("member-orders-list");if(!anchor)return;
 const panel=document.createElement("section");panel.className="mi-v2-change-orders";panel.hidden=true;
 panel.innerHTML='<h3 style="margin:0 0 8px">Modificar productos de mis pedidos</h3><p style="font-size:13px;color:#5d7062">Puedes retirar un producto mientras el pedido siga en Recibido. Si ya se prepara, solicita la cancelación por mensajes.</p><div id="fiiller-change-orders"></div>';
 anchor.after(panel);

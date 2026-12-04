@@ -21,8 +21,8 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 @media(max-width:420px){.brand{font-size:16px}.brand img{width:48px;height:42px}.back-link{font-size:11px;padding:9px 10px}.member-hero{gap:12px}.member-hero h2{font-size:23px}.member-hero p{font-size:12px}.quick-card{grid-template-columns:1fr;gap:8px}.quick-card:last-child{grid-template-columns:36px 1fr}.quick-card strong{font-size:12px}.quick-card small{font-size:10px}.profile-logout{flex-wrap:wrap}.profile-logout .order-cta{width:100%;flex:auto}}
  .visitor-intro .card{color:#183629} #temporary-password-required .auth-card{align-self:start}
 </style>
-<link rel="stylesheet" href="./mi-fiiller-v2.css?v=2">
-<link rel="stylesheet" href="./mi-fiiller-editorial.css?v=2">
+<link rel="stylesheet" href="./mi-fiiller-v2.css?v=3">
+<link rel="stylesheet" href="./mi-fiiller-editorial.css?v=3">
 </head>
 <body>
 <header class="brand-bar"><div class="brand-inner">
@@ -79,47 +79,39 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 </form></div>
 </section>
 <section id="member" hidden aria-label="Mi cuenta">
-<div class="member-hero">
-<div class="avatar" id="avatar-initials" aria-hidden="true">FC</div>
-<div class="member-hero-content">
-<div class="eyebrow">MI CUENTA FIILLER</div>
-<h2>¡Hola, <span id="member-name"></span>!</h2>
-<p id="member-email" class="mi-v2-private-email"></p>
-<div class="subline">Tu espacio para pedir, recoger y disfrutar.</div>
-<a class="mi-v2-order-cta" href="./index.html#comprar-rapido">Hacer un pedido <span aria-hidden="true">→</span></a>
-</div>
-</div>
+<h1 class="mi-account-title">Mi Fiiller</h1>
 <nav class="mi-v2-nav" id="mi-v2-nav" aria-label="Secciones de Mi Fiiller">
-<button type="button" data-mi-view="inicio" aria-controls="mi-v2-home" aria-current="page"><span aria-hidden="true">⌂</span><span>Inicio</span></button>
+<button type="button" data-mi-view="inicio" aria-controls="mi-v2-home" aria-current="page"><span aria-hidden="true">⌂</span><span>Mi cuenta</span></button>
 <button type="button" data-mi-view="pedidos" aria-controls="mi-v2-orders"><span aria-hidden="true">▤</span><span>Pedidos</span></button>
-<button type="button" data-mi-view="favoritos" aria-controls="mi-v2-favorites"><span aria-hidden="true">♡</span><span>Favoritos</span></button>
 <button type="button" data-mi-view="cuenta" aria-controls="mi-v2-account"><span aria-hidden="true">☷</span><span>Ajustes</span></button>
 </nav>
 <div id="mi-v2-home" data-mi-screen="inicio">
-<div class="mi-v2-home-label"><h3>Accesos rápidos</h3><p>Todo lo importante, sin recorrer una página larga.</p></div>
-<div class="quick-grid">
-<button type="button" class="quick-card mi-v2-quick-button" data-mi-view="pedidos"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2Zm2 5h6m-6 4h6"/></svg></span><span><strong>Mis pedidos</strong><small>Historial y seguimiento</small></span></button>
-<button type="button" class="quick-card mi-v2-quick-button" data-mi-view="favoritos"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg></span><span><strong>Mis favoritos</strong><small id="mi-v2-favorites-count">Tus productos guardados</small></span></button>
+<div class="member-hero">
+<div class="avatar" id="avatar-initials" aria-hidden="true">FC</div>
+<div class="member-hero-content">
+<h2>¡Hola, <span id="member-name"></span>!</h2>
+<p id="member-home-order" class="subline" role="status"></p>
+<a class="mi-v2-order-cta" id="member-home-action" href="./index.html#menu">Hacer un pedido</a>
+</div>
 </div>
 <div class="mi-editorial-utilities" aria-label="Ayuda y ajustes">
 <a class="quick-card" href="./atencion.html"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-9 8H8l-5 2 1.5-5A8 8 0 0 1 4 7a8 8 0 0 1 7-4h2a8 8 0 0 1 8 8ZM8 11h8m-8 3h5"/></svg></span><span><strong>Mensajes</strong><small>Habla con Fiiller</small></span></a>
-<button type="button" class="quick-card mi-v2-quick-button" data-mi-view="cuenta"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/></svg></span><span><strong>Preferencias</strong><small>Tus datos y avisos</small></span></button>
+<a class="quick-card mi-account-favorite-link" href="./index.html#favoritos"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg></span><span><strong>Mis favoritos</strong><small>Tus productos guardados</small></span></a>
 </div>
-<div class="mi-v2-home-banner"><span aria-hidden="true">☕</span><div><strong>¿Se te antoja algo fresco?</strong><p>Elige tus preparados favoritos y recógelos cuando te convenga.</p></div><a href="./index.html#comprar-rapido">Explorar menú →</a></div>
 </div>
 <div id="mi-v2-orders" data-mi-screen="pedidos" hidden>
-<div class="mi-v2-screen-head"><div><span class="page-eyebrow">TU HISTORIAL</span><h2>Mis pedidos</h2><p>Consulta el estado de tus compras y repite únicamente productos vigentes.</p></div></div>
-<a id="member-orders-link" class="mi-editorial-order-link" href="./mi-filler.html#mi-pedidos" hidden>
-<strong>Seguir mi último pedido</strong><span id="member-orders-description">Abre el seguimiento</span>
-</a>
-<section class="card" id="member-order-history" style="margin:18px 0 22px;padding:19px" aria-label="Historial de pedidos de los últimos 90 días">
-<div class="section-heading" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3>Mis pedidos · últimos 90 días</h3><button type="button" class="secondary" id="refresh-my-orders">Actualizar</button></div>
-<p class="muted mini">Consulta tus pedidos de los últimos 90 días, productos, importes y estado. Solo tú puedes verlos al iniciar sesión.</p>
-<div id="member-orders-summary" style="font-weight:750;color:#006241;margin:12px 0"></div>
-<div id="member-orders-list" aria-live="polite" style="display:grid;gap:12px"><p class="muted">Cargando tu historial…</p></div>
+<div class="mi-v2-screen-head mi-orders-heading"><h2>Mis pedidos</h2><button type="button" class="secondary" id="refresh-my-orders">Actualizar</button></div>
+<section class="card mi-order-section" id="member-order-active" aria-labelledby="member-active-title">
+<h3 id="member-active-title">En curso</h3>
+<div id="member-active-list" class="mi-order-list" aria-live="polite"><p class="muted">Consultando tus pedidos…</p></div>
+<div id="member-order-actions-anchor"></div>
+</section>
+<section class="card mi-order-section" id="member-order-history" aria-labelledby="member-history-title">
+<div class="section-heading"><h3 id="member-history-title">Historial</h3><p class="muted mini">Últimos 90 días</p></div>
+<div id="member-orders-list" class="mi-order-list" aria-live="polite"><p class="muted">Cargando tu historial…</p></div>
 <button id="mi-v2-orders-more" type="button" class="secondary mi-v2-more-orders" aria-controls="member-orders-list" aria-expanded="false" hidden>Ver más pedidos</button>
 </section>
-<details class="mi-v2-claim-details" id="mi-v2-claim-details"><summary>¿Compraste como invitado? Vincula tu pedido <span aria-hidden="true">⌄</span></summary>
+<details class="mi-v2-claim-details" id="mi-v2-claim-details"><summary>Vincular pedido de invitado <span aria-hidden="true">⌄</span></summary>
 <section class="card" id="guest-order-claim" style="margin:18px 0 22px;padding:20px" aria-label="Vincular pedido de invitado">
 <div class="section-heading"><h3>¿Compraste como invitado?</h3></div>
 <p class="muted mini">Agrega a tu cuenta un pedido de los últimos 90 días. Necesitas su enlace privado de seguimiento y el teléfono que registraste al comprar.</p>
@@ -138,19 +130,8 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 </section>
 </details>
 </div>
-<div id="mi-v2-favorites" data-mi-screen="favoritos" hidden>
-<div class="mi-v2-screen-head"><div><span class="page-eyebrow">TUS ELECCIONES</span><h2>Mis favoritos</h2><p>Productos que guardaste para pedir sin perder tiempo.</p></div></div>
-<section class="card" id="member-favorites" style="margin:18px 0 22px;padding:19px" aria-label="Productos favoritos de mi cuenta">
-<div class="section-heading"><h3>♡ Mis favoritos</h3><button type="button" class="secondary" id="refresh-my-favorites">Actualizar</button></div>
-<p class="muted mini">Guarda productos con el corazón del menú para encontrarlos aquí. Siempre verás el precio y la disponibilidad actuales.</p>
-<div id="member-favorites-summary" style="font-weight:750;color:#006241;margin:12px 0" aria-live="polite"></div>
-<div id="member-favorites-list" style="display:grid;gap:10px"><p class="muted">Cargando tus favoritos…</p></div>
-<a href="./index.html#menu" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:800">Explorar el menú y guardar favoritos →</a>
-</section>
-</div>
-
 <div id="mi-v2-account" data-mi-screen="cuenta" hidden>
-<div class="mi-v2-screen-head"><div><span class="page-eyebrow">TUS AJUSTES</span><h2>Preferencias</h2><p>Controla tus datos personales y cómo te comunicas con Fiiller.</p></div></div>
+<div class="mi-v2-screen-head"><div><h2>Ajustes</h2></div></div>
 <div class="member-grid">
 <div class="card">
 <div class="section-heading"><h3>Mis datos</h3><button id="edit-profile" type="button" class="secondary" aria-expanded="false" aria-controls="profile-edit">Editar datos</button></div>
@@ -169,24 +150,12 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 </div>
 </div>
 <form id="preferences" class="card promo-card">
-<div class="section-heading"><h3>Mis preferencias</h3></div>
-<p class="muted">Elige si quieres recibir novedades comerciales. Los avisos de tus pedidos se consultan por separado.</p>
+<div class="section-heading"><h3>Promociones</h3></div>
+<p class="muted">Desactivar las promociones no cambia los avisos de tus pedidos.</p>
 <label class="check"><input name="promotions" type="checkbox"> Quiero recibir promociones y novedades de Fiiller Café.</label>
 <button type="submit" class="secondary promo-save" id="save-preferences">Guardar preferencia</button>
-</form>
-</div>
-<section class="card mi-editorial-notices" aria-labelledby="mi-order-notice-title">
-<h3 id="mi-order-notice-title">Avisos de mis pedidos</h3>
-<p>Para saber cuándo está listo un pedido, abre su seguimiento y activa los avisos desde ahí.</p>
-<button type="button" class="secondary" data-mi-view="pedidos">Ir a mis pedidos</button>
-</section>
-<div id="mi-support-settings" aria-label="Avisos de mensajes"></div>
-<div class="profile-logout"><a class="order-cta" href="./index.html#comprar-rapido">Hacer un pedido <span aria-hidden="true">→</span></a><button class="logout-button secondary" type="button" id="logout">Cerrar sesión</button></div>
-<section class="card app-card" id="app-settings" aria-label="Opciones de la aplicación">
-<div><h3>Fiiller Café en tu celular</h3><p>Instala la app para entrar más rápido. Puedes permitir notificaciones del navegador; para los avisos de un pedido, abre su seguimiento.</p><p id="mi-fiiller-install-help" data-install-status role="status" aria-live="polite" style="margin-top:9px">Toca «Instalar app» para agregar Fiiller a tu dispositivo.</p></div>
+<div class="mi-promo-device">
 <div class="app-actions">
-<button type="button" data-install-app onclick="fillerInstallApp()">Instalar app</button>
-<button type="button" class="secondary" onclick="fillerRequestNotifications()">Permitir notificaciones</button>
 <button type="button" id="filler-enable-promos-push" class="secondary">Activar avisos de promociones</button>
 <button type="button" id="filler-disable-promos-push" class="secondary" hidden>Desactivar avisos de promociones</button>
 </div>
@@ -195,6 +164,21 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
   <strong style="display:block;color:#16583b;margin-bottom:7px">🔔 Habilita las notificaciones del dispositivo</strong>
   <p id="filler-push-permission-steps" style="font-size:13px;line-height:1.65;margin:0 0 12px"></p>
   <button type="button" id="filler-check-push-permission" class="secondary" style="min-height:44px">Volver a comprobar permisos</button>
+</div>
+</div>
+</form>
+</div>
+<section class="card mi-editorial-notices" aria-labelledby="mi-order-notice-title">
+<h3 id="mi-order-notice-title">Avisos de pedidos</h3>
+<p>Para saber cuándo está listo un pedido, abre su seguimiento y activa los avisos desde ahí.</p>
+<button type="button" class="secondary" data-mi-view="pedidos">Ir a mis pedidos</button>
+</section>
+<div id="mi-support-settings" aria-label="Avisos de mensajes"></div>
+<div class="profile-logout"><button class="logout-button secondary" type="button" id="logout">Cerrar sesión</button></div>
+<section class="card app-card" id="app-settings" aria-label="Opciones de la aplicación">
+<div><h3>Fiiller Café en tu celular</h3><p>Instala la app para entrar más rápido desde tu pantalla de inicio.</p><p id="mi-fiiller-install-help" data-install-status role="status" aria-live="polite" style="margin-top:9px">Toca «Instalar app» para agregar Fiiller a tu dispositivo.</p></div>
+<div class="app-actions">
+<button type="button" data-install-app onclick="fillerInstallApp()">Instalar app</button>
 </div>
 </section>
 <section class="card" id="feedback-survey" style="margin:18px 0 22px;padding:22px;background:linear-gradient(120deg,#f1f8f3,#fff);border:1px solid #dbe9dd;border-radius:19px">
@@ -226,9 +210,9 @@ main{max-width:1040px;margin:auto;padding:30px 22px 85px}h1,h2,h3,p{margin-top:0
 
 <script src="./pwa.js?v=3"></script>
 <script src="./chicken-availability.js?v=6"></script>
-<script src="./mi-filler.js?v=59"></script>
-<script src="./mi-fiiller-v2.js?v=3"></script>
-<script src="./fiiller-order-actions.js?v=2"></script><script src="./filler-sounds.js?v=39"></script><script src="./fiiller-support-alerts.js?v=2"></script><script src="./fiiller-support-push-client.js?v=2"></script>
+<script src="./mi-filler.js?v=60"></script>
+<script src="./mi-fiiller-v2.js?v=4"></script>
+<script src="./fiiller-order-actions.js?v=3"></script><script src="./filler-sounds.js?v=39"></script><script src="./fiiller-support-alerts.js?v=2"></script><script src="./fiiller-support-push-client.js?v=2"></script>
 <script src="./filler-marketing-push-client.js?v=5"></script>
 
 </body>

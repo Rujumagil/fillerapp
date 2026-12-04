@@ -138,14 +138,18 @@ function editProfile(open){
   const name=$("profile-name-editor");if(name)name.required=open;
   if(open)name?.focus();
 }
-function updateLastOrder(){
-  const link=$("member-orders-link"),description=$("member-orders-description");
-  if(!link||!description)return;
-  // Una cuenta autenticada solo puede abrir pedidos asociados a esa misma cuenta.
-  // No reutilizar enlaces locales de invitados u otras personas en dispositivos compartidos.
-  link.hidden=true;description.textContent="";
-  link.href="./mi-filler.html#mi-pedidos";link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");
-  link.classList.remove("is-inactive");
+const activeOrderStatuses=new Set(["Nuevo","Preparando","Listo"]);
+function trackingUrl(order){
+  const token=String(order?.tracking_token||"");
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)
+    ? "./pedido.html#token="+encodeURIComponent(token) : "";
+}
+function renderHomeOrder(order=null,label=""){
+  const link=$("member-home-action");
+  const url=trackingUrl(order);
+  link.href=order?(url||"./mi-filler.html#mi-pedidos"):"./index.html#menu";
+  link.textContent=order?(url?"Seguir pedido":"Ver mis pedidos"):"Hacer un pedido";
+  $("member-home-order").textContent=order?"Pedido "+(order.public_code||"")+" · "+order.status:label;
 }
 const escHistory=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Un mismo criterio comercial para favoritos e historial; el servidor sigue
@@ -162,7 +166,7 @@ function isAvailableToOrder(product){
 
 
 const DRAFT_KEY="filler_pending_cart_v1";
-let recentOrders=[];
+let recentOrders=[],orderLoadRevision=0;
 function prepareCart(lines,source){
   const safe=(Array.isArray(lines)?lines:[]).slice(0,80).map(item=>({
     id:String(item?.id||"").slice(0,180),
@@ -174,62 +178,14 @@ function prepareCart(lines,source){
   sessionStorage.setItem(DRAFT_KEY,JSON.stringify({createdAt:Date.now(),source,lines:safe}));
   window.location.assign("./index.html#pedido");
 }
-async function loadMyFavorites(){
-  const list=$("member-favorites-list"),summary=$("member-favorites-summary");
-  if(!list||!summary||!session?.user?.id)return;
-  list.innerHTML='<p class="muted">Consultando tus favoritos…</p>';
-  try{
-    const [rows,products]=await Promise.all([
-      request("filler_customer_favorites?select=product_id,created_at&user_id=eq."+encodeURIComponent(session.user.id)+"&order=created_at.desc"),
-      request("filler_products?select=id,name,category,price,stock,image_url,active&active=eq.true")
-    ]);
-    const byId=new Map((Array.isArray(products)?products:[]).map(p=>[String(p.id),p]));
-    const favorites=Array.isArray(rows)?rows:[];
-    summary.textContent=favorites.length+" producto"+(favorites.length===1?"":"s")+" guardado"+(favorites.length===1?"":"s")+" en tu cuenta.";
-    window.dispatchEvent(new CustomEvent("fiiller:my-favorites-count",{detail:{count:favorites.length}}));
-    if(!favorites.length){
-      list.innerHTML='<p class="muted">Aún no guardas favoritos. En el menú, toca el corazón ♡ de los productos que te gustan.</p>';
-      return;
-    }
-    const money=value=>"$"+Number(value||0).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
-    list.innerHTML=favorites.map(f=>{
-      const id=String(f.product_id),product=byId.get(id);
-      const canOrder=isAvailableToOrder(product);
-      const image=product?.image_url&&/^https:\/\//i.test(product.image_url)
-        ? '<img src="'+escHistory(product.image_url)+'" alt="" loading="lazy" decoding="async">'
-        : '<span aria-hidden="true">☕</span>';
-      return '<article class="mi-v2-favorite-card"><div class="mi-v2-fav-image">'+image+'</div>'+
-        '<div class="mi-v2-fav-content"><strong>'+escHistory(product?.name||"Producto no disponible")+'</strong><small>'+
-        (product?(money(product.price)+(canOrder?" · Disponible":" · No disponible")):"Ya no está en el menú")+'</small>'+
-        '<div class="mi-v2-fav-actions"><button type="button" data-favorite-order="'+escHistory(id)+'"'+(canOrder?"":" disabled")+'>+ Agregar</button>'+
-        '<button type="button" class="secondary" data-favorite-remove="'+escHistory(id)+'" aria-label="Quitar '+escHistory(product?.name||"producto")+' de mis favoritos">Quitar ♡</button></div></div></article>';
-    }).join("");
-  }catch(error){
-    summary.textContent="";
-    list.textContent="No se pudieron consultar tus favoritos: "+error.message;
-  }
-}
-$("refresh-my-favorites")?.addEventListener("click",loadMyFavorites);
-$("member-favorites-list")?.addEventListener("click",async event=>{
-  const order=event.target.closest("[data-favorite-order]");
-  if(order){
-    try{prepareCart([{id:order.dataset.favoriteOrder,qty:1,extras:[]}],"favoritos");}
-    catch(error){message(error.message,true);}
-    return;
-  }
-  const remove=event.target.closest("[data-favorite-remove]");
-  if(!remove)return;
-  remove.disabled=true;
-  try{
-    await request("filler_customer_favorites?user_id=eq."+encodeURIComponent(session.user.id)+"&product_id=eq."+encodeURIComponent(remove.dataset.favoriteRemove),{method:"DELETE"});
-    await loadMyFavorites();
-  }catch(error){message("No pudimos quitar el favorito: "+error.message,true);}
-  finally{remove.disabled=false;}
-});
-
 async function loadMyOrderHistory(){
-  const list=$("member-orders-list"),summary=$("member-orders-summary");
-  if(!list||!summary||!session?.user?.id)return;
+  const list=$("member-orders-list"),activeList=$("member-active-list");
+  const userId=session?.user?.id;
+  if(!list||!activeList||!userId)return;
+  const revision=++orderLoadRevision;
+  const isCurrent=()=>revision===orderLoadRevision&&session?.user?.id===userId;
+  renderHomeOrder(null,"Consultando tus pedidos…");
+  activeList.innerHTML='<p class="muted">Consultando tus pedidos…</p>';
   list.classList.remove("mi-v2-orders-expanded");
   const more=$("mi-v2-orders-more");
   if(more){more.hidden=true;more.setAttribute("aria-expanded","false");}
@@ -238,37 +194,19 @@ async function loadMyOrderHistory(){
     const since=new Date(Date.now()-90*24*60*60*1000).toISOString();
     // Supabase RLS comprueba auth.uid() tanto en órdenes como en sus artículos.
     const path="filler_orders?select=id,public_code,tracking_token,pickup,status,total,created_at,filler_order_items(product_id,name,qty,price,extras)&customer_user_id=eq."+
-      encodeURIComponent(session.user.id)+"&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=100";
+      encodeURIComponent(userId)+"&or=(status.in.(Nuevo,Preparando,Listo),created_at.gte."+encodeURIComponent(since)+")"+"&order=created_at.desc&limit=100";
     // El fallo en catálogo nunca debe impedir consultar el historial privado.
-    const [ordersResult,catalogResult]=await Promise.allSettled([
-      request(path),
-      request("filler_products?select=id,name,category,stock,active&active=eq.true")
-    ]);
-    if(ordersResult.status!=="fulfilled")throw ordersResult.reason;
-    const orders=Array.isArray(ordersResult.value)?ordersResult.value:[];
-    const currentCatalog=catalogResult.status==="fulfilled"&&Array.isArray(catalogResult.value)
-      ? new Map(catalogResult.value.map(p=>[String(p.id),p])) : null;
+    const catalogRequest=request("filler_products?select=id,name,category,stock,active&active=eq.true").then(
+      rows=>Array.isArray(rows)?new Map(rows.map(p=>[String(p.id),p])):null,()=>null);
+    const rows=await request(path);
+    if(!isCurrent())return;
+    const orders=Array.isArray(rows)?rows:[];
     recentOrders=orders;
+    const active=orders.filter(o=>activeOrderStatuses.has(o.status));
+    const history=orders.filter(o=>!activeOrderStatuses.has(o.status));
+    renderHomeOrder(active[0]);
     const money=value=>"$"+Number(value||0).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
-    summary.textContent=orders.length+" pedido"+(orders.length===1?"":"s")+" en los últimos 90 días · Total registrado "+money(orders.reduce((n,o)=>n+Number(o.total||0),0));
-    // El pedido más reciente de la cuenta se puede consultar desde otro dispositivo.
-    if(orders.length){
-      const latest=orders[0],tracking=String(latest.tracking_token||"");
-      if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tracking)){
-        const shortcut=$("member-orders-link"),description=$("member-orders-description");
-        if(shortcut&&description){
-          shortcut.href="./pedido.html#token="+encodeURIComponent(tracking);shortcut.hidden=false;
-          shortcut.removeAttribute("aria-disabled");shortcut.removeAttribute("tabindex");
-          shortcut.classList.remove("is-inactive");
-          description.textContent="Pedido "+String(latest.public_code||"")+" · "+String(latest.status||"");
-        }
-      }
-    }
-    if(!orders.length){
-      list.innerHTML='<p class="muted">Todavía no tienes pedidos asociados a tu cuenta en los últimos 90 días. Inicia sesión antes de tu próximo pedido para guardarlo aquí.</p>';
-      return;
-    }
-    list.innerHTML=orders.map(o=>{
+    function orderCard(o,inProgress,currentCatalog){
       const items=(o.filler_order_items||[]).map(i=>escHistory(i.qty)+" × "+escHistory(i.name)).join(" · ");
       const date=new Date(o.created_at).toLocaleDateString("es-MX",{day:"2-digit",month:"short",year:"numeric"});
       const rawPickup=String(o.pickup||"");
@@ -276,29 +214,36 @@ async function loadMyOrderHistory(){
       const pickup=!Number.isNaN(pickupDate.getTime())
         ? pickupDate.toLocaleString("es-MX",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})
         : rawPickup;
-      const tracking=String(o.tracking_token||"");
-      const follow=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tracking)
-        ? '<a href="./pedido.html#token='+encodeURIComponent(tracking)+'">Ver seguimiento →</a>' : '';
+      const url=trackingUrl(o);
+      const follow=url?'<a class="mi-order-details" href="'+url+'">'+(inProgress?"Seguir pedido":"Ver detalle")+'</a>':'';
       const status=String(o.status||"");
       return '<article class="mi-v2-order-item">'+
         '<div class="mi-v2-order-header"><strong>'+escHistory(o.public_code)+'</strong><span class="mi-v2-order-status" data-status="'+escHistory(status)+'">'+escHistory(status)+'</span></div>'+
-        '<span class="mi-v2-order-date">Registrado: '+escHistory(date)+' · Recoger: '+escHistory(pickup)+'</span>'+
+        '<span class="mi-v2-order-date">Registrado: '+escHistory(date)+' · Recolección: '+escHistory(pickup)+'</span>'+
         '<p class="mi-v2-order-products">'+(items||"Productos registrados")+'</p>'+
         '<div class="mi-v2-order-bottom"><strong>'+money(o.total)+'</strong><div class="mi-v2-order-actions">'+follow+
-        (currentCatalog
+        (inProgress?"":currentCatalog
           ? (o.filler_order_items||[]).some(line=>isAvailableToOrder(currentCatalog.get(String(line.product_id))))
             ? '<button type="button" class="secondary" data-reorder="'+escHistory(o.id)+'">Volver a pedir ↻</button>'
-            : '<a class="mi-v2-reorder-unavailable" href="./index.html#menu" aria-label="Productos agotados o retirados, explorar el menú actual">Productos no disponibles · Ver menú</a>'
+            : '<a class="mi-v2-reorder-unavailable" href="./index.html#menu" aria-label="Productos agotados o retirados, explorar el menú actual">Ver menú</a>'
           : '<button type="button" class="secondary" data-reorder="'+escHistory(o.id)+'">Comprobar disponibilidad</button>')+
         '</div></div></article>';
-    }).join("");
-    if(more && orders.length>5){
+    }
+    activeList.innerHTML=active.map(o=>orderCard(o,true,null)).join("")||'<p class="muted">No tienes pedidos en curso.</p>';
+    const currentCatalog=await catalogRequest;
+    if(!isCurrent())return;
+    list.innerHTML=history.map(o=>orderCard(o,false,currentCatalog)).join("")||
+      '<p class="muted">Aún no tienes pedidos en el historial.</p>';
+    if(more && history.length>5){
       more.hidden=false;
-      more.textContent="Ver "+(orders.length-5)+" pedidos más";
+      more.textContent="Ver "+(history.length-5)+" pedidos más";
     }
   }catch(error){
-    summary.textContent="";
-    list.textContent="No se pudo consultar tu historial: "+error.message;
+    if(!isCurrent())return;
+    recentOrders=[];
+    renderHomeOrder(null,"No pudimos consultar tus pedidos.");
+    activeList.textContent="No pudimos consultar tus pedidos en curso. Toca Actualizar para reintentar.";
+    list.textContent="No pudimos consultar tu historial.";
     if(more)more.hidden=true;
   }
 }
@@ -396,8 +341,7 @@ $("claim-order-form")?.addEventListener("submit",async event=>{
 function showMember(){
   $("visitor").hidden=true;$("member").hidden=false;
   const display=String(profile?.full_name||session?.user?.user_metadata?.filler_display_name||"cliente").trim()||"cliente";
-  $("member-name").textContent=display;
-  $("member-email").textContent=session?.user?.email||"";
+  $("member-name").textContent=display.split(/\s+/)[0];
   const initials=display.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join("");
   $("avatar-initials").textContent=initials||"FC";
   $("profile-view-name").textContent=display;
@@ -408,9 +352,7 @@ function showMember(){
   f.elements.promotions.checked=!!profile?.promotions_opt_in;
   const claimForm=$("claim-order-form");if(claimForm)claimForm.elements.phone.value=profile?.phone||"";
   editProfile(false);
-  updateLastOrder();
   loadMyOrderHistory();
-  loadMyFavorites();
   window.dispatchEvent(new Event("fiiller:member-ready"));
   window.FillerPushClient?.refresh?.();
 }
@@ -525,7 +467,7 @@ e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit
 try{await saveProfile({full_name:f.elements.name.value.trim(),phone:f.elements.phone.value.trim(),promotions_opt_in:f.elements.promotions.checked});showMember();message("Preferencias actualizadas.");}
 catch(err){message(err.message,true);}finally{b.disabled=false;}
 });
-$("logout").addEventListener("click",async()=>{const access=await token();if(access)fetch(BASE+"/auth/v1/logout",{method:"POST",headers:{...headers(),Authorization:"Bearer "+access}}).catch(()=>{});save(null);profile=null;recentOrders=[];$("member").hidden=true;$("visitor").hidden=false;
+$("logout").addEventListener("click",async()=>{const access=await token();if(access)fetch(BASE+"/auth/v1/logout",{method:"POST",headers:{...headers(),Authorization:"Bearer "+access}}).catch(()=>{});save(null);profile=null;recentOrders=[];orderLoadRevision++;renderHomeOrder();$("member-active-list").replaceChildren();$("member-orders-list").replaceChildren();$("member").hidden=true;$("visitor").hidden=false;
 window.dispatchEvent(new Event("fiiller:member-logout"));tab("login");message("Sesión cerrada.");});
 // El enlace de confirmación de Supabase regresa con los tokens en el fragmento.
 async function receiveEmailConfirmation(params){

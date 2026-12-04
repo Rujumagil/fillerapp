@@ -429,9 +429,12 @@
       ? [{name:"Resultados",items:cards([...prepared,...retail]),totalItems:displayProducts.length,isRetail:false,more:true}]
       : view==="favorites"
         ? (()=>{const fav=window.FiillerFavoriteIds?.get()||new Set();
-            const matches=displayProducts.filter(p=>fav.has(p.id)||
-              [p.classicVariants,p.chilaquilesVariants,p.sizeVariants].some(group=>
-                Array.isArray(group)&&group.some(v=>fav.has(v.id))));
+            const byId=new Map(products.map(p=>[String(p.id),p]));
+            // Conserva la presentación exacta guardada, no la variante que tenga más stock.
+            const matches=[...fav].flatMap(id=>{
+              const product=byId.get(id);
+              return product?[product]:window.FillerOnlineActive===true?[{id,favoriteUnavailable:true}]:[];
+            });
             return [{name:"Tus favoritos",items:cards(matches),totalItems:matches.length,isRetail:false,more:true}];
           })()
         : view==="category" && state.category!=="Todos"
@@ -444,6 +447,8 @@
               ];
 
     function productCard(item) {
+      if(item.favoriteUnavailable)return '<article class="item" data-favorite-product="'+esc(item.id)+'"><div class="item-media mi-favorite-unavailable"><span aria-hidden="true">♡</span></div>'+
+        '<div class="item-details"><h3>Producto no disponible</h3><p class="fiiller-item-description">No está en el menú por ahora.</p></div></article>';
       const chilaquilesGroup=Boolean(item.chilaquilesGroup);
       const classicGroup=Boolean(item.classicGroup),groupVariants=classicGroup?item.classicVariants:chilaquilesGroup?item.chilaquilesVariants:null;
       const variants = item.sizeVariants || null;
@@ -456,7 +461,7 @@
       const options = eligible(selected) && extrasFor(selected).length;
       const stockLabel = available <= 0 ? "Agotado temporalmente" : "Disponible";
       const stockClass = available <= 0 ? "sold-out" : available <= 5 ? "low" : "";
-      const addLabel = available <= 0 ? "Agotado" : groupVariants || options || variants ? "Elegir" : "Pedir";
+      const addLabel = available <= 0 ? "Agotado" : groupVariants || options || variants || (view==="favorites"&&classicKind(item)) ? "Elegir" : view==="favorites"?"Agregar":"Pedir";
       const description = String(item.description || "").trim().slice(0,100) || (variants ? "Selecciona tu tamaño preferido." : options ? "Puedes personalizar este producto." : "Disponible para pedir y recoger.");
       const stockedOptions=groupVariants?.filter(v=>Number(v.stock)>reserved(v.id));
       const priceOptions = stockedOptions?.length ? stockedOptions : groupVariants || [selected];
@@ -464,7 +469,7 @@
       const displayPrice = prices.length ? Math.min(...prices) : Number(selected.price);
       const sizeSelector = variants ? '<div class="fx-size-picker"><label for="size-' + esc(selected.id) + '">Elige tu tamaño</label><select id="size-' + esc(selected.id) + '" data-coffee-size aria-label="Tamaño de ' + esc(item.name) + '">' + variants.map(v => '<option value="' + esc(v.id) + '" data-price="' + Number(v.price) + '" data-stock="' + Math.max(0,Number(v.stock)-reserved(v.id)) + '"' + (v.id===selected.id?' selected':'') + (Number(v.stock)-reserved(v.id)<=0?' disabled':'') + '>' + v.sizeOz + ' oz · ' + money(Number(v.price)) + (Number(v.stock)-reserved(v.id)<=0?' · Agotado':'') + '</option>').join('') + '</select></div>' : '';
       const badge='<span class="item-stock-badge ' + stockClass + '">' + stockLabel + '</span>';
-      return '<article class="item" data-menu-product="' + esc(item.id) + '"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(breadTone(item) || breadTone(selected) || visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : options || variants || groupVariants ? "Elegir " : "Pedir ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
+      return '<article class="item" data-menu-product="' + esc(item.id) + '"><div class="item-media"><div class="item-photo photo ' + photoClass(item.cat) + '" role="img" aria-label="' + esc(image ? "Fotografía de "+item.name : "Fotografía pendiente de "+item.name) + '" data-vintage-tone="' + esc(breadTone(item) || breadTone(selected) || visual?.tone || "") + '" data-has-photo="' + Boolean(image) + '" data-photo-key="' + esc(image || window.FillerOnlineActive ? "" : item.imageKey || "") + '" ' + photo + '></div>' + (compactList?"":badge) + '</div><div class="item-details"><div class="item-category">' + esc(item.cat) + '</div><h3>' + esc(item.name) + '</h3>' + (compactList?badge:"") + '<p class="fiiller-item-description' + (item.description?"":" is-generic") + '">' + esc(description) + '</p>' + sizeSelector + '<div class="item-bottom"><strong class="price">' + (groupVariants && prices.some(p=>p!==displayPrice) ? "Desde " : "") + money(displayPrice) + '</strong><button class="item-add" type="button" aria-label="' + (available <= 0 ? "Agotado: " : addLabel+" ") + esc(item.name) + '" ' + (available <= 0 ? "disabled" : "") + ' data-add="' + esc(groupVariants ? (groupVariants.find(v=>Number(v.stock)>reserved(v.id))?.id||selected.id) : selected.id) + '"><span class="item-add-plus" aria-hidden="true">+</span><span>' + addLabel + '</span></button></div></div></article>';
     }
 
     // Mantener la posición del carrusel cuando se actualiza el carrito o el stock.
@@ -472,7 +477,7 @@
       [...menu.querySelectorAll('[data-fiiller-slider="true"]')].map(track=>[track.id,track.scrollLeft])
     );
     const hasCards=sections.some(section=>section.items.length);
-    if(!products.length||!hasCards){
+    if(!hasCards){
       if(view==="favorites"){
         const guest=!window.FiillerFavoriteIds?.signedIn();
         const explore='<a class="fe-favorites-browse" href="#menu" data-fiiller-view="menu">Explorar el menú</a>';
