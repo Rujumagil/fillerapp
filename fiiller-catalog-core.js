@@ -72,7 +72,7 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
           if(selectedTomorrow||value>=current+10)addSlot(value);
         }
         // La cocina solo acepta :00 o :30. Los atajos muestran la hora real,
-        // redondeada hacia adelante, sin prometer una recogida más temprana.
+        // redondeada hacia adelante, sin prometer un horario de recolección más temprano.
         if(!selectedTomorrow)for(const delay of [15,20,30])addSlot(Math.ceil((current+delay)/30)*30,delay);
       }
       const previous=select.value;
@@ -96,7 +96,7 @@ const initialMenu=[{id:"chilaquiles-rojos-sencillos",cat:"Chilaquiles",name:"Roj
       else if(previous&&slots.length)select.value="";
       window.dispatchEvent(new Event("fiiller:pickup-options-updated"));
       const note=document.getElementById("pickup-help");
-      if(note)note.textContent=selectedTomorrow?"Pedido programado para mañana ("+tomorrow+"). Recogida de 8:00 a 16:30 h.":"Pedidos del día hasta las 16:00 h (hora de Guadalajara). Recolección con mínimo 10 minutos de anticipación.";
+      if(note)note.textContent=selectedTomorrow?"Pedido programado para mañana ("+tomorrow+"). Recolección de 8:00 a 16:30 h.":"Pedidos del día hasta las 16:00 h (hora de Guadalajara). Recolección con mínimo 10 minutos de anticipación.";
     }function sendOrder(){const items=cartItems();const name=document.getElementById("customer-name").value.trim();const phone=document.getElementById("customer-phone").value.trim();if(!items.length)return toast("Agrega al menos un producto.");if(!name||!phone)return toast("Falta nombre y telefono.");items.forEach(l=>itemById(l.id).stock=Math.max(0,itemById(l.id).stock-l.qty));const now=Date.now();const order={id:"F-"+now.toString().slice(-6),date:todayKey,createdAt:new Date(now).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),createdTs:now,statusUpdatedAt:now,customer:name,phone,pickup:document.getElementById("pickup-time").value,notes:document.getElementById("notes").value.trim(),status:"Nuevo",items,total:items.reduce((s,i)=>s+i.price*i.qty,0)};state.orders.unshift(order);state.cart={};save();document.getElementById("client-status").textContent=`Pedido ${order.id} recibido. Te avisaremos al ${phone} cuando este listo.`;document.getElementById("client-status").classList.add("show");toast("Pedido enviado a cocina.");fillerNotify("Pedido recibido",`Tu pedido ${order.id} ya esta en cocina.`);render()}function render(options){
   // Una misma categoría jamás debe aparecer dos veces por tildes o espacios.
   for(const item of state.menu)item.cat=canonicalCategory(item.cat);

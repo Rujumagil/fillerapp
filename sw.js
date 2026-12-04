@@ -1,4 +1,4 @@
-const CACHE_NAME = "filler-app-v127";
+const CACHE_NAME = "filler-app-v128";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ const APP_SHELL = [
   "./fiiller-vintage-menu.css?v=5",
   "./fiiller-vintage-photos.js?v=11",
   "./fiiller-editorial.css?v=10",
-  "./fiiller-editorial.js?v=9",
+  "./fiiller-editorial.js?v=10",
   "./filler-favorites-menu.js?v=4",
   "./fiiller-base.css",
   "./fiiller-menu-priority.js",
@@ -48,7 +48,7 @@ const APP_SHELL = [
   "./fiiller-motion.css?v=2",
   "./fiiller-checkout-v5.css",
   "./fiiller-motion.js",
-  "./fiiller-catalog-core.js?v=5",
+  "./fiiller-catalog-core.js?v=6",
   "./fiiller-drawer.js",
   "./fiiller-ux-v2.js",
   "./fiiller-ux-v2.css",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./kitchen-cloud.js",
   "./kitchen-messages.js",
   "./monitor-cloud.js",
-  "./storefront-cloud.js?v=51",
+  "./storefront-cloud.js?v=52",
   "./manifest.json",
   "./pwa.js",
   "./filler-marketing-push-client.js",

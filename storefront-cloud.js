@@ -71,8 +71,8 @@
     pendingPanel.hidden=!waiting;
     pendingHome.hidden=!waiting;
     pendingPanel.querySelector("[data-fiiller-attempt-text]").textContent=waiting?
-      (resolve?"No recibimos el folio para la recogida del "+pickupLabel(a.pickup)+". Puede que cocina ya tenga tu pedido. Verifica con Fiiller antes de intentar enviarlo de nuevo. Si pediste como invitado, consulta directamente al equipo.":
-      "Hay un envío en curso para la recogida del "+pickupLabel(a.pickup)+". Espera la confirmación antes de hacer otro pedido."):"";
+      (resolve?"No recibimos el folio del pedido para recoger el "+pickupLabel(a.pickup)+". Puede que cocina ya tenga tu pedido. Verifica con Fiiller antes de intentar enviarlo de nuevo. Si pediste como invitado, consulta directamente al equipo.":
+      "Hay un envío en curso para el pedido que quieres recoger el "+pickupLabel(a.pickup)+". Espera la confirmación antes de hacer otro pedido."):"";
     pendingPanel.querySelector(".fiiller-pending-actions").hidden=!resolve;
     const locked=working||Boolean(a);
     const selectors=["#customer-fields","#customer-account","#fiiller-schedule-chips",
