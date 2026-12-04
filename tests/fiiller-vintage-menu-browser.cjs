@@ -237,6 +237,27 @@ async function main(){
      assert.equal(await page.locator(clutter).isVisible(),false);
    await page.getByRole("link",{name:"Explorar el menú"}).click();
    await page.locator("#filler-product-search").waitFor();
+   const menuHeading=page.getByRole("heading",{name:"Menú de Fiiller",exact:true});
+   await menuHeading.waitFor();
+   const searchBox=page.locator("#filler-product-search");
+   assert((await menuHeading.boundingBox()).y<(await searchBox.boundingBox()).y);
+   assert.equal(await page.getByRole("heading",{name:"Preparados para ti",exact:true}).count(),0);
+   const strip=page.locator("#fiiller-quick-categories");
+   const all=strip.getByRole("button",{name:"Mostrar Todos",exact:true});
+   assert.equal(await all.getAttribute("aria-pressed"),"true");
+   assert.equal(await all.locator("svg").count(),1);
+   const coffeeChip=strip.getByRole("button",{name:"Mostrar Café",exact:true});
+   await coffeeChip.click();
+   await page.getByRole("heading",{name:"Café",exact:true}).waitFor();
+   assert.equal(await coffeeChip.getAttribute("aria-pressed"),"true");
+   await all.click();
+   await menuHeading.waitFor();
+   assert.equal(await page.locator("body").getAttribute("data-fiiller-screen"),"menu");
+   const outline=page.locator("#menu-list .filler-favorite-toggle[aria-pressed=false]").first();
+   assert.equal(await outline.locator("svg").evaluate(el=>getComputedStyle(el).fill),"none");
+   assert.equal(await outline.evaluate(el=>el.getBoundingClientRect().width),44);
+   assert.equal(await outline.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 248, 233)");
+
    if(width===390){
      await page.evaluate(()=>localStorage.setItem("filler_customer_session_v1",JSON.stringify({
        access_token:"fixture-favorite-token",user:{id:"fixture-favorite-user"}
@@ -245,6 +266,7 @@ async function main(){
      const card=page.locator("#menu-list .item").filter({has:page.getByRole("heading",{name:"Club sandwich Oroweat",exact:true})});
      await card.waitFor();
      await card.getByRole("button",{name:/Quitar de mis favoritos/i}).waitFor();
+     assert.notEqual(await card.locator(".filler-favorite-mark").evaluate(el=>getComputedStyle(el).fill),"none");
      assert(await card.locator("[data-add]").isEnabled());
      assert.equal(await page.getByRole("link",{name:"Entrar a Mi Fiiller"}).count(),0);
      assert.equal(await page.locator("#menu-list article.item").count(),1);

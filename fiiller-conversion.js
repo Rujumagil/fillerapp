@@ -35,7 +35,27 @@ const categoryLabels=[
 ];
 function availableCategories(){
  const types=new Set(currentProducts().filter(allowed).map(x=>String(x.cat||"")));
- return [...categoryLabels.filter(x=>types.has(x.value)),{label:"Ver todo",value:"Todos"}];
+ return [{label:"Todos",value:"Todos"},...categoryLabels.filter(x=>types.has(x.value))];
+}
+const categoryStrokes={
+ "Todos":"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+ "De la plancha":"M15 15l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM11 10a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0Z",
+ "Sándwiches y más":"M3 17l8-11a1 1 0 0 1 1.5-.2L21 12v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm0-1h17M8 13h6",
+ "Bebidas calientes":"M4 8h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Zm12 1h2a2 2 0 0 1 0 4h-2M3 20h16M8 5V3m4 2V3",
+ "Bebidas frías":"M6 7h12l-1.5 13h-9L6 7Zm6 0 2-4h4M7 11h10",
+ "Ensaladas":"M3 12h18a8.5 8.5 0 0 1-8.5 8h-1A8.5 8.5 0 0 1 3 12Zm3-1c0-4 5-6 6-2m2 2c-1-4 2-6 5-6 0 3-1 5-3 6",
+ "Frutas y bowls":"M5 13h14a6.5 6.5 0 0 1-6.5 7h-1A6.5 6.5 0 0 1 5 13Zm3-2a2 2 0 0 1 4 0m1 0a2 2 0 0 1 4 0m-5-2c0-3 2-5 5-5",
+ "Panadería":"M3 12c4-5 8-7 11-6s6 4 7 8l-4 3-3-2-4 1-3-2-4 1Zm7 4-1-5m5 4 1-5",
+ "Galletas y repostería":"M19 11a7.5 7.5 0 1 1-8-7.5 3 3 0 0 0 4 3.5 3.4 3.4 0 0 0 4 4ZM8 11h.1M9 15h.1M14 14h.1",
+ "Bebidas embotelladas":"M10 3h4v4l2 3v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9l2-3Zm-2 9h8m-8 4h8",
+ "Botanas y dulces":"M8 9h8v6H8zM8 10 4 7v10l4-3m8-4 4-3v10l-4-3"
+};
+function categoryIcon(value){
+ const ns="http://www.w3.org/2000/svg",icon=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"path");
+ icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("class","fiiller-cat-icon");
+ icon.setAttribute("aria-hidden","true");icon.setAttribute("focusable","false");
+ line.setAttribute("d",categoryStrokes[value]||categoryStrokes.Todos);icon.append(line);
+ return icon;
 }
 function drawCategories(){
  const available=availableCategories();
@@ -44,9 +64,7 @@ function drawCategories(){
   categories.replaceChildren(...available.map(category=>{
    const button=document.createElement("button");
    button.type="button";button.dataset.quickCategory=category.value;
-   const symbol=document.createElement("span");symbol.className="fiiller-cat-icon";
-   symbol.setAttribute("aria-hidden","true");
-   symbol.textContent=window.FiillerAppExperience?.icon(category.value)||"🍽️";
+   const symbol=categoryIcon(category.value);
    const text=document.createElement("span");text.className="fiiller-cat-name";text.textContent=category.label;
    button.append(symbol,text);
    button.setAttribute("aria-label","Mostrar "+category.label);
@@ -56,7 +74,7 @@ function drawCategories(){
   lastCategories=signature;
  }
  categories.querySelectorAll("[data-quick-category]").forEach(button=>
-  button.setAttribute("aria-pressed",String(state.category===button.dataset.quickCategory && (button.dataset.quickCategory!=="Todos" || window.FiillerAppExperience?.getView()==="home")))
+  button.setAttribute("aria-pressed",String(state.category===button.dataset.quickCategory))
  );
 }
 function updateSearchStatus(){
@@ -82,9 +100,8 @@ categories.addEventListener("click",e=>{
   search.dispatchEvent(new Event("input",{bubbles:true}));
  }
  state.category=cat;
- window.FiillerAppExperience?.setView(cat==="Todos"?"home":"category",{scroll:false,renderNow:false});
+ window.FiillerAppExperience?.setView(cat==="Todos"?"menu":"category",{scroll:false,renderNow:false});
  render();
- gotoMenu();
 });
 search.addEventListener("input",()=>{
  // El buscador explora todo el menú, no únicamente la categoría previa.
