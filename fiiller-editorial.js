@@ -13,7 +13,7 @@
     ["verdes-sencillos","Chilaquiles Verdes sencillos","verdes-sencillos-1793117654439-31wcga.jpg"],
     ["tpv021","Cuernito de jamón y queso","tpv021-1793118058857-1jkn7o.jpg"],
     ["jugo-verde-1792010789028-489","Jugo Verde","jugo-verde-1792010789028-489-1793374076374-nbqact.jpg"],
-    ["molletes-con-tocino-1792010418029-535","Molletes con tocino","molletes-con-tocino-1792010418029-535-1793118022943-0toff9.jpg"],
+    ["molletes-con-tocino-1792010418029-535","Molletes con tocino","assets/catalogo-recortes/molletes-con-tocino-v1.webp"],
     ["ensalada-pollo","Ensalada de pollo","ensalada-pollo-1793117794214-wdegco.jpg"],
     ["jugo-naranja","Jugo de naranja","jugo-naranja-1793373978891-wekq11.jpg"]
   ];
@@ -35,7 +35,7 @@
     const menu=new Map(visibleProducts().map(p=>[p.id,p]));
     products=window.FillerOnlineActive?picks.map(([id,name,photo])=>{
       const current=menu.get(id);
-      return {id,name,coverImage:photoBase+photo,...current,canBuy:Boolean(current&&available(current))};
+      return {id,name,coverImage:photo.startsWith("assets/")?photo:photoBase+photo,...current,canBuy:Boolean(current&&available(current))};
     }):[];
     const p=products.find(x=>x.id===selectedId)||products.find(x=>x.canBuy)||products[0];
     selectedId=p?.id||"";
