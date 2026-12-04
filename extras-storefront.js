@@ -415,7 +415,7 @@
         : view==="category" && state.category!=="Todos"
           ? [{name:ux?.label(state.category)||state.category,items:cards(displayProducts),totalItems:displayProducts.length,isRetail:menuPriority?.isComplementCategory(state.category),more:true}]
           : view==="menu"
-            ? [{name:"Preparados para ti",items:cards(rankedPrepared),totalItems:rankedPrepared.length,isRetail:false,more:true}]
+            ? [{name:"Productos del menú",items:cards(rankedPrepared),totalItems:rankedPrepared.length,isRetail:false,more:true}]
             : [
                 {name:"Preparados destacados",items:rankedPrepared.filter(inStock).slice(0,6),isRetail:false},
                 ...(retailMix.length?[{name:"Complementos",items:retailMix.slice(0,4),totalItems:retailMix.length,isRetail:true,compact:true}]:[])
@@ -467,7 +467,7 @@
       menu.innerHTML=sections.map((section,idx)=>{
         const count=section.totalItems??section.items.length;
         const slider=view==="home"&&!searchActive&&section.items.length>1;
-        const heading=(section.compact||view==="menu")?
+        const heading=section.compact?
           '<div class="fiiller-app-section-title"><div><h3>'+esc(section.name)+'</h3>'+
             (section.isRetail?'<p>Algo extra para acompañar tu pedido, si se te antoja.</p>':'')+
           '</div></div>':'';

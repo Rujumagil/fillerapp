@@ -60,7 +60,6 @@
       const id=button.closest(".item")?.querySelector("[data-add]")?.dataset.add;
       if(!id)return;
       const favorite=saved.has(id);
-      button.textContent=favorite?"♥":"♡";
       button.setAttribute("aria-pressed",String(favorite));
       button.setAttribute("aria-label",(favorite?"Quitar de":"Guardar en")+" mis favoritos: "+(itemById(id)?.name||"producto"));
       button.title=favorite?"Quitar de mis favoritos":"Guardar en mis favoritos";
@@ -94,6 +93,7 @@
       if(card.querySelector(".filler-favorite-toggle"))return;
       const button=document.createElement("button");
       button.type="button";button.className="filler-favorite-toggle";
+      button.innerHTML='<svg viewBox="0 0 24 24" class="filler-favorite-mark" aria-hidden="true" focusable="false"><path d="M12 20 4.7 13C.9 9.4 3.3 4.5 7.2 4.5c2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.8-2.8 4.8-2.8 3.9 0 6.3 4.9 2.5 8.5z"/></svg>';
       const media=card.querySelector(".item-media")||card;
       media.append(button);
       button.addEventListener("click",async event=>{
