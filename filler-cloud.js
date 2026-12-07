@@ -303,7 +303,7 @@
     return imageUrl;
   }
   function logout(){saveSession(null);}
-  async function workspaceTasks(){return request("filler_workspace_tasks?select=id,title,notes,category,priority,status,due_date,created_at&order=due_date.asc.nullslast,created_at.desc",{staff:true});}
+  async function workspaceTasks(){return request("filler_workspace_tasks?select=id,title,notes,category,priority,status,due_date,created_at,communication_channel,communication_contact,communication_status,communication_received,communication_reference&order=due_date.asc.nullslast,created_at.desc",{staff:true});}
   async function workspaceSave(data,id){const rows=await request("filler_workspace_tasks"+(id?"?id=eq."+encodeURIComponent(id):""),{method:id?"PATCH":"POST",staff:true,body:data,prefer:"return=representation"});if(!Array.isArray(rows)||rows.length!==1)throw new Error("No se guardó la tarea. Verifica tu sesión.");return rows[0];}
   async function workspaceDelete(id){const rows=await request("filler_workspace_tasks?id=eq."+encodeURIComponent(id),{method:"DELETE",staff:true,prefer:"return=representation"});if(!Array.isArray(rows)||rows.length!==1)throw new Error("No se eliminó la tarea.");}
   async function workspaceEvents(){return request("filler_workspace_events?select=*&order=service_date.asc.nullslast,created_at.desc",{staff:true});}
