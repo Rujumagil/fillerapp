@@ -26,7 +26,14 @@
   }
   let role=null, orders=[], running=false, timer=null, lastSuccessfulPoll=0;
   const detailRoot=document.getElementById("fiiller-order-detail");
-  let selectedOrderId=null;
+  let selectedOrderId=null,showHistory=false;
+  const historyButton=document.getElementById("fiiller-history-toggle");
+  historyButton?.addEventListener("click",()=>{
+    showHistory=!showHistory;
+    historyButton.textContent=showHistory?"Ocultar historial":"Ver historial";
+    historyButton.setAttribute("aria-pressed",String(showHistory));
+    render();
+  });
   function syncCompactView(){
     if(!detailRoot)return;
     const cards=[...root.querySelectorAll(".order-card[data-order-id]")];
@@ -49,6 +56,12 @@
       select.textContent=card.dataset.orderId===selectedOrderId?"✓ Seleccionado":"Ver detalle";
       meta.append(select);
       card.append(meta,pickup);
+      if(order.claim?.accepted_label){
+        const owner=document.createElement("div");
+        owner.className="fiiller-compact-meta pedido-owner";
+        owner.textContent="Tomó el pedido: "+order.claim.accepted_label;
+        card.append(owner);
+      }
     }
     const active=cards.find(c=>c.dataset.orderId===selectedOrderId);
     if(active){
@@ -77,7 +90,7 @@
   const info=document.getElementById("filler-kitchen-info");
   const access=document.getElementById("filler-kitchen-access");
   function message(m,bad=false){info.textContent=m;info.style.color=bad?"#b64235":"#155b42";}
-  const notifier=FillerOrderNotifications.create({onStatus:message});
+  const notifier=FillerOrderNotifications.create({onStatus:message,untilTaken:true});
   function loginForm(){
     access.innerHTML='<form id="kitchen-login" style="display:grid;gap:10px;max-width:480px;margin:15px 0"><label>Usuario<input name="username" type="text" placeholder="admin o cocina" autocapitalize="none" spellcheck="false" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button type="submit">Entrar a cocina</button></form>';
     const form=document.getElementById("kitchen-login");
@@ -90,9 +103,28 @@
   }
   const mexicoToday=()=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=k=>parts.find(x=>x.type===k)?.value||"";return p("year")+"-"+p("month")+"-"+p("day");};
   function isScheduled(o){const m=String(o.pickup||"").match(/^(20\d{2}-\d{2}-\d{2})\s/);return !!m && m[1]>mexicoToday() && o.status==="Nuevo";}
+  const dueParts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  function dueKey(raw){
+    const m=String(raw||"").trim().match(/^(20\d{2})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/);
+    if(!m)return null;
+    const [y,mo,d,h,mi]=m.slice(1).map(Number), date=new Date(Date.UTC(y,mo-1,d));
+    if(date.getUTCFullYear()!==y||date.getUTCMonth()+1!==mo||date.getUTCDate()!==d||h>23||mi>59)return null;
+    return Number(m.slice(1).join(""));
+  }
+  function currentDueKey(at=new Date()){
+    const p=Object.fromEntries(dueParts.formatToParts(at).map(x=>[x.type,x.value]));
+    return Number(p.year+p.month+p.day+p.hour+p.minute);
+  }
+  function compareDue(a,b){
+    return (dueKey(a.pickup)??Infinity)-(dueKey(b.pickup)??Infinity)||(a.createdTs??Infinity)-(b.createdTs??Infinity)||
+      String(a.id).localeCompare(String(b.id),"es-MX",{numeric:true});
+  }
   function statusRow(o){
     if(isScheduled(o))return {cls:"new",line:"wait",label:"Programado",detail:"Para mañana · no preparar todavía"};
     const scheduled=String(o.pickup||"").match(/^(20\d{2}-\d{2}-\d{2}) (\d{2}:\d{2})$/);
+    const due=dueKey(o.pickup);
+    if(due!==null&&due<currentDueKey()&&["Nuevo","Preparando","Listo"].includes(o.status))
+      return {cls:"late",line:"alert",label:"Recolección vencida",detail:String(o.pickup).slice(-5)};
     const age=scheduled ? Math.max(0,Date.now()-Math.max(o.createdTs,new Date(scheduled[1]+"T"+scheduled[2]+":00-06:00").getTime()-30*60000)) : Date.now()-o.createdTs;
     const since=Date.now()-o.statusUpdatedAt;
     if(["Nuevo","Preparando"].includes(o.status)&&age>600000) return {cls:"late",line:"alert",label:"Fuera de tiempo",detail:min(age)+" min desde que entró"};
@@ -104,22 +136,25 @@
     return {cls:"new",line:"wait",label:"Nuevo",detail:min(age)+" min desde que entró"};
   }
   const sections=[
-    {title:"📅 Programados para mañana",status:"Programado"},
     {title:"🟡 Por preparar",status:"Nuevo"},
     {title:"🔵 En preparación",status:"Preparando"},
     {title:"🟢 Listos para entregar",status:"Listo"},
+    {title:"📅 Programados",status:"Programado"},
     {title:"⚪ Entregados",status:"Entregado"},
     {title:"⚫ Cancelados",status:"Cancelado"}
   ];
   function render(){
-    if(!orders.length){
-      root.innerHTML='<div class="empty">No hay pedidos reales registrados en Supabase.</div>';
+    const closed=o=>o.status==="Entregado"||o.status==="Cancelado";
+    if(historyButton)historyButton.hidden=!orders.some(closed);
+    const visible=showHistory?orders:orders.filter(o=>!closed(o));
+    if(!visible.length){
+      root.innerHTML='<div class="empty">No hay pedidos activos.</div>';
       if(detailRoot)detailRoot.textContent="No hay pedidos para mostrar.";
       return;
     }
     root.innerHTML=sections.map(group=>{
-      const filtered=orders.filter(o=>group.status==="Programado"?isScheduled(o):(o.status===group.status&&!isScheduled(o)))
-        .sort((a,b)=>group.status==="Entregado"?b.createdTs-a.createdTs:a.createdTs-b.createdTs);
+      const filtered=visible.filter(o=>group.status==="Programado"?isScheduled(o):(o.status===group.status&&!isScheduled(o)))
+        .sort((a,b)=>["Entregado","Cancelado"].includes(group.status)?b.createdTs-a.createdTs:compareDue(a,b));
       if(!filtered.length)return "";
       return '<section class="kitchen-group"><h2>'+group.title+' <small>('+filtered.length+')</small></h2>'+
         '<div class="kitchen-orders">'+filtered.map(o=>{
@@ -136,6 +171,7 @@
             '<div class="order-heading"><h3>'+escape(o.id)+'</h3><span>'+escape(time)+'</span></div>'+
             '<div><strong>Cliente:</strong> '+escape(o.customer)+'</div>'+
             '<div><strong>Recoge:</strong> '+escape(o.pickup)+' · '+escape(o.phone)+'</div>'+
+            (o.claim?.accepted_label?'<p class="pedido-owner">Tomó el pedido: '+escape(o.claim.accepted_label)+'</p>':"")+
             '<div class="order-products">'+items+'</div>'+
             (o.notes?'<div class="order-notes"><strong>Indicaciones:</strong> '+escape(o.notes)+'</div>':"")+
             '<div class="order-total">Total: '+money(o.total)+'</div>'+
@@ -190,11 +226,21 @@
   }
   root.addEventListener("click",handleOrderClick);
   detailRoot?.addEventListener("click",handleOrderClick);
+  function paintSoundStatus(){
+    const state=document.getElementById("pedidos-sound-state"), button=document.getElementById("kitchen-sound");
+    if(!state||!button)return;
+    const live=notifier.isEnabled();
+    const label=live?"Sonido activo":"Sonido sin activar", action=live?"Probar sonido":"Activar sonido";
+    if(state.textContent!==label)state.textContent=label;
+    if(button.textContent!==action)button.textContent=action;
+    state.dataset.state=live?"active":"paused";
+  }
   function activationUI(){
-    access.innerHTML='<div class="actions"><button id="kitchen-sound" type="button">🔔 Activar alarma y probar sonido</button><label class="paper-choice">Intensidad: <select id="kitchen-volume" aria-label="Intensidad de la alarma de pedidos"><option value="normal">Normal</option><option value="alto">Alto</option><option value="max">Muy alto</option></select></label><label class="paper-choice">Papel: <select id="kitchen-paper" aria-label="Ancho de papel"><option value="80">80 mm</option><option value="58">58 mm</option></select></label><button id="kitchen-exit" class="secondary" type="button">Cerrar sesión</button><span id="sound-status" class="muted">En el celular toca Activar alarma al abrir Cocina; ajusta también el volumen multimedia.</span></div>';
+    access.innerHTML='<div class="actions"><span id="pedidos-sound-state" class="pedidos-sound-state" data-state="paused" role="status">Sonido sin activar</span><button id="kitchen-sound" type="button">Activar sonido</button><label class="paper-choice">Intensidad: <select id="kitchen-volume" aria-label="Intensidad de la alarma de pedidos"><option value="normal">Normal</option><option value="alto">Alto</option><option value="max">Muy alto</option></select></label><label class="paper-choice">Papel: <select id="kitchen-paper" aria-label="Ancho de papel"><option value="80">80 mm</option><option value="58">58 mm</option></select></label><button id="kitchen-exit" class="secondary" type="button">Cerrar sesión</button><span id="sound-status" class="muted">En el celular toca Activar alarma al abrir Cocina; ajusta también el volumen multimedia.</span></div>';
     const paperInput=document.getElementById("kitchen-paper");
     paperInput.value=FillerTickets.paper();
     paperInput.addEventListener("change",()=>FillerTickets.setPaper(paperInput.value));
+    paintSoundStatus();
     const volumeInput=document.getElementById("kitchen-volume");
     volumeInput.value=notifier.soundLevel();
     volumeInput.addEventListener("change",()=>{
@@ -208,18 +254,23 @@
       try{
         const active=await notifier.enable();
         document.getElementById("sound-status").textContent=active.notifications?"✓ Avisos del sistema habilitados":"El aviso visual funciona; activa permisos para avisos del sistema";
-        test.textContent="🔔 Probar notificación nuevamente";
+        paintSoundStatus();
       }finally{test.disabled=false;}
     });
     document.getElementById("kitchen-exit").addEventListener("click",()=>{
-      FillerCloud.logout();role=null;if(timer)clearTimeout(timer);timer=null;loginForm();message("Sesión cerrada.");
+      notifier.reset();FillerCloud.logout();role=null;orders=[];selectedOrderId=null;showHistory=false;
+      if(historyButton){historyButton.hidden=true;historyButton.textContent="Ver historial";historyButton.setAttribute("aria-pressed","false");}
+      if(detailRoot)detailRoot.textContent="Selecciona un pedido para ver sus productos y acciones.";
+      if(timer)clearTimeout(timer);timer=null;loginForm();message("Sesión cerrada.");
     });
   }
   async function poll(){
     if(!role || running)return;
     running=true;
     try{
-      const fresh=await FillerCloud.orders();
+      const fresh=await FillerCloud.orders({cashierClaims:true});
+      if(!role)return;
+      paintSoundStatus();
       notifier.incoming(fresh.filter(o=>!isScheduled(o)));
       orders=fresh;lastSuccessfulPoll=Date.now();render();
       message("En línea con Supabase · "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · Pedidos sincronizados cada 3 segundos");
