@@ -10,10 +10,23 @@ button,input,select{font:inherit;min-height:44px;border-radius:9px;padding:6px 9
 .listbox{padding:0;margin-top:8px;overflow:hidden}.list-heading{padding:10px 12px;background:#f1f5ef;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.list{list-style:none;padding:0;margin:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:clamp(5px,2vw,16px);padding:8px 10px;border-top:1px solid #e8ebe2}.stock-row:nth-child(even){background:#fcfcfa}.item-name{display:block;overflow-wrap:anywhere;line-height:1.2}.meta{display:flex;gap:4px 7px;flex-wrap:wrap;align-items:center;margin-top:4px}.badge{font-size:.72rem;font-weight:760;border-radius:6px;background:#e8f3e9;color:#21543a;padding:2px 6px}.badge.paused{background:#fff0d4;color:#734409}.badge.zero{background:#fbe9e5;color:#8b3025}.qty{justify-self:end;white-space:nowrap;font-variant-numeric:tabular-nums;color:#004b35;text-align:right}.qty strong{font-size:1.35rem;line-height:1.1}.qty small{font-size:.7rem;color:#496157}.row-actions{display:grid;justify-items:stretch;gap:2px}.row-actions button{font-size:.86rem}.row-actions .link-button{background:none;color:#734409;border-color:transparent;font-size:.75rem;min-height:34px;padding:2px 3px}.empty,.history li{padding:11px 12px;border-top:1px solid #e8ebe2}.history p,.history time{margin-top:3px;color:#486459;font-size:.85rem}.history p{overflow-wrap:anywhere}
 dialog{width:min(450px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #d5e0d6;border-radius:16px;color:#183c30}dialog::backdrop{background:#13251eb3}.modal-note{margin-top:7px}.modal-note:not(:empty){margin-bottom:8px}[hidden]{display:none!important}
 @media(max-width:460px){main{padding-top:12px}.mast{margin-bottom:10px}.card:not(.listbox){padding:10px}.tabs{gap:4px}.tabs button{font-size:.82rem;padding-inline:7px}.search-row button,.filters button{font-size:.86rem}.stock-row{padding-inline:8px}.item-name{font-size:.94rem}.qty strong{font-size:1.2rem}.row-actions button{padding-inline:6px}.row-actions .link-button{min-height:44px}}
+
+/* Identidad de Fiiller Café, sin cambios a los controles de inventario. */
+:root{background:#faf6ed;color:#3b2a20}
+.mast{background:#164434;color:#fff;border-radius:14px;padding:10px 12px;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center}
+.mast img{grid-row:1 / span 2;width:54px;height:43px;padding:3px;object-fit:contain;background:#fbf5e9;border-radius:8px}
+.mast .eyebrow{color:#dfeada;font-size:.72rem}
+.mast h1,h2{font-family:Georgia,"Times New Roman",serif}
+.mast>a{grid-column:1 / -1;color:#fff;min-height:44px;display:flex;align-items:center;width:fit-content;font-size:.9rem}
+.card,dialog{background:#fffcf5;border-color:#dfd1bb}
+.list-heading{background:#e9efe3}
+button,.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{background:#164434;border-color:#164434}
+.tabs button:not([aria-pressed=true]),.filters button:not([aria-pressed=true]),button.secondary{background:#edf1e7;color:#164434;border-color:#cad6c5}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #a44b16;outline-offset:2px}
 </style>
 </head>
 <body><main>
-<header class="mast"><a href="./caja.html">← Volver a Caja</a><span class="eyebrow">Fiiller Café · Uso interno</span><h1>Existencias de Caja</h1></header>
+<header class="mast"><img src="assets/filler-logo-oficial.webp" alt="" width="54" height="43"><span class="eyebrow">Fiiller Café · Caja</span><h1>Existencias</h1><a href="./caja.html">Volver a Caja</a></header>
 <section id="stock-access" class="card"><p id="stock-access-message" role="status">Verificando acceso de Caja…</p><a href="./caja.html">Entrar desde Caja</a></section>
 <section id="stock-panel" hidden>
 <section aria-label="Navegar y filtrar existencias" class="card toolbar">
