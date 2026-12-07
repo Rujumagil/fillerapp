@@ -109,11 +109,29 @@
     }
     @media(max-width:460px){.fiiller-orders-panel .kitchen-orders{grid-template-columns:1fr}.fiiller-orders-panel .order-card{min-height:105px}}
 
+  
+    [hidden]{display:none!important}
+    .pedidos-brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .pedidos-brand img{width:66px;height:52px;object-fit:contain;border-radius:10px;background:#faf5e9;padding:3px}
+    .pedidos-brand p{margin:0;font-size:.78rem;font-weight:800;color:#4b6152}
+    .pedidos-brand h1{font:700 clamp(1.65rem,4vw,2.3rem)/1.05 Georgia,serif;color:#3b2a20}
+    .fiiller-view-switch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .fiiller-view-switch button,#fiiller-history-toggle{background:#fffcf5;color:#164434;border:1px solid #cbdbcd;border-radius:9px;min-height:44px;padding:7px 12px;font-weight:750}
+    .fiiller-view-switch button[aria-pressed="true"],#fiiller-history-toggle[aria-pressed="true"]{background:#164434;border-color:#164434;color:white}
+    .fiiller-workspace[data-view="mensajes"]{grid-template-columns:minmax(0,1fr)}
+    .fiiller-workspace[data-view="mensajes"] .fiiller-orders-panel,.fiiller-workspace[data-view="mensajes"] .fiiller-detail-panel{display:none}
+    .fiiller-workspace[data-view="pedidos"] .fiiller-chat-panel{display:none}
+    .pedidos-list-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .pedidos-list-head h2{margin:0;font:700 1.25rem/1.1 Georgia,serif;color:#3b2a20}
+    .pedidos-sound-state{font-size:.84rem;font-weight:750;color:#8a431e}
+    .pedidos-sound-state[data-state="active"]{color:#22503a}
+    .pedido-owner{margin:2px 0 0;color:#214c37;font-size:.8rem;font-weight:750;overflow-wrap:anywhere}
+    @media(max-width:550px){.pedidos-brand img{width:48px;height:42px}header{flex-wrap:wrap}}
   </style>
 </head>
 <body>
   <main>
-    <header><div><h1>Pedidos</h1><p class="muted">Control para cocina y entrega con tiempos reales.</p><div class="legend"><span class="dot new">Nuevo</span><span class="dot prep">Preparando</span><span class="dot ready">Listo</span><span class="dot late">Fuera de tiempo</span></div></div><nav class="top-links"><a href="admin.html">Control</a><a href="monitor.html">Monitor</a></nav></header>
+    <header><div class="pedidos-brand"><img src="assets/filler-logo-oficial.webp" width="66" height="52" alt=""><div><p>Fiiller Café</p><h1>Pedidos</h1></div></div><nav class="top-links" aria-label="Accesos de operación"><a href="caja.html">Caja</a><a href="admin.html">Control</a><a href="monitor.html">Monitor</a></nav></header>
     <section class="install-panel" data-install-panel aria-label="Instalación de Fiiller Pedidos">
       <div><strong>📲 Instala Fiiller Pedidos</strong>
         <p>Acceso directo a las comandas y al control de cocina desde tu celular, tableta o computadora.</p>
@@ -133,9 +151,9 @@
             <button class="fiiller-chat-toggle" type="button" id="fiiller-chat-toggle" aria-expanded="false">Ampliar conversaciones</button>
             <a href="./atencion.html?personal=1" target="_blank" rel="noopener">Abrir aparte</a>
           </div>
-          <iframe class="fiiller-chat-frame" title="Mensajes de los clientes de Fiiller Café" src="./atencion.html?personal=1&amp;integrado=1&amp;vista=amplia" loading="eager"></iframe>
+          <iframe class="fiiller-chat-frame" title="Mensajes de los clientes de Fiiller Café" src="./atencion.html?personal=1&amp;integrado=1&amp;vista=amplia" loading="lazy"></iframe>
         </section>
-        <section class="card fiiller-orders-panel" aria-label="Comandas y preparación"><div id="orders"></div></section>
+        <section class="card fiiller-orders-panel" aria-label="Comandas y preparación"><div class="pedidos-list-head"><h2>Pedidos del turno</h2><button type="button" id="fiiller-history-toggle" aria-pressed="false" hidden>Ver historial</button></div><div id="orders"></div></section>
       </div>
       <aside class="card fiiller-detail-panel" id="fiiller-detail-panel" aria-label="Detalle del pedido seleccionado">
         <h2>📋 Detalle del pedido</h2>
@@ -145,11 +163,11 @@
   </main>
   <script src="pwa.js?v=2"></script>
   <script src="filler-sounds.js?v=39"></script>
-  <script src="order-notifications.js?v=50"></script>
-  <script src="filler-cloud.js?v=51"></script>
+  <script src="order-notifications.js?v=51"></script>
+  <script src="filler-cloud.js?v=57"></script>
   <script src="kitchen-messages.js?v=40"></script>
   <script src="ticket-printer.js"></script>
-  <script src="kitchen-cloud.js?v=51"></script>
+  <script src="kitchen-cloud.js?v=52"></script>
   <script>
     (()=>{
       const workspace=document.getElementById("fiiller-workspace");
