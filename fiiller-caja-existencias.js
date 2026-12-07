@@ -4,7 +4,7 @@
   const form=$("stock-adjust"), fields=$("stock-fields"), action=$("stock-action"), amount=$("stock-amount"), reason=$("stock-reason");
   const dialog=$("stock-dialog"), search=$("stock-search");
   const tabs=[...document.querySelectorAll("[data-view]")], filters=[...document.querySelectorAll("[data-filter]")];
-  const viewLabels={kitchen:"Cocina",retail:"Retail · Mostrador",unknown:"Sin clasificar",ingredient:"Insumos de almacén"};
+  const viewLabels={kitchen:"Cocina",retail:"Mostrador",unknown:"Sin clasificar",ingredient:"Insumos de almacén"};
   const draftKey="fiiller_cashier_inventory_pending_v1";
   const captions={add:"Entrada",remove:"Salida",pause:"Pausa de venta",resume:"Reactivación"};
   const fmt=new Intl.NumberFormat("es-MX",{maximumFractionDigits:3});
@@ -35,7 +35,8 @@
   const areaOf=item=>item.product_type==="cocina"?"kitchen":item.product_type==="retail"?"retail":"unknown";
   const isProduct=()=>["kitchen","retail","unknown"].includes(view);
   const statusOf=item=>item.paused?"paused":Number(item.quantity)<=0?"zero":"available";
-  const states={paused:"Pausado",zero:"Agotado",available:"Disponible"};
+  const states={paused:"Venta desactivada",zero:"Agotado",available:"Disponible"};
+  const quickReasons={pause:["Falta insumo","Agotado por hoy","No disponible hoy"],resume:["Reposición de producto","Insumo disponible","Producto disponible"]};
   function render(){
     const totals={kitchen:0,retail:0,unknown:0};
     for(const item of data.products)totals[areaOf(item)]++;
@@ -60,25 +61,29 @@
       return query.every(word=>match.includes(word))&&(!products||filter==="all"||statusOf(x)===filter);
     });
     $("stock-count").textContent=ready?(items.length===all.length?String(all.length):items.length+" de "+all.length)+(products?(all.length===1?" producto":" productos"):(all.length===1?" insumo":" insumos")):"";
+    $("stock-list").classList.toggle("product-grid",products);
     const rows=items.map(item=>{
       const state=statusOf(item),copy=el("div"),meta=el("div",undefined,"meta");
       copy.append(el("strong",item.name,"item-name"),meta);
       if(item.category)meta.append(el("span",item.category,"status"));
       if(products)meta.append(el("span",states[state],"badge "+state));
       const qty=el("div",undefined,"qty");
+      if(products)qty.append(el("span","Existencia","qty-label"));
       qty.append(el("strong",fmt.format(item.quantity)),document.createTextNode(" "),el("small",item.unit));
-      const actions=el("div",undefined,"row-actions"), adjust=el("button","Ajustar","secondary");
+      const actions=el("div",undefined,"row-actions"), adjust=el("button",products?"Ajustar stock":"Ajustar","secondary");
       adjust.type="button";adjust.disabled=busy||Boolean(draft);adjust.dataset.item=item.id;adjust.dataset.command="adjust";
       adjust.setAttribute("aria-label","Ajustar "+item.name);adjust.addEventListener("click",()=>edit(item,"adjust"));
       actions.append(adjust);
       if(products){
-        const command=item.paused?"resume":"pause",label=item.paused?"Reactivar":"Pausar venta";
-        const toggle=el("button",label,"link-button");
+        const command=item.paused?"resume":"pause",label=item.paused?"Activar venta":"Desactivar venta";
+        const toggle=el("button",label,command==="resume"?"sale-enable":"sale-disable");
         toggle.type="button";toggle.disabled=busy||Boolean(draft);toggle.dataset.item=item.id;toggle.dataset.command=command;
-        toggle.setAttribute("aria-label",label+" de "+item.name);toggle.addEventListener("click",()=>edit(item,command));
+        toggle.setAttribute("aria-label",label+": "+item.name);toggle.addEventListener("click",()=>edit(item,command));
         actions.append(toggle);
       }
-      const row=el("li",undefined,"stock-row");row.append(copy,qty,actions);return row;
+      const row=el("li",undefined,products?"product-card":"stock-row");
+      if(products)row.dataset.state=state;
+      row.append(copy,qty,actions);return row;
     });
     const empty=!ready?(loading?"Cargando existencias…":"Sin datos de existencias. Pulsa Actualizar para reintentar."):
       view==="unknown"&&!all.length?"No hay productos pendientes de clasificar.":"No hay resultados para este filtro.";
@@ -115,7 +120,7 @@
     const after=before+(action.value==="add"?value:-value);
     $("stock-preview").textContent=adjusting?
       ("Existencia actual: "+fmt.format(before)+" "+selected.unit+" · quedaría en "+fmt.format(after)+" "+selected.unit+"."):
-      editor==="pause"?"Se detiene la venta. No cambia el conteo ni se cancelan pedidos.":"Vuelve a la venta si tiene existencias. No se suman unidades.";
+      editor==="pause"?"Sale del menú de venta. No cambia la cantidad ni se cancelan pedidos.":before>0?"Vuelve al menú de venta con la misma cantidad.":"Se activa en el menú, pero seguirá agotado hasta agregar existencias.";
   }
   function edit(item,command){
     if(busy||draft)return;
@@ -126,8 +131,16 @@
     action.options[0].textContent=products?"Sumar piezas":"Sumar";
     action.options[1].textContent=products?"Restar piezas":"Restar";
     $("stock-selected").textContent=item.name;
-    $("stock-editor-label").textContent=command==="adjust"?"Ajustar existencia":command==="pause"?"Pausar venta":"Reactivar venta";
-    $("stock-save").textContent=command==="adjust"?"Registrar ajuste":command==="pause"?"Confirmar pausa":"Confirmar reactivación";
+    $("stock-editor-label").textContent=command==="adjust"?"Ajustar existencia":command==="pause"?"Desactivar venta":"Activar venta";
+    $("stock-save").textContent=command==="adjust"?"Registrar ajuste":command==="pause"?"Confirmar desactivación":"Confirmar activación";
+    const options=$("stock-reason-options");
+    options.hidden=!quickReasons[command];
+    options.replaceChildren(...(quickReasons[command]||[]).map(text=>{
+      const button=el("button",text,"secondary");
+      button.type="button";
+      button.addEventListener("click",()=>{reason.value=text;reason.focus();});
+      return button;
+    }));
     preview();dialog.showModal();(command==="adjust"?amount:reason).focus();
   }
   function close(){
@@ -149,7 +162,10 @@
     try{
       const result=await bounded(signal=>FillerCloud.cashierInventoryAdjust(draft.payload,signal));
       if(result?.quantity===null||result?.quantity===undefined||!Number.isFinite(Number(result.quantity)))throw Error("No llegó el resultado del ajuste.");
-      message((result.repeated?"Ajuste confirmado (no se repitió). ":"Ajuste registrado. ")+"Existencia: "+fmt.format(result.quantity)+" "+draft.unit+".");
+      const applied=draft.payload.p_action;
+      const summary=applied==="pause"?"Venta desactivada. ":applied==="resume"?
+        (Number(result.quantity)>0?"Venta activada. ":"Venta activada; el producto sigue agotado. "):"Ajuste registrado. ";
+      message((result.repeated?"Ajuste confirmado (no se repitió). ":"")+summary+"Existencia: "+fmt.format(result.quantity)+" "+draft.unit+".");
       const item=(draft.payload.p_kind==="product"?data.products:data.ingredients).find(x=>x.id===draft.payload.p_id);
       if(item){item.quantity=result.quantity;if(typeof result.paused==="boolean")item.paused=result.paused;}
       saveDraft(null);focusAfter=close();completed=true;

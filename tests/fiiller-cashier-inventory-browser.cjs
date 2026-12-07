@@ -19,8 +19,9 @@ async function main(){
    try{
     let listReads=0;
     const events=[],refs=new Map(),errors=[];
-    const pizza={id:"qa-pizza",name:"Pizza de prueba",category:"Pizzas",unit:"pza",quantity:5,paused:false};
+    const pizza={id:"qa-pizza",name:"Pizza de prueba",category:"Pizzas",product_type:"cocina",unit:"pza",quantity:5,paused:false};
     const cheese={id:"99999999-9999-4999-8999-999999999999",name:"Queso",category:"Lácteos",unit:"kg",quantity:2.5};
+    const drinks={id:"qa-drink",name:"Frappé de prueba con nombre largo que no debe cortarse",category:"Bebidas",product_type:"cocina",unit:"pza",quantity:0,paused:false};
     const history=[];
     if(role)await ctx.addInitScript(account=>{sessionStorage.setItem("filler_staff_session_v1",JSON.stringify({
       access_token:"qa-"+account,user:{id:"11111111-1111-4111-8111-111111111111"},expires_at:9999999999
@@ -29,11 +30,12 @@ async function main(){
      const req=route.request(),u=new URL(req.url());
      if(u.origin===base)return route.continue();
      if(!u.hostname.endsWith(".supabase.co"))return route.abort();
+     if(req.method()==="OPTIONS")return route.fulfill({status:204,headers:{"access-control-allow-origin":"*","access-control-allow-headers":req.headers()["access-control-request-headers"]||"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
      const send=(json,status=200)=>route.fulfill({status,json,headers:{"access-control-allow-origin":"*"}});
      if(u.pathname.endsWith("/filler_staff"))return send(role?[{user_id:id,role}]:[]);
      if(u.pathname.endsWith("/filler_cashier_inventory_list")){
        listReads++;assert.equal(req.headers().authorization,"Bearer qa-cajera");
-       return send({products:[pizza],ingredients:[cheese],history});
+       return send({products:[pizza,drinks],ingredients:[cheese],history});
      }
      if(u.pathname.endsWith("/filler_cashier_inventory_adjust")){
        assert.equal(req.headers().authorization,"Bearer qa-cajera");
@@ -78,18 +80,36 @@ async function main(){
       assert.equal(events[0].p_request,events[1].p_request);
       assert.equal(pizza.quantity,7);
     }
-    await p.locator("#stock-list").getByText("7 pza",{exact:true}).waitFor();
-    await apply("Pizza de prueba","pause",null,"Horno en revisión");
-    await p.locator("#stock-list").getByText(/Pausado/).waitFor();
-    assert.equal(pizza.quantity,7);
-    await apply("Pizza de prueba","resume",null,"Horno disponible");
-    await p.locator("#stock-list").getByText(/Disponible/).waitFor();
+    const card=p.locator(".product-card").filter({hasText:"Pizza de prueba"});
+    await card.getByText("7",{exact:true}).waitFor();
+    assert.equal(await p.locator(".product-card").count(),2);
+    const long=p.locator(".product-card .item-name").filter({hasText:drinks.name});
+    assert.equal(await long.evaluate(node=>node.scrollWidth<=node.clientWidth),true);
+    assert.equal(await p.locator("#stock-list").evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(" ").length),width===390?1:4);
+    const priorRequests=events.length;
+    await card.getByRole("button",{name:"Desactivar venta: Pizza de prueba",exact:true}).click();
+    await form.getByRole("button",{name:"Falta insumo",exact:true}).click();
+    assert.equal(await form.locator("#stock-reason").inputValue(),"Falta insumo");
+    assert.equal(events.length,priorRequests,"El botón solo abre confirmación, no cambia el menú");
+    await form.getByRole("button",{name:"Confirmar desactivación"}).click();
+    await card.getByText("Venta desactivada",{exact:true}).waitFor();
+    assert.equal(pizza.quantity,7);assert.equal(events.at(-1).p_amount,null);
+    await p.getByRole("button",{name:"Desactivados",exact:true}).click();
+    assert.equal(await p.locator(".product-card").count(),1);
+    await card.getByRole("button",{name:"Activar venta: Pizza de prueba",exact:true}).click();
+    await form.getByRole("button",{name:"Producto disponible",exact:true}).click();
+    await form.getByRole("button",{name:"Confirmar activación"}).click();
+    await p.getByRole("button",{name:"Todos",exact:true}).click();
+    await card.getByText("Disponible",{exact:true}).waitFor();
+    await p.getByRole("button",{name:"Agotados",exact:true}).click();
+    assert.equal(await p.locator(".product-card").count(),1);
     await p.getByRole("button",{name:"Insumos",exact:true}).click();
     await p.getByRole("searchbox").fill("lacteos");
     const ingredientRow=p.locator("#stock-list li").filter({hasText:"Queso"});
     await ingredientRow.waitFor();
     await apply("Queso","remove","0.125","Preparación de prueba");
-    await ingredientRow.getByText("2.375 kg",{exact:true}).waitFor();
+    await ingredientRow.getByText("2.375",{exact:true}).waitFor();
+    assert.equal(await ingredientRow.getByRole("button",{name:/Activar venta|Desactivar venta/}).count(),0);
     assert.equal(pizza.quantity,7);
     assert.equal(history.length,4);
     assert.deepEqual(errors,[]);
