@@ -129,12 +129,14 @@
   function cashierInventoryAdjust(change,signal) {
     return request("rpc/filler_cashier_inventory_adjust",{method:"POST",body:change,staff:true,signal});
   }
-  async function orders() {
-    const rows=await request("filler_orders?select=id,public_code,customer,phone,pickup,notes,status,total,created_at,status_updated_at,filler_order_items(id,name,price,qty,extras)&order=created_at.desc&limit=90",{staff:true});
+  async function orders({cashierClaims=false}={}) {
+    const claimFields=cashierClaims?",filler_order_claims(accepted_label,accepted_at)":"";
+    const rows=await request("filler_orders?select=id,public_code,customer,phone,pickup,notes,status,total,created_at,status_updated_at,filler_order_items(id,name,price,qty,extras)"+claimFields+"&order=created_at.desc&limit=90",{staff:true});
     return (rows||[]).map(o=>({
       id:o.public_code, uuid:o.id, customer:o.customer,phone:o.phone,pickup:o.pickup,notes:o.notes,
       status:o.status,total:Number(o.total), createdTs:new Date(o.created_at).getTime(),
       statusUpdatedAt:new Date(o.status_updated_at).getTime(),
+      ...(cashierClaims?{claim:Array.isArray(o.filler_order_claims)?o.filler_order_claims[0]??null:o.filler_order_claims??null}:{}),
       items:(o.filler_order_items||[]).map(i=>({id:i.id,qty:i.qty,name:i.name,price:Number(i.price),extras:i.extras||[]}))
     }));
   }
