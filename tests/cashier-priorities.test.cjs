@@ -56,3 +56,28 @@ test('Pedidos retira solo el aviso tomado, mantiene el segundo y deja Monitor co
  a.equal(overlay.hidden,false);a.match(pieces.get('#filler-popup-details').textContent,/BB/);a.doesNotMatch(pieces.get('#filler-popup-details').textContent,/AA/);a.equal(stops,1);
  fn.incoming([{...x,status:'Preparando'},{...y,status:'Preparando'}]);a.equal(overlay.hidden,true);
 });
+
+test('Caja muestra entregados de hoy aunque todas las colas activas estén vacías',()=>{
+ const fields=new Map(['today-orders','today-counts'].map(id=>[id,{textContent:'',innerHTML:''}]));
+ const src=script.slice(script.indexOf('const pickupClock='),script.indexOf('function renderClaim(o)'));
+ const ctx={el:id=>fields.get(id),renderedLists:new Map(),esc:x=>String(x),money:n=>'$'+n,clock:new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+ const fn=vm.runInNewContext(src+'\nrenderToday',ctx);
+ const now=Date.parse('2026-12-08T02:00:00Z');
+ fn([0,1,2].map(i=>({id:'HOY-'+i,createdTs:now-i*60000,status:'Entregado',total:40})).concat([{id:'AYER',createdTs:Date.parse('2026-12-07T05:59:00Z'),status:'Entregado'}]),now);
+ a.equal(fields.get('today-counts').textContent,'3 pedidos · 3 entregados');
+ a.match(fields.get('today-orders').innerHTML,/HOY-0.*HOY-1.*HOY-2/);
+ a.doesNotMatch(fields.get('today-orders').innerHTML,/AYER|data-accept|data-deliver/);
+});
+test('consulta del historial de Caja recorre el día si hay más de 90 pedidos',async()=>{
+ const s=read('filler-cloud.js'), src=s.slice(s.indexOf('  async function orders('),s.indexOf('  async function updateOrder('));
+ const instant=Date.parse('2026-12-08T02:00:00Z');
+ const DateFixed=class extends Date{constructor(...args){super(...(args.length?args:[instant]))}};
+ const make=(id,date)=>({id,public_code:id,created_at:new Date(date).toISOString()});
+ const first=Array.from({length:90},(_,i)=>make('id-'+i,instant-i*1000)), second=[make('id-final',instant-100000),make('id-ayer',Date.parse('2026-12-07T05:59:00Z'))];
+ const calls=[];const request=async(url,options)=>{calls.push([url,options]);return calls.length===1?first:second;};
+ const fn=vm.runInNewContext(src+'\norders',{Date:DateFixed,request});
+ const rows=await fn({cashierClaims:true,cashierToday:true});
+ a.equal(rows.length,91);a.equal(rows.at(-1).id,'id-final');a.equal(calls.length,2);
+ a.match(calls[1][0],/created_at\.desc,id\.desc.*or=\(created_at\.lt\./);
+ a.equal(calls[1][1].staff,true);
+});
