@@ -93,6 +93,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .caja-sound button{min-height:44px;padding-inline:9px;font-size:.82rem}
 .order-timing{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;color:#4b5d4c;font-size:.82rem;font-variant-numeric:tabular-nums}
 .order-delay{color:#803b14;background:#f7e7d2;border-radius:5px;padding:2px 6px;font-weight:800}
+
+.caja-today{scroll-margin-top:12px}
+.caja-today-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}
+.caja-today-counts{font-size:.85rem;font-weight:750;color:#3d5949;font-variant-numeric:tabular-nums}
+.caja-today-list{margin:8px 0 0;padding:0;list-style:none}
+.caja-today-list li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.caja-today-list small{display:block;color:#526758;font-size:.78rem}
+.caja-today-list strong{font-variant-numeric:tabular-nums}
+@media(max-width:420px){.caja-today-list li{grid-template-columns:minmax(0,1fr) auto}.caja-today-list li>strong{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -108,7 +117,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 </section>
 <section id="workspace" hidden>
 <div class="caja-turno">
-<div class="caja-actions"><h2>Tablero del turno</h2><div class="turno-actions"><a href="./caja-existencias.html" class="caja-link">Existencias</a><button id="refresh" class="outline" type="button">Actualizar</button></div></div>
+<div class="caja-actions"><h2>Tablero del turno</h2><div class="turno-actions"><a href="#caja-hoy" class="caja-link">Pedidos de hoy</a><a href="./caja-existencias.html" class="caja-link">Existencias</a><button id="refresh" class="outline" type="button">Actualizar</button></div></div>
 <div class="caja-sync" id="sync-indicator" data-state="loading"><strong id="sync-state" role="status">Cargando pedidos</strong><span id="sync-time"></span></div>
 <p id="sync-note" hidden>Los datos pueden estar atrasados. Para operar, espera la conexión o toca Actualizar.</p>
 <div class="caja-sound"><strong id="cashier-sound-state" data-state="paused" role="status">Sonido sin activar</strong><button id="cashier-alert-enable" class="outline" type="button">Activar sonido</button></div>
@@ -127,6 +136,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <section class="card" id="caja-preparando" aria-labelledby="preparando-title"><h2 id="preparando-title">En preparación</h2><div id="other-orders"></div></section>
 <section class="card" id="caja-programados" aria-labelledby="programados-title"><h2 id="programados-title">Programados para otro día</h2><div id="scheduled-orders"></div></section>
 </div>
+<section class="card caja-today" id="caja-hoy" aria-labelledby="today-title">
+ <div class="caja-today-header"><h2 id="today-title">Pedidos de hoy</h2><span class="caja-today-counts" id="today-counts">—</span></div>
+ <div id="today-orders"><p class="muted">Cargando pedidos de hoy…</p></div>
+</section>
 <details class="card caja-details"><summary>Avisos del dispositivo</summary><div class="caja-actions"><button id="cashier-push-enable" type="button">Activar push</button><button id="cashier-push-disable" type="button" class="outline">Desactivar push</button></div><p id="cashier-push-status" role="status"></p><p id="cashier-alert-status" role="status" class="muted">El sonido se activa en cada dispositivo.</p></details>
 <details class="card caja-details"><summary>Prueba de pedidos</summary><div class="caja-tests"><p class="muted">Simulación. No preparar ni cobrar.</p><button id="test-enable" type="button" class="outline">Activar avisos de prueba</button><div id="test-orders" aria-live="polite">Buscando pruebas…</div><p id="test-status" role="status"></p></div></details>
 </section>
@@ -134,7 +147,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 </main>
 <script src="pwa.js?v=2"></script>
 <script src="filler-sounds.js?v=40"></script>
-<script src="filler-cloud.js?v=57"></script>
+<script src="filler-cloud.js?v=58"></script>
 <script src="kitchen-messages.js?v=41"></script>
 <script>
 (()=>{"use strict";
@@ -172,7 +185,7 @@ function renderList(id, rows, canDeliver, empty){
  if(renderedLists.get(id)===markup)return;
  el(id).innerHTML=markup;renderedLists.set(id,markup);
 }
-function hideWorkspace(){sessionEpoch++;lastSync=0;pendingClaimCheck=null;pendingUpdates.clear();latestOrders.clear();for(const id of renderedLists.keys())el(id).replaceChildren();renderedLists.clear();for(const id of countIds)el(id).textContent="—";el("pending-shortcut").dataset.urgent="false";setSync("loading");el("message").textContent="";el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
+function hideWorkspace(){sessionEpoch++;lastSync=0;pendingClaimCheck=null;pendingUpdates.clear();latestOrders.clear();for(const id of renderedLists.keys())el(id).replaceChildren();renderedLists.clear();for(const id of countIds)el(id).textContent="—";el("today-counts").textContent="—";el("pending-shortcut").dataset.urgent="false";setSync("loading");el("message").textContent="";el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
 function showWorkspace(){el("workspace").hidden=false;el("login").hidden=true;el("logout").hidden=false;if(!interval)interval=setInterval(()=>{canAct();refreshOrderTiming();refresh();},3000);refresh();}
 function scheduled(o){const m=String(o.pickup||"").match(/^(20\d{2}-\d{2}-\d{2})\s/);const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return !!m&&m[1]>today;}
 
@@ -216,6 +229,22 @@ function refreshOrderTiming(at=Date.now()){
  }
 }
 
+function renderToday(orders,at=Date.now()){
+ const today=Math.floor(currentPickupKey(new Date(at))/10000);
+ const rows=orders.filter(o=>Number.isFinite(o.createdTs)&&Math.floor(currentPickupKey(new Date(o.createdTs))/10000)===today)
+   .sort((a,b)=>b.createdTs-a.createdTs||String(a.id).localeCompare(String(b.id),"es-MX",{numeric:true}));
+ const delivered=rows.filter(o=>o.status==="Entregado").length;
+ const cancelled=rows.filter(o=>o.status==="Cancelado").length;
+ const counts=rows.length+" "+(rows.length===1?"pedido":"pedidos")+" · "+delivered+" "+(delivered===1?"entregado":"entregados")+(cancelled?" · "+cancelled+" "+(cancelled===1?"cancelado":"cancelados"):"");
+ if(el("today-counts").textContent!==counts)el("today-counts").textContent=counts;
+ const markup=rows.length?'<ul class="caja-today-list">'+rows.map(o=>
+   '<li><span><b>#'+esc(o.id)+'</b> · '+esc(o.customer||"Cliente")+'<small>Registrado '+clock.format(o.createdTs).slice(0,5)+'</small></span>'+
+   '<span><span class="tag">'+esc(o.status)+'</span>'+(o.claim?.accepted_label?'<small>Tomó: '+esc(o.claim.accepted_label)+'</small>':"")+'</span>'+
+   '<strong>'+money(o.total)+'</strong></li>').join("")+'</ul>':'<p class="muted">Aún no hay pedidos registrados hoy.</p>';
+ if(renderedLists.get("today-orders")!==markup){
+  el("today-orders").innerHTML=markup;renderedLists.set("today-orders",markup);
+ }
+}
 function renderClaim(o){
  const claim=o.claim;
  if(!claim?.accepted_label)return o.status==="Nuevo"?"":'<p class="order-owner">Sin responsable registrado</p>';
@@ -251,7 +280,7 @@ if(role!=="cajera"){
  if(role||!FillerCloud.present?.()){FillerCloud.logout();hideWorkspace();el("login-error").textContent="Vuelve a iniciar sesión en Caja.";return;}
  setSync("stale");return;
 }
-const orders=await FillerCloud.orders({cashierClaims:true});
+const orders=await FillerCloud.orders({cashierClaims:true,cashierToday:true});
 if(epoch!==sessionEpoch||revision!==dataEpoch||el("workspace").hidden)return;
 if(navigator.onLine===false){setSync("offline");return;}
 latestOrders=new Map(orders.map(o=>[String(o.uuid),o]));
@@ -270,6 +299,7 @@ el("new-count").textContent=nowOrders.length;
 el("preparing-count").textContent=inProcess.length;
 el("ready-count").textContent=ready.length;
 el("scheduled-count").textContent=scheduledOrders.length;
+renderToday(orders);
 refreshOrderTiming();
 el("pending-shortcut").dataset.urgent=String(nowOrders.length>0);
 lastSync=Date.now();setSync("live");
