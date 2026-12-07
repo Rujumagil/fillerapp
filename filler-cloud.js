@@ -129,9 +129,23 @@
   function cashierInventoryAdjust(change,signal) {
     return request("rpc/filler_cashier_inventory_adjust",{method:"POST",body:change,staff:true,signal});
   }
-  async function orders({cashierClaims=false}={}) {
+  async function orders({cashierClaims=false,cashierToday=false}={}) {
     const claimFields=cashierClaims?",filler_order_claims(accepted_label,accepted_at)":"";
-    const rows=await request("filler_orders?select=id,public_code,customer,phone,pickup,notes,status,total,created_at,status_updated_at,filler_order_items(id,name,price,qty,extras)"+claimFields+"&order=created_at.desc&limit=90",{staff:true});
+    const endpoint="filler_orders?select=id,public_code,customer,phone,pickup,notes,status,total,created_at,status_updated_at,filler_order_items(id,name,price,qty,extras)"+claimFields+"&order=created_at.desc,id.desc&limit=90";
+    let page=await request(endpoint,{staff:true});
+    const rows=Array.isArray(page)?page.slice():[];
+    if(cashierToday){
+      const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"});
+      const today=day.format(new Date());
+      while(Array.isArray(page)&&page.length===90){
+        const last=page[page.length-1], at=new Date(last.created_at);
+        if(!Number.isFinite(at.getTime())||day.format(at)!==today||!last.id)break;
+        const cursor="or=(created_at.lt."+encodeURIComponent(last.created_at)+",and(created_at.eq."+encodeURIComponent(last.created_at)+",id.lt."+encodeURIComponent(last.id)+"))";
+        page=await request(endpoint+"&"+cursor,{staff:true});
+        if(!Array.isArray(page)||!page.length||page[page.length-1]?.id===last.id)break;
+        rows.push(...page.filter(o=>{const d=new Date(o.created_at);return Number.isFinite(d.getTime())&&day.format(d)===today;}));
+      }
+    }
     return (rows||[]).map(o=>({
       id:o.public_code, uuid:o.id, customer:o.customer,phone:o.phone,pickup:o.pickup,notes:o.notes,
       status:o.status,total:Number(o.total), createdTs:new Date(o.created_at).getTime(),
