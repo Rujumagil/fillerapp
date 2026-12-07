@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#006241">
@@ -28,34 +28,82 @@ button.outline{border:1px solid #c3d4c8;color:#006241;background:white}
 ul{margin:4px 0 8px;padding-left:20px}li{padding:2px}
 #message{min-height:22px}section[hidden]{display:none!important}
 @media(max-width:550px){.card{padding:15px}header{padding:18px}main{margin:14px auto}}
+
+/* Paleta editorial de Fiiller; caja conserva su jerarquía operativa. */
+:root{--paper:#faf6ed;--card:#fffcf5;--cacao:#3b2a20;--forest:#164434;--sage:#bacaa7;--line:#dfd1bb;color:var(--cacao);background:var(--paper)}
+[hidden]{display:none!important}
+.caja-header{background:var(--forest);padding:10px max(14px,calc((100% - 1018px)/2));gap:8px 12px;flex-wrap:nowrap}
+.caja-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.caja-brand img{width:54px;height:43px;object-fit:contain;background:#fbf5e9;border-radius:9px;padding:3px;flex:none}
+.caja-brand p{margin:0;color:#dfeada;font-size:.81rem;font-weight:700}
+.caja-brand h1{font:700 clamp(1.55rem,4vw,2.1rem)/1 Georgia,serif;color:#fff}
+main{margin:15px auto 32px}
+#login{margin:24px auto 12px}
+.caja-guest{max-width:430px;margin-inline:auto}
+.card,.order{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.card{padding:14px;margin:0 0 12px;min-width:0}
+.card h2{margin:0;font:700 1.3rem/1.14 Georgia,serif;color:var(--cacao)}
+button,.caja-link,summary{min-height:44px}
+button{background:var(--forest);font-size:.9rem}
+button.outline,.caja-link{background:var(--card);border:1px solid var(--line);color:var(--forest)}
+.caja-link{display:inline-flex;align-items:center;padding:6px 10px;text-decoration:none;border-radius:9px;font-weight:750}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a44b16;outline-offset:2px}
+#logout{font-size:.78rem;padding:5px 8px}
+.caja-actions,.order-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.caja-actions{justify-content:space-between;margin-bottom:10px}
+#message{min-height:0;margin:0 0 8px;font-size:.85rem}
+#message:empty{display:none}
+.caja-queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.caja-queue a{display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0;background:#e9efe3;color:#1e4132;border:1px solid #c8d5c2;border-radius:10px;text-decoration:none;padding:7px 9px;font-weight:750;font-size:.83rem;line-height:1.14}
+.caja-queue a:nth-child(1){background:#f8ecd5;color:#633b13;border-color:#e9d1a8}
+.caja-queue a:nth-child(2){background:var(--sage);color:#1b3526;border-color:#9aac8a}
+.caja-queue b{font-size:1.48rem;font-variant-numeric:tabular-nums}
+.caja-lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}
+.caja-lanes section{scroll-margin-top:12px}
+.caja-lanes .muted,.caja-details .muted{color:#4f6354}
+.order{margin:8px 0 0;padding:10px;gap:6px;overflow-wrap:anywhere}
+.order h3{font-size:1rem}
+.tag{padding:4px 7px;background:#e6ede0;color:#1d412e;font-size:.76rem}
+.caja-details>summary{cursor:pointer;padding:10px 0;font-weight:800;color:var(--forest)}
+.caja-details p{margin:6px 0}
+.caja-tests{border-left:3px solid #ad701b;padding:0 0 0 10px;margin:7px 0}
+#cashier-alert-banner{margin:0 0 9px;overflow-wrap:anywhere;color:#573511}
+.order-meta{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap}
+.order-pickup,.order-total{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.caja-lanes{grid-template-columns:minmax(0,1fr)}.caja-queue{grid-template-columns:repeat(2,minmax(0,1fr))}.caja-queue a{flex-direction:row;align-items:center;padding:6px 8px;gap:5px}.caja-actions .caja-link,.caja-actions button{font-size:.82rem}}
 </style>
 </head>
 <body>
-<header><div><h1>Fiiller Café · Caja</h1><p>Pedidos y entrega a clientes</p></div><button id="logout" type="button" hidden>Cerrar sesión</button></header>
+<header class="caja-header"><div class="caja-brand"><img src="assets/filler-logo-oficial.webp" alt="" width="54" height="43"><div><p>Fiiller Café</p><h1>Caja</h1></div></div><button id="logout" type="button" hidden>Cerrar sesión</button></header>
 <main>
-<section class="card" data-install-panel><div class="order-head"><strong>📲 Instala Fiiller Caja</strong><button type="button" data-install-app onclick="fillerInstallApp()">Instalar aplicación</button></div><p class="muted" data-install-status role="status">Accede directamente desde tu teléfono o computadora.</p></section>
 <section id="login" class="card">
 <h2>Acceso de cajera</h2>
-<p class="muted">Ingresa con tu usuario y contraseña asignados. Tu acceso no incluye administración ni reportes.</p>
 <form id="login-form">
-<label>Usuario o correo<input id="email" type="text" placeholder="cajera1 o cajera2" autocomplete="username" required></label>
+<label>Usuario o correo<input id="email" type="text" autocomplete="username" required></label>
 <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
-<button id="login-button">Entrar a mis pedidos</button>
+<button id="login-button">Entrar a Caja</button>
 </form><p id="login-error" class="error" role="alert"></p>
 </section>
 <section id="workspace" hidden>
-<div class="card"><div class="order-head"><div><h2>Existencias de Caja</h2><p class="muted">Ajusta piezas de venta e insumos, o pausa un producto temporalmente.</p></div><a href="./caja-existencias.html">Abrir existencias →</a></div></div>
-<div class="card" style="border:2px dashed #d5a13a;background:#fff8e7"><div class="order-head"><h2>Prueba de pedidos</h2><button id="test-enable" type="button" class="outline">Activar avisos de prueba</button></div><p class="muted">Simulación · No preparar, no cobrar. No afecta ventas ni inventario.</p><div id="test-orders" aria-live="polite">Buscando pruebas…</div><p id="test-status" role="status"></p></div><div class="card"><div class="order-head"><strong>🔔 Avisos de nuevos pedidos</strong><button id="cashier-alert-enable" type="button">Activar sonido y avisos</button><button id="cashier-push-enable" type="button">Activar push</button><button id="cashier-push-disable" type="button" class="outline">Desactivar push</button><p id="cashier-push-status" role="status"></p></div><p id="cashier-alert-status" role="status" class="muted">Activa los avisos en cada dispositivo.</p><div id="cashier-alert-banner" role="alert" hidden style="padding:14px;background:#fff1cf;border-radius:10px;font-weight:800"></div></div><div class="stats">
-<div class="stat"><span>Nuevos</span><b id="new-count">0</b></div>
-<div class="stat"><span>En preparación</span><b id="preparing-count">0</b></div>
-<div class="stat"><span>Listos para entregar</span><b id="ready-count">0</b></div>
+<div class="caja-actions"><a href="./caja-existencias.html" class="caja-link">Existencias</a><button id="refresh" class="outline" type="button">Actualizar pedidos</button></div>
+<nav class="caja-queue" aria-label="Pedidos por estado">
+<a href="#caja-nuevos"><b id="new-count">0</b><span>Nuevos hoy</span></a>
+<a href="#caja-listos"><b id="ready-count">0</b><span>Listos para entregar</span></a>
+<a href="#caja-preparando"><b id="preparing-count">0</b><span>En preparación</span></a>
+<a href="#caja-programados"><b id="scheduled-count">0</b><span>Programados</span></a>
+</nav>
+<div id="cashier-alert-banner" role="alert" hidden style="padding:11px;background:#fff1cf;border-radius:10px;font-weight:800"></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="caja-lanes">
+<section class="card" id="caja-nuevos" aria-labelledby="nuevos-title"><h2 id="nuevos-title">Por aceptar hoy</h2><div id="new-orders"></div></section>
+<section class="card" id="caja-listos" aria-labelledby="listos-title"><h2 id="listos-title">Listos para entregar</h2><div id="ready-orders"></div></section>
+<section class="card" id="caja-preparando" aria-labelledby="preparando-title"><h2 id="preparando-title">En preparación</h2><div id="other-orders"></div></section>
+<section class="card" id="caja-programados" aria-labelledby="programados-title"><h2 id="programados-title">Programados para otro día</h2><div id="scheduled-orders"></div></section>
 </div>
-<div class="card"><h2>Pedidos nuevos por aceptar</h2><p class="muted">Acepta el pedido para enviarlo a preparación. Los pedidos programados para otro día se mantienen pendientes.</p><div id="new-orders"></div></div>
-<div class="card"><div class="order-head"><h2>Pedidos para entregar</h2><button id="refresh" class="outline" type="button">Actualizar</button></div>
-<p class="muted">Marca como entregados únicamente los pedidos listos. También puedes avisar al cliente desde el chat.</p>
-<p id="message" role="status" aria-live="polite"></p><div id="ready-orders"></div></div>
-<div class="card"><h2>Pedidos en proceso</h2><div id="other-orders"></div></div>
+<details class="card caja-details"><summary>Avisos del dispositivo</summary><div class="caja-actions"><button id="cashier-alert-enable" type="button">Activar sonido y avisos</button><button id="cashier-push-enable" type="button">Activar push</button><button id="cashier-push-disable" type="button" class="outline">Desactivar push</button></div><p id="cashier-push-status" role="status"></p><p id="cashier-alert-status" role="status" class="muted">Activa los avisos en cada dispositivo.</p></details>
+<details class="card caja-details"><summary>Prueba de pedidos</summary><div class="caja-tests"><p class="muted">Simulación. No preparar ni cobrar.</p><button id="test-enable" type="button" class="outline">Activar avisos de prueba</button><div id="test-orders" aria-live="polite">Buscando pruebas…</div><p id="test-status" role="status"></p></div></details>
 </section>
+<section class="card caja-guest" data-install-panel><details class="caja-details"><summary>Instalar Fiiller Caja</summary><button type="button" data-install-app onclick="fillerInstallApp()">Instalar aplicación</button><p class="muted" data-install-status role="status"></p></details></section>
 </main>
 <script src="pwa.js?v=2"></script>
 <script src="filler-sounds.js?v=40"></script>
@@ -67,30 +115,42 @@ const el=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+Number(n||0).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
 let interval=null,loading=false,latestOrders=new Map();
-function hideWorkspace(){latestOrders.clear();el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
+const renderedLists=new Map();
+function renderList(id, rows, canDeliver, empty){
+ const markup=rows.length?rows.map(o=>renderOrder(o,canDeliver)).join(""):'<p class="muted">'+empty+'</p>';
+ if(renderedLists.get(id)===markup)return;
+ el(id).innerHTML=markup;renderedLists.set(id,markup);
+}
+function hideWorkspace(){latestOrders.clear();for(const id of renderedLists.keys())el(id).replaceChildren();renderedLists.clear();for(const id of ["new-count","preparing-count","ready-count","scheduled-count"])el(id).textContent="0";el("message").textContent="";el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
 function showWorkspace(){el("workspace").hidden=false;el("login").hidden=true;el("logout").hidden=false;if(!interval)interval=setInterval(refresh,3000);refresh();}
 function scheduled(o){const m=String(o.pickup||"").match(/^(20\d{2}-\d{2}-\d{2})\s/);const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return !!m&&m[1]>today;}
 function renderOrder(o,canDeliver){
 const items=(o.items||[]).map(i=>"<li>"+esc(i.qty)+" × "+esc(i.name)+"</li>").join("");
-return '<article class="order"><div class="order-head"><h3>Pedido #'+esc(o.id)+'</h3><span class="tag">'+esc(o.status)+'</span></div><div><strong>'+esc(o.customer)+'</strong> · Recoge: '+esc(o.pickup||"Sin horario")+'</div><ul>'+items+'</ul>'+(o.notes?'<div><strong>Notas:</strong> '+esc(o.notes)+'</div>':"")+'<div><strong>Total:</strong> '+money(o.total)+'</div>'+(o.status==='Nuevo'?(scheduled(o)?'<span class="muted">Programado para otro día</span>':'<button type="button" data-accept="'+esc(o.uuid)+'">Aceptar pedido</button>'):'')+(o.status==="Preparando"&&!scheduled(o)?'<button type="button" data-ready="'+esc(o.uuid)+'">✅ Platillo listo · Avisar al cliente</button>':"")+(canDeliver?'<button type="button" data-deliver="'+esc(o.uuid)+'">Marcar como entregado</button>':"")+'<button type="button" class="outline" data-chat="'+esc(o.uuid)+'">💬 Chat con el cliente</button></article>';
+return '<article class="order"><div class="order-head"><h3>Pedido #'+esc(o.id)+'</h3><span class="tag">'+esc(o.status)+'</span></div><div class="order-meta"><strong>'+esc(o.customer)+'</strong><span class="order-pickup">Recolección: '+esc(o.pickup||"Sin horario")+'</span></div><ul>'+items+'</ul>'+(o.notes?'<div><strong>Notas:</strong> '+esc(o.notes)+'</div>':"")+'<div class="order-total"><strong>Total:</strong> '+money(o.total)+'</div><div class="order-actions">'+(o.status==='Nuevo'?(scheduled(o)?'<span class="muted">Programado para otro día</span>':'<button type="button" data-accept="'+esc(o.uuid)+'">Aceptar pedido</button>'):'')+(o.status==="Preparando"&&!scheduled(o)?'<button type="button" data-ready="'+esc(o.uuid)+'">✅ Platillo listo · Avisar al cliente</button>':"")+(canDeliver?'<button type="button" data-deliver="'+esc(o.uuid)+'">Marcar como entregado</button>':"")+'<button type="button" class="outline" data-chat="'+esc(o.uuid)+'">Chat con el cliente</button></div></article>';
 }
-async function refresh(){
+async function refresh(manual=false){
 if(loading||el("workspace").hidden)return;loading=true;
 try{
 if(await FillerCloud.staffRole()!=="cajera"){FillerCloud.logout();hideWorkspace();el("login-error").textContent="Acceso no autorizado para Caja.";return;}
 const orders=await FillerCloud.orders();
+if(el("workspace").hidden)return;
 latestOrders=new Map(orders.map(o=>[String(o.uuid),o]));
 const ready=orders.filter(o=>o.status==="Listo");
 const pending=orders.filter(o=>o.status==="Nuevo");
-window.dispatchEvent(new CustomEvent("fiiller-cashier-orders",{detail:pending.filter(o=>!scheduled(o))}));
+const scheduledOrders=pending.filter(scheduled);
+const nowOrders=pending.filter(o=>!scheduled(o));
+window.dispatchEvent(new CustomEvent("fiiller-cashier-orders",{detail:nowOrders}));
 const inProcess=orders.filter(o=>o.status==="Preparando");
-el("new-orders").innerHTML=pending.length?pending.map(o=>renderOrder(o,false)).join(""):'<p class="muted">No hay pedidos nuevos.</p>';
-el("new-count").textContent=orders.filter(o=>o.status==="Nuevo").length;
-el("preparing-count").textContent=orders.filter(o=>o.status==="Preparando").length;
+renderList("new-orders",nowOrders,false,"No hay pedidos por aceptar.");
+renderList("ready-orders",ready,true,"No hay pedidos por entregar.");
+renderList("other-orders",inProcess,false,"Sin pedidos en preparación.");
+renderList("scheduled-orders",scheduledOrders,false,"Sin pedidos programados.");
+el("new-count").textContent=nowOrders.length;
+el("preparing-count").textContent=inProcess.length;
 el("ready-count").textContent=ready.length;
-el("ready-orders").innerHTML=ready.length?ready.map(o=>renderOrder(o,true)).join(""):'<p class="muted">No hay pedidos pendientes de entrega.</p>';
-el("other-orders").innerHTML=inProcess.length?inProcess.map(o=>renderOrder(o,false)).join(""):'<p class="muted">Sin pedidos en preparación.</p>';
-el("message").textContent="Actualizado "+new Date().toLocaleTimeString("es-MX");
+el("scheduled-count").textContent=scheduledOrders.length;
+if(manual===true)el("message").textContent="Pedidos actualizados.";
+else if(el("message").textContent.startsWith("No se pudo actualizar:"))el("message").textContent="";
 }catch(e){el("message").textContent="No se pudo actualizar: "+e.message;}
 finally{loading=false;}
 }
@@ -117,7 +177,7 @@ catch(e){FillerCloud.logout();el("login-error").textContent=e.message;}
 finally{button.disabled=false;}
 });
 el("logout").addEventListener("click",()=>{FillerCloud.logout();hideWorkspace();el("password").value="";});
-el("refresh").addEventListener("click",refresh);
+el("refresh").addEventListener("click",()=>refresh(true));
 window.addEventListener("focus",refresh);
 navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.kind==="fiiller-cashier-refresh")refresh()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
