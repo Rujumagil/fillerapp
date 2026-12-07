@@ -23,6 +23,26 @@ dialog{width:min(450px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding
 button,.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{background:#164434;border-color:#164434}
 .tabs button:not([aria-pressed=true]),.filters button:not([aria-pressed=true]),button.secondary{background:#edf1e7;color:#164434;border-color:#cad6c5}
 input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #a44b16;outline-offset:2px}
+
+/* Productos: cada tarjeta separa control de venta y cantidad física. */
+.list.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));align-items:stretch;gap:10px;padding:12px}
+.product-grid .empty{grid-column:1/-1;border:0;padding:6px}
+.product-card{display:flex;flex-direction:column;min-width:0;gap:9px;padding:12px;border:1px solid #e0d5c4;border-radius:12px;background:#fffcf5}
+.product-card[data-state="paused"]{border-color:#e0be8d;background:#fff9ee}
+.product-card[data-state="zero"]{border-color:#e6c9c2}
+.product-card .item-name{font:700 1.07rem/1.12 Georgia,serif;color:#3b2a20;overflow-wrap:anywhere}
+.product-card .meta{margin-top:7px}
+.product-card .qty{margin-top:auto;display:flex;align-items:baseline;gap:4px;text-align:left}
+.product-card .qty strong{font-size:1.36rem;color:#164434}
+.product-card .qty-label{font-size:.77rem;color:#456052;margin-right:5px;white-space:normal}
+.product-card .row-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.product-card .row-actions button{flex:1 1 auto;min-height:44px;min-width:0;overflow-wrap:anywhere}
+.product-card .row-actions .sale-disable{background:#fff7e7;border-color:#d8b98c;color:#633910}
+.product-card .row-actions .sale-enable{background:#164434;color:#fff;border-color:#164434}
+.stock-reasons{display:flex;flex-wrap:wrap;gap:5px}
+.stock-reasons button{font-size:.82rem}
+@media(min-width:780px){.list.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1120px){.list.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body><main>
@@ -32,13 +52,13 @@ input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{ou
 <section aria-label="Navegar y filtrar existencias" class="card toolbar">
 <div class="tabs" role="group" aria-label="Área de Caja">
 <button id="stock-kitchen" type="button" data-view="kitchen" aria-pressed="true">Cocina<span class="tab-count" aria-hidden="true"></span></button>
-<button id="stock-retail" type="button" data-view="retail" aria-pressed="false">Retail<span class="tab-count" aria-hidden="true"></span></button>
+<button id="stock-retail" type="button" data-view="retail" aria-pressed="false">Mostrador<span class="tab-count" aria-hidden="true"></span></button>
 <button id="stock-ingredients" type="button" data-view="ingredient" aria-pressed="false">Insumos</button>
 <button id="stock-movements" type="button" data-view="history" aria-pressed="false">Movimientos</button>
 <button id="stock-unclassified" type="button" data-view="unknown" aria-pressed="false" hidden>Sin clasificar<span class="tab-count" aria-hidden="true"></span></button>
 </div>
 <div class="search-row"><label id="stock-search-label"><span class="sr-only">Buscar por nombre o categoría</span><input id="stock-search" type="search" autocomplete="off" placeholder="Nombre o categoría"></label><button id="stock-refresh" class="secondary" type="button">Actualizar</button></div>
-<div class="filters" id="stock-filters" role="group" aria-label="Estado de la venta"><button type="button" data-filter="all" aria-pressed="true">Todos</button><button type="button" data-filter="zero" aria-pressed="false">Agotados</button><button type="button" data-filter="paused" aria-pressed="false">Pausados</button></div>
+<div class="filters" id="stock-filters" role="group" aria-label="Estado de la venta"><button type="button" data-filter="all" aria-pressed="true">Todos</button><button type="button" data-filter="available" aria-pressed="false">Disponibles</button><button type="button" data-filter="zero" aria-pressed="false">Agotados</button><button type="button" data-filter="paused" aria-pressed="false">Desactivados</button></div>
 </section>
 <p id="stock-status" class="notice" role="status" aria-live="polite"></p>
 <section id="stock-unconfirmed" class="card draft" hidden><h2>Ajuste sin confirmar</h2><p id="stock-retry-detail"></p><button id="stock-retry" type="button">Verificar el mismo ajuste</button></section>
@@ -50,9 +70,10 @@ input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{ou
 <fieldset id="stock-fields"><div class="form-grid">
 <label id="stock-action-label">Movimiento<select id="stock-action"><option value="add">Sumar piezas</option><option value="remove">Restar piezas</option></select></label>
 <label id="stock-amount-label">Cantidad<input id="stock-amount" type="number" min="1" max="1000000" step="1" value="1" required></label>
+<div id="stock-reason-options" class="stock-reasons" aria-label="Motivos rápidos" hidden></div>
 <label>Motivo<input id="stock-reason" autocomplete="off" minlength="3" maxlength="180" placeholder="Ej. reposición o merma" required></label>
 </div></fieldset>
 <div class="actions"><button id="stock-cancel" type="button" class="secondary">Cancelar</button><button id="stock-save" type="submit">Registrar ajuste</button></div>
 </form></dialog>
-</main><script src="./filler-cloud.js?v=57"></script><script src="./fiiller-caja-existencias.js?v=2"></script></body>
+</main><script src="./filler-cloud.js?v=57"></script><script src="./fiiller-caja-existencias.js?v=3"></script></body>
 </html>
