@@ -95,6 +95,7 @@ test('dos cajas intentan el mismo folio: un responsable y mismo resultado en amb
   const service=shared(1), a=station('Caja 1',service), b=station('Caja 2',service);
   await settle();
   await a.unlock();await b.unlock();await settle();
+  assert.equal(a.el('cashier-sound-state').textContent,'Sonido activo');
   assert.equal(a.stats().loopStarts,1);assert.equal(b.stats().loopStarts,1);
   assert.equal(a.notices.has(tag('d0')),true);assert.equal(b.notices.has(tag('d0')),true);
   await Promise.all([a.act('d0'),b.act('d0')]);await settle();
