@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .caja-queue a[data-urgent="true"]{border-color:#a95d26}
 .caja-queue a[data-urgent="true"] b{color:#783510}
 @media(max-width:430px){.caja-turno .caja-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}.caja-turno .caja-actions button{padding-inline:8px}}
-</style>
+.order-owner{margin:0;color:#294b37;font-size:.82rem;overflow-wrap:anywhere}.order-owner time{font-variant-numeric:tabular-nums;white-space:nowrap}</style>
 </head>
 <body>
 <header class="caja-header"><div class="caja-brand"><img src="assets/filler-logo-oficial.webp" alt="" width="54" height="43"><div><p>Fiiller Café</p><h1>Caja</h1></div></div><button id="logout" type="button" hidden>Cerrar sesión</button></header>
@@ -126,7 +126,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 </main>
 <script src="pwa.js?v=2"></script>
 <script src="filler-sounds.js?v=40"></script>
-<script src="filler-cloud.js?v=56"></script>
+<script src="filler-cloud.js?v=57"></script>
 <script src="kitchen-messages.js?v=41"></script>
 <script>
 (()=>{"use strict";
@@ -140,7 +140,7 @@ const actionSelector="button[data-chat],button[data-ready],button[data-accept],b
 const countIds=["new-count","preparing-count","ready-count","scheduled-count"];
 const clock=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 const labels={loading:"Cargando pedidos",live:"Al día",stale:"Sin actualizar",offline:"Sin conexión"};
-let syncState="loading", lastSync=0, sessionEpoch=0, dataEpoch=0, refreshAgain=false;
+let syncState="loading", lastSync=0, sessionEpoch=0, dataEpoch=0, refreshAgain=false, pendingClaimCheck=null;
 function applyActionState(){
  for(const btn of el("workspace").querySelectorAll(actionSelector)){
   const id=btn.dataset.accept||btn.dataset.deliver||btn.dataset.ready||btn.dataset.chat;
@@ -164,12 +164,29 @@ function renderList(id, rows, canDeliver, empty){
  if(renderedLists.get(id)===markup)return;
  el(id).innerHTML=markup;renderedLists.set(id,markup);
 }
-function hideWorkspace(){sessionEpoch++;lastSync=0;pendingUpdates.clear();latestOrders.clear();for(const id of renderedLists.keys())el(id).replaceChildren();renderedLists.clear();for(const id of countIds)el(id).textContent="—";el("pending-shortcut").dataset.urgent="false";setSync("loading");el("message").textContent="";el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
+function hideWorkspace(){sessionEpoch++;lastSync=0;pendingClaimCheck=null;pendingUpdates.clear();latestOrders.clear();for(const id of renderedLists.keys())el(id).replaceChildren();renderedLists.clear();for(const id of countIds)el(id).textContent="—";el("pending-shortcut").dataset.urgent="false";setSync("loading");el("message").textContent="";el("filler-msg-close")?.click();el("workspace").hidden=true;window.dispatchEvent(new Event("fiiller-cashier-logout"));el("login").hidden=false;el("logout").hidden=true;if(interval){clearInterval(interval);interval=null;}}
 function showWorkspace(){el("workspace").hidden=false;el("login").hidden=true;el("logout").hidden=false;if(!interval)interval=setInterval(()=>{canAct();refresh();},3000);refresh();}
 function scheduled(o){const m=String(o.pickup||"").match(/^(20\d{2}-\d{2}-\d{2})\s/);const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return !!m&&m[1]>today;}
+function renderClaim(o){
+ const claim=o.claim;
+ if(!claim?.accepted_label)return o.status==="Nuevo"?"":'<p class="order-owner">Sin responsable registrado</p>';
+ const accepted=Date.parse(claim.accepted_at);
+ const when=Number.isFinite(accepted)?' <span aria-hidden="true">·</span> <time datetime="'+esc(claim.accepted_at)+'">'+clock.format(accepted).slice(0,5)+'</time>':'';
+ return '<p class="order-owner"><strong>Tomó el pedido:</strong> '+esc(claim.accepted_label)+when+'</p>';
+}
 function renderOrder(o,canDeliver){
 const items=(o.items||[]).map(i=>"<li>"+esc(i.qty)+" × "+esc(i.name)+"</li>").join("");
-return '<article class="order"><div class="order-head"><h3>Pedido #'+esc(o.id)+'</h3><span class="tag">'+esc(o.status)+'</span></div><div class="order-meta"><strong>'+esc(o.customer)+'</strong><span class="order-pickup">Recolección: '+esc(o.pickup||"Sin horario")+'</span></div><ul>'+items+'</ul>'+(o.notes?'<div><strong>Notas:</strong> '+esc(o.notes)+'</div>':"")+'<div class="order-total"><strong>Total:</strong> '+money(o.total)+'</div><div class="order-actions">'+(o.status==='Nuevo'?(scheduled(o)?'<span class="muted">Programado para otro día</span>':'<button type="button" data-accept="'+esc(o.uuid)+'">Aceptar pedido</button>'):'')+(o.status==="Preparando"&&!scheduled(o)?'<button type="button" data-ready="'+esc(o.uuid)+'">✅ Platillo listo · Avisar al cliente</button>':"")+(canDeliver?'<button type="button" data-deliver="'+esc(o.uuid)+'">Marcar como entregado</button>':"")+'<button type="button" class="outline" data-chat="'+esc(o.uuid)+'">Chat con el cliente</button></div></article>';
+return '<article class="order"><div class="order-head"><h3>Pedido #'+esc(o.id)+'</h3><span class="tag">'+esc(o.status)+'</span></div><div class="order-meta"><strong>'+esc(o.customer)+'</strong><span class="order-pickup">Recolección: '+esc(o.pickup||"Sin horario")+'</span></div><ul>'+items+'</ul>'+(o.notes?'<div><strong>Notas:</strong> '+esc(o.notes)+'</div>':"")+renderClaim(o)+'<div class="order-total"><strong>Total:</strong> '+money(o.total)+'</div><div class="order-actions">'+(o.status==='Nuevo'?(scheduled(o)?'<span class="muted">Programado para otro día</span>':'<button type="button" data-accept="'+esc(o.uuid)+'">Tomar pedido</button>'):'')+(o.status==="Preparando"&&!scheduled(o)?'<button type="button" data-ready="'+esc(o.uuid)+'">✅ Platillo listo · Avisar al cliente</button>':"")+(canDeliver?'<button type="button" data-deliver="'+esc(o.uuid)+'">Marcar como entregado</button>':"")+'<button type="button" class="outline" data-chat="'+esc(o.uuid)+'">Chat con el cliente</button></div></article>';
+}
+async function closeAcceptedNotices(orders){
+ if(!navigator.serviceWorker?.getRegistration)return;
+ const tags=new Set(orders.filter(o=>o.uuid&&o.status!=="Nuevo").map(o=>"fiiller-cashier-"+o.uuid));
+ if(!tags.size)return;
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  const notices=await reg?.getNotifications?.()||[];
+  for(const notice of notices){if(tags.has(notice.tag)&&notice.data?.type==="cashier")notice.close();}
+ }catch(e){/* Some devices do not allow listing push notices. The in-app alarm still reconciles. */}
 }
 async function refresh(manual=false){
 if(el("workspace").hidden)return;
@@ -183,7 +200,7 @@ if(role!=="cajera"){
  if(role||!FillerCloud.present?.()){FillerCloud.logout();hideWorkspace();el("login-error").textContent="Vuelve a iniciar sesión en Caja.";return;}
  setSync("stale");return;
 }
-const orders=await FillerCloud.orders();
+const orders=await FillerCloud.orders({cashierClaims:true});
 if(epoch!==sessionEpoch||revision!==dataEpoch||el("workspace").hidden)return;
 if(navigator.onLine===false){setSync("offline");return;}
 latestOrders=new Map(orders.map(o=>[String(o.uuid),o]));
@@ -192,6 +209,7 @@ const pending=orders.filter(o=>o.status==="Nuevo");
 const scheduledOrders=pending.filter(scheduled);
 const nowOrders=pending.filter(o=>!scheduled(o));
 window.dispatchEvent(new CustomEvent("fiiller-cashier-orders",{detail:nowOrders}));
+void closeAcceptedNotices(orders);
 const inProcess=orders.filter(o=>o.status==="Preparando");
 renderList("new-orders",nowOrders,false,"No hay pedidos por aceptar.");
 renderList("ready-orders",ready,true,"No hay pedidos por entregar.");
@@ -203,7 +221,12 @@ el("ready-count").textContent=ready.length;
 el("scheduled-count").textContent=scheduledOrders.length;
 el("pending-shortcut").dataset.urgent=String(nowOrders.length>0);
 lastSync=Date.now();setSync("live");
-if(manual===true)el("message").textContent="Pedidos actualizados.";
+if(pendingClaimCheck){
+ const claimed=latestOrders.get(pendingClaimCheck);
+ pendingClaimCheck=null;
+ if(claimed?.status!=="Nuevo"&&claimed?.claim?.accepted_label)
+  el("message").textContent="El pedido #"+claimed.id+" ya fue tomado por "+claimed.claim.accepted_label+".";
+}else if(manual===true)el("message").textContent="Pedidos actualizados.";
 }catch(e){if(epoch===sessionEpoch&&!el("workspace").hidden)setSync(navigator.onLine===false?"offline":"stale");}
 finally{loading=false;if(refreshAgain){refreshAgain=false;void refresh();}}
 }
@@ -224,13 +247,14 @@ async function changeOrder(event,action,expected,next){
  if(action==="deliver"&&!confirm("¿Confirmas que entregaste el pedido #"+order.id+" al cliente?"))return;
  if(!canAct())return;
  const epoch=sessionEpoch;
- pendingUpdates.add(id);applyActionState();el("message").textContent="Guardando pedido #"+order.id+"…";
+ pendingClaimCheck=null;pendingUpdates.add(id);applyActionState();el("message").textContent="Guardando pedido #"+order.id+"…";
  try{
   await FillerCloud.updateOrder(id,next);
   if(epoch!==sessionEpoch)return;
   el("message").textContent=action==="accept"?"Pedido #"+order.id+" enviado a preparación.":"Pedido #"+order.id+" entregado.";
  }catch(e){
   if(epoch!==sessionEpoch)return;
+  if(action==="accept")pendingClaimCheck=id;
   el("message").textContent="No se confirmó el cambio del pedido #"+order.id+". Revisa su estado antes de volver a intentar.";
  }finally{
   if(epoch===sessionEpoch){
