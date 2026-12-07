@@ -25,8 +25,9 @@
   }catch{}
   const saveSeen=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(seen));}catch{}};
 
-  function create({onStatus=()=>{}}={}) {
+  function create({onStatus=()=>{},untilTaken=false}={}) {
     let audio=null, audioEnabled=false, lastNotice=null, reminder=null;
+    const pendingNotices=new Map();
     const overlay=document.createElement("section");
     overlay.id="filler-order-popup";
     overlay.hidden=true;
@@ -51,7 +52,7 @@
     document.body.appendChild(overlay);
 
     const stopReminder=()=>{if(reminder!==null){clearInterval(reminder);reminder=null;}};
-    const close=()=>{stopReminder();overlay.hidden=true;document.title=originalTitle;};
+    const close=()=>{pendingNotices.clear();stopReminder();overlay.hidden=true;document.title=originalTitle;};
     function remindUntilAcknowledged(){
       stopReminder();
       // Solo mientras el personal no confirme que vio el pedido.
@@ -126,7 +127,34 @@
       else onStatus("✓ Alerta visual y sonido activos. Avisos del sistema: "+(permission==="denied"?"permiso bloqueado":"permiso pendiente")+".");
       return {sound:audioEnabled,notifications:permission==="granted",permission};
     }
+    const alertId=o=>String(o?.uuid||o?.id||"");
+    function showPendingNotice(){
+      const pending=[...pendingNotices.values()];
+      if(!pending.length)return;
+      lastNotice=pending[0];
+      const qty=pending.reduce((n,o)=>n+(Array.isArray(o.items)?o.items:[])
+        .reduce((sum,i)=>sum+Number(i.qty||0),0),0);
+      showVisual(pending.length===1?"🔔 ¡Nuevo pedido recibido!":"🔔 "+pending.length+" pedidos nuevos",
+        pending.map(o=>String(o.id)).join(" · ")+" · "+qty+" artículos");
+    }
+    async function closeHandledNotices(ids){
+      if(!ids.size||!navigator.serviceWorker?.getRegistration)return;
+      try{
+        const registration=await navigator.serviceWorker.getRegistration();
+        for(const notice of await registration?.getNotifications?.()||[]){
+          if(notice.tag.startsWith("filler-new-")&&ids.has(notice.tag.slice(11)))notice.close();
+        }
+      }catch{}
+    }
     function incoming(orders){
+      if(untilTaken&&Array.isArray(orders)){
+        const handled=new Set(orders.filter(o=>o?.status!=="Nuevo"&&alertId(o)).map(alertId));
+        let changed=false;
+        for(const key of handled)changed=pendingNotices.delete(key)||changed;
+        if(changed&&!pendingNotices.size)close();
+        else if(changed)showPendingNotice();
+        void closeHandledNotices(handled);
+      }
       const incomingOrders=(Array.isArray(orders)?orders:[]).filter(o=>{
         const id=String(o?.uuid||o?.id||""),ts=Number(o?.createdTs),age=Date.now()-ts;
         return o?.status==="Nuevo"&&id&&Number.isFinite(ts)&&age>=-120000&&age<MAX_AGE&&!seen.includes(id);
@@ -146,14 +174,15 @@
       const title=incomingOrders.length===1?"🔔 ¡Nuevo pedido recibido!":"🔔 "+incomingOrders.length+" pedidos nuevos";
       const details=(incomingOrders.length===1?String(incomingOrders[0].id):incomingOrders.map(o=>String(o.id)).join(" · "))+
         " · "+qty+" artículos";
-      showVisual(title,details);
+      if(untilTaken){for(const o of incomingOrders)pendingNotices.set(alertId(o),o);showPendingNotice();}
+      else showVisual(title,details);
       sound();
       // Complemento háptico para móviles compatibles; no sustituye al sonido.
       try{if("vibrate" in navigator)navigator.vibrate([220,90,220,90,350]);}catch{}
       remindUntilAcknowledged();
       systemNotification("🔔 Nuevo pedido Fiiller Café",details,"filler-new-"+ids[0]);
     }
-    return Object.freeze({enable,incoming,beep:sound,isEnabled:()=>audioEnabled,
+    return Object.freeze({enable,incoming,reset:close,beep:sound,isEnabled:()=>audioEnabled&&audio?.state==="running",
       soundLevel:readLevel,setSoundLevel:writeLevel,
       permission:()=>("Notification" in window?Notification.permission:"unsupported"),lastNotice:()=>lastNotice});
   }
