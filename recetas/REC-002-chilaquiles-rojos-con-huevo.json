@@ -18,32 +18,28 @@
     },
     {
       "name": "Salsa roja preparada",
-      "quantity": 80,
-      "unit": "g",
+      "quantity": 150,
+      "unit": "ml",
       "inventory_code": "01280238",
       "inventory_purchase_unit": "pieza",
       "purchase_package_g": 3000,
-      "inventory_consumption_pieces": 0.02666666666666667,
-      "inventory_conversion_status": "confirmed_package_3kg"
+      "inventory_conversion_status": "pending_ml_to_g_physical_measurement"
     },
     {
       "name": "Crema",
-      "quantity": 30,
+      "quantity": 20,
       "unit": "g",
       "inventory_code": "06010074",
       "inventory_purchase_unit": "pieza",
       "inventory_package_g": 4000,
-      "inventory_consumption_pieces": 0.0075,
+      "inventory_consumption_pieces": 0.005,
       "inventory_conversion_status": "confirmed_package_4kg"
     },
     {
-      "name": "Queso panela",
-      "quantity": 30,
+      "name": "Queso Cotija",
+      "quantity": 20,
       "unit": "g",
-      "inventory_code": "06040154",
-      "inventory_purchase_unit": "kg",
-      "inventory_deduction_quantity": 0.03,
-      "inventory_deduction_unit": "kg"
+      "inventory_conversion_status": "pending_sku_and_unit_confirmation"
     },
     {
       "name": "Cebolla",
@@ -55,16 +51,16 @@
     },
     {
       "name": "Cilantro",
-      "quantity": 5,
+      "quantity": 10,
       "unit": "g",
       "inventory_code": "05020162",
       "inventory_purchase_unit": "kg",
-      "inventory_consumption_kg": 0.005
+      "inventory_consumption_kg": 0.01
     },
     {
       "name": "Huevo",
-      "quantity": 1,
-      "unit": "pieza",
+      "quantity": 2,
+      "unit": "piezas",
       "inventory_code": "01170024",
       "inventory_catalog_name": "HUEVO BLANCO GRANJERO KG",
       "inventory_purchase_unit": "kg",
@@ -74,14 +70,15 @@
       "inventory_raw_deduction_kg": null,
       "inventory_deduction_status": "pending_integration_test_no_stock_changes",
       "shell_on_weight_per_piece_g": 53.2,
-      "provisional_inventory_consumption_kg": 0.0532,
-      "weight_validation_note": "Cinco pesos sin cáscara (47,48,49,48,49 g): promedio 48.20 g. Diez pesos con cáscara: promedio 53.20 g. Rendimiento estimado 90.60 % por comparación de promedios de muestras independientes, no medidas pareadas. No activar descuentos."
+      "provisional_inventory_consumption_kg": 0.1064,
+      "weight_validation_note": "Cinco pesos sin cáscara (47,48,49,48,49 g): promedio 48.20 g. Diez pesos con cáscara: promedio 53.20 g. Rendimiento estimado 90.60 % por comparación de promedios de muestras independientes, no medidas pareadas. No activar descuentos.",
+      "provisional_inventory_consumption_per_piece_kg": 0.0532
     }
   ],
   "preparation": {
     "egg_style": "Estrellado"
   },
-  "notes": "",
+  "notes": "Receta confirmada 2026-12-17. Salsa 150 ml; conversión física pendiente. Cotija sin SKU localizado. Dos huevos; estimación previa con cáscara 53.2 g por pieza, no activar descuentos. Sin cambios de precio, stock, disponibilidad ni historial.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
   "cost_status": "pending_warehouse_unit_costs",
@@ -97,17 +94,18 @@
     "sku_status": "confirmed_catalog_match",
     "stock_deduction_status": "pending_integration",
     "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
-    "unit_conversion_status": "not_required_confirmed_80_g",
+    "unit_conversion_status": "pending_ml_to_g_physical_measurement",
     "sku": "01280238",
     "inventory_purchase_unit": "pieza",
-    "portion_consumption_g": 80,
-    "portion_consumption_pieces": 0.02666666666666667
+    "portion_consumption_ml": 150
   },
-  "cheese_inventory_sku_status": "confirmed_catalog_match",
-  "pending_inventory_sku_confirmations": [],
-  "inventory_integration_test_status": "simulation_only_no_stock_changes",
+  "cheese_inventory_sku_status": "pending_cotija_sku",
+  "pending_inventory_sku_confirmations": [
+    "Queso Cotija"
+  ],
+  "inventory_integration_test_status": "pending_revalidation_no_stock_changes",
   "egg_inventory_sku_status": "confirmed_catalog_match",
-  "egg_conversion_status": "measured_ready_for_simulation_only",
+  "egg_conversion_status": "prior_measurement_pending_integration_revalidation",
   "egg_weight_test": {
     "method": "Pesar individualmente 10 huevos completos con cáscara y obtener el peso promedio en g; usar huevos de la presentación recibida OCS 01170024",
     "sample_count_target": 10,
@@ -140,5 +138,100 @@
     "edible_sample_count": 5,
     "edible_total_g": 241,
     "estimated_edible_yield_percent": 90.6015
-  }
+  },
+  "previous_revision": {
+    "ingredients": [
+      {
+        "name": "Totopos",
+        "quantity": 140,
+        "unit": "g",
+        "inventory_code": "01320026",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.14
+      },
+      {
+        "name": "Salsa roja preparada",
+        "quantity": 80,
+        "unit": "g",
+        "inventory_code": "01280238",
+        "inventory_purchase_unit": "pieza",
+        "purchase_package_g": 3000,
+        "inventory_consumption_pieces": 0.02666666666666667,
+        "inventory_conversion_status": "confirmed_package_3kg"
+      },
+      {
+        "name": "Crema",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06010074",
+        "inventory_purchase_unit": "pieza",
+        "inventory_package_g": 4000,
+        "inventory_consumption_pieces": 0.0075,
+        "inventory_conversion_status": "confirmed_package_4kg"
+      },
+      {
+        "name": "Queso panela",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06040154",
+        "inventory_purchase_unit": "kg",
+        "inventory_deduction_quantity": 0.03,
+        "inventory_deduction_unit": "kg"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 10,
+        "unit": "g",
+        "inventory_code": "05020205",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.01
+      },
+      {
+        "name": "Cilantro",
+        "quantity": 5,
+        "unit": "g",
+        "inventory_code": "05020162",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.005
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "pieza",
+        "inventory_code": "01170024",
+        "inventory_catalog_name": "HUEVO BLANCO GRANJERO KG",
+        "inventory_purchase_unit": "kg",
+        "edible_weight_per_piece_g": 48.2,
+        "edible_weight_basis": "sin_cascara_promedio_muestra_5",
+        "inventory_stock_weight_basis": "con_cascara_confirmed",
+        "inventory_raw_deduction_kg": null,
+        "inventory_deduction_status": "pending_integration_test_no_stock_changes",
+        "shell_on_weight_per_piece_g": 53.2,
+        "provisional_inventory_consumption_kg": 0.0532,
+        "weight_validation_note": "Cinco pesos sin cáscara (47,48,49,48,49 g): promedio 48.20 g. Diez pesos con cáscara: promedio 53.20 g. Rendimiento estimado 90.60 % por comparación de promedios de muestras independientes, no medidas pareadas. No activar descuentos."
+      }
+    ],
+    "sauce_inventory": {
+      "ingredient": "Salsa roja preparada",
+      "type": "purchased_ready_to_use",
+      "purchase_package": {
+        "quantity": 3000,
+        "unit": "g"
+      },
+      "inventory_unit": "g",
+      "sku_status": "confirmed_catalog_match",
+      "stock_deduction_status": "pending_integration",
+      "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
+      "unit_conversion_status": "not_required_confirmed_80_g",
+      "sku": "01280238",
+      "inventory_purchase_unit": "pieza",
+      "portion_consumption_g": 80,
+      "portion_consumption_pieces": 0.02666666666666667
+    },
+    "notes": "",
+    "revision_note": "Ficha anterior a actualización 2026-12-17."
+  },
+  "excluded_ingredients": [
+    "Queso panela"
+  ]
 }
