@@ -18,32 +18,28 @@
     },
     {
       "name": "Salsa roja preparada",
-      "quantity": 80,
-      "unit": "g",
+      "quantity": 150,
+      "unit": "ml",
       "inventory_code": "01280238",
       "inventory_purchase_unit": "pieza",
       "purchase_package_g": 3000,
-      "inventory_consumption_pieces": 0.02666666666666667,
-      "inventory_conversion_status": "confirmed_package_3kg"
+      "inventory_conversion_status": "pending_ml_to_g_physical_measurement"
     },
     {
       "name": "Crema",
-      "quantity": 30,
+      "quantity": 20,
       "unit": "g",
       "inventory_code": "06010074",
       "inventory_purchase_unit": "pieza",
       "inventory_package_g": 4000,
-      "inventory_consumption_pieces": 0.0075,
+      "inventory_consumption_pieces": 0.005,
       "inventory_conversion_status": "confirmed_package_4kg"
     },
     {
-      "name": "Queso panela",
-      "quantity": 30,
+      "name": "Queso Cotija",
+      "quantity": 20,
       "unit": "g",
-      "inventory_code": "06040154",
-      "inventory_purchase_unit": "kg",
-      "inventory_deduction_quantity": 0.03,
-      "inventory_deduction_unit": "kg"
+      "inventory_conversion_status": "pending_sku_and_unit_confirmation"
     },
     {
       "name": "Cebolla",
@@ -55,14 +51,14 @@
     },
     {
       "name": "Cilantro",
-      "quantity": 5,
+      "quantity": 10,
       "unit": "g",
       "inventory_code": "05020162",
       "inventory_purchase_unit": "kg",
-      "inventory_consumption_kg": 0.005
+      "inventory_consumption_kg": 0.01
     }
   ],
-  "notes": "Sin ingredientes ni guarniciones adicionales. Salsa roja expresada en gramos conforme a validación operativa; no convertir desde ml sin medición de densidad.",
+  "notes": "Receta confirmada 2026-12-17. Salsa 150 ml; no convertir a gramos ni calcular consumo por bolsa hasta pesaje físico. Queso Cotija sin SKU localizado; sin cambios de stock, precio, disponibilidad ni historial.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
   "cost_status": "pending_warehouse_unit_costs",
@@ -81,10 +77,90 @@
     "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
     "sku": "01280238",
     "inventory_purchase_unit": "pieza",
-    "portion_consumption_g": 80,
-    "portion_consumption_pieces": 0.02666666666666667
+    "portion_consumption_ml": 150,
+    "unit_conversion_status": "pending_ml_to_g_physical_measurement"
   },
-  "cheese_inventory_sku_status": "confirmed_catalog_match",
-  "pending_inventory_sku_confirmations": [],
-  "inventory_integration_test_status": "not_executed_no_stock_changes"
+  "cheese_inventory_sku_status": "pending_cotija_sku",
+  "pending_inventory_sku_confirmations": [
+    "Queso Cotija"
+  ],
+  "inventory_integration_test_status": "pending_revalidation_no_stock_changes",
+  "previous_revision": {
+    "ingredients": [
+      {
+        "name": "Totopos",
+        "quantity": 140,
+        "unit": "g",
+        "inventory_code": "01320026",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.14
+      },
+      {
+        "name": "Salsa roja preparada",
+        "quantity": 80,
+        "unit": "g",
+        "inventory_code": "01280238",
+        "inventory_purchase_unit": "pieza",
+        "purchase_package_g": 3000,
+        "inventory_consumption_pieces": 0.02666666666666667,
+        "inventory_conversion_status": "confirmed_package_3kg"
+      },
+      {
+        "name": "Crema",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06010074",
+        "inventory_purchase_unit": "pieza",
+        "inventory_package_g": 4000,
+        "inventory_consumption_pieces": 0.0075,
+        "inventory_conversion_status": "confirmed_package_4kg"
+      },
+      {
+        "name": "Queso panela",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06040154",
+        "inventory_purchase_unit": "kg",
+        "inventory_deduction_quantity": 0.03,
+        "inventory_deduction_unit": "kg"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 10,
+        "unit": "g",
+        "inventory_code": "05020205",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.01
+      },
+      {
+        "name": "Cilantro",
+        "quantity": 5,
+        "unit": "g",
+        "inventory_code": "05020162",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.005
+      }
+    ],
+    "sauce_inventory": {
+      "ingredient": "Salsa roja preparada",
+      "type": "purchased_ready_to_use",
+      "purchase_package": {
+        "quantity": 3000,
+        "unit": "g"
+      },
+      "inventory_unit": "g",
+      "sku_status": "confirmed_catalog_match",
+      "stock_deduction_status": "pending_integration",
+      "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
+      "sku": "01280238",
+      "inventory_purchase_unit": "pieza",
+      "portion_consumption_g": 80,
+      "portion_consumption_pieces": 0.02666666666666667
+    },
+    "notes": "Sin ingredientes ni guarniciones adicionales. Salsa roja expresada en gramos conforme a validación operativa; no convertir desde ml sin medición de densidad.",
+    "revision_note": "Ficha anterior a actualización 2026-12-17."
+  },
+  "excluded_ingredients": [
+    "Queso panela"
+  ]
 }
