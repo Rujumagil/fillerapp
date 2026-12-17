@@ -10,46 +10,101 @@
   "ingredients": [
     {
       "name": "Totopos",
-      "quantity": 130,
-      "unit": "g"
+      "quantity": 140,
+      "unit": "g",
+      "candidate_inventory_code": "01320026"
     },
     {
       "name": "Salsa verde",
-      "quantity": 60,
-      "unit": "ml"
+      "quantity": 150,
+      "unit": "ml",
+      "candidate_inventory_code": "01280239",
+      "inventory_conversion_status": "pending_ml_to_g_physical_measurement"
     },
     {
       "name": "Crema",
-      "quantity": 10,
-      "unit": "g"
+      "quantity": 20,
+      "unit": "g",
+      "candidate_inventory_code": "06010074"
     },
     {
-      "name": "Queso",
-      "quantity": 15,
-      "unit": "g"
+      "name": "Queso Cotija",
+      "quantity": 20,
+      "unit": "g",
+      "inventory_conversion_status": "pending_sku_and_unit_confirmation"
     },
     {
       "name": "Cebolla",
-      "quantity": 5,
-      "unit": "g"
+      "quantity": 10,
+      "unit": "g",
+      "candidate_inventory_code": "05020205"
     },
     {
       "name": "Cilantro",
-      "quantity": 5,
-      "unit": "g"
+      "quantity": 10,
+      "unit": "g",
+      "candidate_inventory_code": "05020162"
     },
     {
       "name": "Huevo",
-      "quantity": 1,
-      "unit": "pieza"
+      "quantity": 2,
+      "unit": "piezas",
+      "candidate_inventory_code": "01170024",
+      "shell_on_weight_per_piece_g": 53.2,
+      "provisional_inventory_consumption_kg": 0.1064,
+      "inventory_conversion_status": "prior_measurement_pending_integration_revalidation"
     }
   ],
   "preparation": {
     "egg_style": "Estrellado"
   },
-  "notes": "",
+  "notes": "Receta confirmada 2026-12-17. Salsa verde 150 ml: equivalencia ml a g pendiente; Cotija sustituye queso anterior. Dos huevos; 106.4 g estimados con base en peso previo con cáscara de 53.2 g/pieza. SKU candidatos pendientes; sin cambios de precio, disponibilidad, existencias ni historial.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
   "cost_status": "pending_warehouse_unit_costs",
-  "sauce_subrecipe_status": "pending"
+  "sauce_subrecipe_status": "pending",
+  "previous_revision": {
+    "ingredients": [
+      {
+        "name": "Totopos",
+        "quantity": 130,
+        "unit": "g"
+      },
+      {
+        "name": "Salsa verde",
+        "quantity": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Crema",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Queso",
+        "quantity": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Cilantro",
+        "quantity": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "pieza"
+      }
+    ],
+    "revision_note": "Ficha anterior al 2026-12-17."
+  },
+  "cheese_inventory_sku_status": "pending_cotija_sku",
+  "ingredient_sku_mapping_status": "pending",
+  "sauce_conversion_status": "pending_ml_to_g_physical_measurement",
+  "inventory_integration_test_status": "pending_revalidation_no_stock_changes"
 }
