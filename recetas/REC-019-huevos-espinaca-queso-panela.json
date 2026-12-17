@@ -17,7 +17,6 @@
       "quantity_per_inventory_unit": 18.79699248120301,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
       "inventory_units_per_order": 0.1064,
-      "cost_per_portion_mxn": 2.76415496,
       "shell_on_weight_per_piece_g": 53.2
     },
     {
@@ -27,28 +26,25 @@
       "inventory_code": "05020164",
       "quantity_per_inventory_unit": 1000,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.03,
-      "cost_per_portion_mxn": 0.72
+      "inventory_units_per_order": 0.03
     },
     {
       "name": "Queso panela",
-      "quantity": 30,
+      "quantity": 40,
       "unit": "g",
       "inventory_code": "06040154",
       "quantity_per_inventory_unit": 1000,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.03,
-      "cost_per_portion_mxn": 2.4
+      "inventory_units_per_order": 0.04
     },
     {
-      "name": "Aceite",
+      "name": "Aceite de canola Patrona",
       "quantity": 5,
       "unit": "ml",
       "inventory_code": "01010051",
       "quantity_per_inventory_unit": 1000,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.005,
-      "cost_per_portion_mxn": 0.155
+      "inventory_units_per_order": 0.005
     },
     {
       "name": "Pan integral",
@@ -58,24 +54,102 @@
       "inventory_code": "01230855",
       "quantity_per_inventory_unit": 9,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.1111111111111111,
-      "cost_per_portion_mxn": 4.795555555555555
+      "inventory_units_per_order": 0.1111111111111111
+    },
+    {
+      "name": "Frijoles refritos",
+      "quantity": 50,
+      "unit": "g",
+      "role": "guarnición",
+      "candidate_inventory_code": "01040488",
+      "quantity_per_inventory_unit": 3000,
+      "inventory_conversion_status": "pending"
     }
   ],
   "preparation": {
-    "method": "Huevos revueltos con espinaca y queso panela"
+    "method": "Huevos revueltos con espinaca y queso panela; servir con pan integral y frijoles refritos."
   },
-  "notes": "",
+  "notes": "Confirmado 2026-12-17. Panela 40 g y frijoles 50 g. Conservar precio, disponibilidad, existencias e historial; sin movimientos. SKU de frijoles por validar.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
-  "cost_status": "calculated_from_confirmed_inputs",
+  "cost_status": "pending_updated_ingredient_mapping_and_costs",
   "costing": {
-    "date": "2026-11-26",
-    "ingredient_cost_mxn": 10.834710515555555,
-    "operational_overhead_pct": 25,
-    "total_cost_mxn": 13.543388144444444,
+    "date": "2026-12-17",
     "sale_price_mxn": 60,
-    "contribution_mxn": 46.45661185555556,
-    "margin_pct": 77.42768642592593
-  }
+    "operational_overhead_pct": 25,
+    "ingredient_cost_mxn": null,
+    "total_cost_mxn": null,
+    "contribution_mxn": null,
+    "margin_pct": null,
+    "note": "Pendiente validar frijoles y recalcular costo."
+  },
+  "previous_revision_2026_11_26": {
+    "ingredients": [
+      {
+        "name": "Huevo",
+        "quantity": 2,
+        "unit": "piezas",
+        "inventory_code": "01170024",
+        "quantity_per_inventory_unit": 18.79699248120301,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.1064,
+        "cost_per_portion_mxn": 2.76415496,
+        "shell_on_weight_per_piece_g": 53.2
+      },
+      {
+        "name": "Espinaca",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "05020164",
+        "quantity_per_inventory_unit": 1000,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.03,
+        "cost_per_portion_mxn": 0.72
+      },
+      {
+        "name": "Queso panela",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06040154",
+        "quantity_per_inventory_unit": 1000,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.03,
+        "cost_per_portion_mxn": 2.4
+      },
+      {
+        "name": "Aceite",
+        "quantity": 5,
+        "unit": "ml",
+        "inventory_code": "01010051",
+        "quantity_per_inventory_unit": 1000,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.005,
+        "cost_per_portion_mxn": 0.155
+      },
+      {
+        "name": "Pan integral",
+        "quantity": 1,
+        "unit": "rebanada",
+        "role": "guarnición",
+        "inventory_code": "01230855",
+        "quantity_per_inventory_unit": 9,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.1111111111111111,
+        "cost_per_portion_mxn": 4.795555555555555
+      }
+    ],
+    "preparation": {
+      "method": "Huevos revueltos con espinaca y queso panela; servir con pan integral y frijoles refritos."
+    },
+    "costing": {
+      "date": "2026-11-26",
+      "ingredient_cost_mxn": 10.834710515555555,
+      "operational_overhead_pct": 25,
+      "total_cost_mxn": 13.543388144444444,
+      "sale_price_mxn": 60,
+      "contribution_mxn": 46.45661185555556,
+      "margin_pct": 77.42768642592593
+    }
+  },
+  "ingredient_sku_mapping_status": "pending_frijoles"
 }
