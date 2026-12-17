@@ -18,32 +18,28 @@
     },
     {
       "name": "Salsa roja preparada",
-      "quantity": 80,
-      "unit": "g",
+      "quantity": 150,
+      "unit": "ml",
       "inventory_code": "01280238",
       "inventory_purchase_unit": "pieza",
       "purchase_package_g": 3000,
-      "inventory_consumption_pieces": 0.02666666666666667,
-      "inventory_conversion_status": "confirmed_package_3kg"
+      "inventory_conversion_status": "pending_ml_to_g_physical_measurement"
     },
     {
       "name": "Crema",
-      "quantity": 30,
+      "quantity": 20,
       "unit": "g",
       "inventory_code": "06010074",
       "inventory_purchase_unit": "pieza",
       "inventory_package_g": 4000,
-      "inventory_consumption_pieces": 0.0075,
+      "inventory_consumption_pieces": 0.005,
       "inventory_conversion_status": "confirmed_package_4kg"
     },
     {
-      "name": "Queso panela",
-      "quantity": 30,
+      "name": "Queso Cotija",
+      "quantity": 20,
       "unit": "g",
-      "inventory_code": "06040154",
-      "inventory_purchase_unit": "kg",
-      "inventory_deduction_quantity": 0.03,
-      "inventory_deduction_unit": "kg"
+      "inventory_conversion_status": "pending_sku_and_unit_confirmation"
     },
     {
       "name": "Cebolla",
@@ -55,23 +51,23 @@
     },
     {
       "name": "Cilantro",
-      "quantity": 5,
+      "quantity": 10,
       "unit": "g",
       "inventory_code": "05020162",
       "inventory_purchase_unit": "kg",
-      "inventory_consumption_kg": 0.005
+      "inventory_consumption_kg": 0.01
     },
     {
       "name": "Pechuga de pollo",
       "quantity": 100,
       "unit": "g",
-      "measurement_state": "cocido",
+      "measurement_state": "crudo",
       "inventory_code": "03050031",
       "inventory_purchase_unit": "kg",
       "inventory_deduction_status": "pending_integration_test",
-      "raw_weight_per_portion_g": 114.29,
-      "raw_weight_per_portion_kg": 0.114286,
-      "raw_weight_exact_calculation": "100 g cooked / (875 g cooked / 1000 g raw)",
+      "raw_weight_per_portion_g": 100,
+      "raw_weight_per_portion_kg": 0.1,
+      "raw_weight_exact_calculation": "100 g crudo / 1000 g por kg = 0.1 kg; no aplicar merma.",
       "inventory_weight_basis": "crudo"
     },
     {
@@ -90,13 +86,13 @@
   ],
   "preparation": {
     "chicken_style": "A la plancha en tiras",
-    "chicken_weight_measurement": "Después de cocinar"
+    "chicken_weight_measurement": "Antes de cocinar (100 g crudos)"
   },
-  "notes": "",
+  "notes": "Confirmado 2026-12-17. Salsa 150 ml, equivalencia ml a g pendiente. Cotija sin SKU localizado. Pollo 100 g en crudo; no aplicar merma al consumo. Sin cambios de precio, stock, disponibilidad ni historial.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
   "cost_status": "pending_warehouse_unit_costs",
-  "chicken_raw_to_cooked_yield_status": "confirmed_physical_test",
+  "chicken_raw_to_cooked_yield_status": "prior_physical_test_not_required_for_raw_consumption",
   "cooking_oil_quantity_status": "confirmed_3_ml_per_portion",
   "sauce_subrecipe_status": "not_applicable_purchased_prepared",
   "sauce_inventory": {
@@ -110,13 +106,12 @@
     "sku_status": "confirmed_catalog_match",
     "stock_deduction_status": "pending_integration",
     "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
-    "unit_conversion_status": "not_required_confirmed_80_g",
+    "unit_conversion_status": "pending_ml_to_g_physical_measurement",
     "sku": "01280238",
     "inventory_purchase_unit": "pieza",
-    "portion_consumption_g": 80,
-    "portion_consumption_pieces": 0.02666666666666667
+    "portion_consumption_ml": 150
   },
-  "cheese_inventory_sku_status": "confirmed_catalog_match",
+  "cheese_inventory_sku_status": "pending_cotija_sku",
   "chicken_inventory_sku_status": "confirmed_catalog_match",
   "chicken_cooking_yield": {
     "raw_batch_g": 1000,
@@ -125,10 +120,130 @@
     "raw_grams_per_100g_cooked": 114.29,
     "raw_kg_per_100g_cooked": 0.114286,
     "test_status": "confirmed_by_user",
-    "rounding_note": "Valor de referencia para integración. Usar fracción exacta 100/0.875 al acumular consumos, redondear solo al mostrar.",
+    "rounding_note": "Prueba histórica: 87.5% de rendimiento cocido. Consumo vigente: 100 g crudos por orden; no usar cálculo por gramos cocidos.",
     "inventory_deduction_enabled": false
   },
-  "pending_inventory_sku_confirmations": [],
-  "inventory_integration_test_status": "not_executed_no_stock_changes",
-  "cooking_oil_inventory_sku_status": "confirmed_catalog_match"
+  "pending_inventory_sku_confirmations": [
+    "Queso Cotija"
+  ],
+  "inventory_integration_test_status": "pending_revalidation_no_stock_changes",
+  "cooking_oil_inventory_sku_status": "confirmed_catalog_match",
+  "previous_revision": {
+    "ingredients": [
+      {
+        "name": "Totopos",
+        "quantity": 140,
+        "unit": "g",
+        "inventory_code": "01320026",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.14
+      },
+      {
+        "name": "Salsa roja preparada",
+        "quantity": 80,
+        "unit": "g",
+        "inventory_code": "01280238",
+        "inventory_purchase_unit": "pieza",
+        "purchase_package_g": 3000,
+        "inventory_consumption_pieces": 0.02666666666666667,
+        "inventory_conversion_status": "confirmed_package_3kg"
+      },
+      {
+        "name": "Crema",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06010074",
+        "inventory_purchase_unit": "pieza",
+        "inventory_package_g": 4000,
+        "inventory_consumption_pieces": 0.0075,
+        "inventory_conversion_status": "confirmed_package_4kg"
+      },
+      {
+        "name": "Queso panela",
+        "quantity": 30,
+        "unit": "g",
+        "inventory_code": "06040154",
+        "inventory_purchase_unit": "kg",
+        "inventory_deduction_quantity": 0.03,
+        "inventory_deduction_unit": "kg"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 10,
+        "unit": "g",
+        "inventory_code": "05020205",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.01
+      },
+      {
+        "name": "Cilantro",
+        "quantity": 5,
+        "unit": "g",
+        "inventory_code": "05020162",
+        "inventory_purchase_unit": "kg",
+        "inventory_consumption_kg": 0.005
+      },
+      {
+        "name": "Pechuga de pollo",
+        "quantity": 100,
+        "unit": "g",
+        "measurement_state": "cocido",
+        "inventory_code": "03050031",
+        "inventory_purchase_unit": "kg",
+        "inventory_deduction_status": "pending_integration_test",
+        "raw_weight_per_portion_g": 114.29,
+        "raw_weight_per_portion_kg": 0.114286,
+        "raw_weight_exact_calculation": "100 g cooked / (875 g cooked / 1000 g raw)",
+        "inventory_weight_basis": "crudo"
+      },
+      {
+        "name": "Aceite de canola Patrona",
+        "quantity": 3,
+        "unit": "ml",
+        "inventory_code": "01010051",
+        "inventory_sku_status": "confirmed",
+        "inventory_deduction_status": "pending_integration_test",
+        "inventory_catalog_name": "ACEITE DE CANOLA PATRONA BOT 1 L",
+        "inventory_purchase_unit": "pieza",
+        "inventory_package_ml": 1000,
+        "inventory_consumption_pieces": 0.003,
+        "inventory_conversion_status": "confirmed_3ml_per_1l_bottle"
+      }
+    ],
+    "sauce_inventory": {
+      "ingredient": "Salsa roja preparada",
+      "type": "purchased_ready_to_use",
+      "purchase_package": {
+        "quantity": 3000,
+        "unit": "g"
+      },
+      "inventory_unit": "g",
+      "sku_status": "confirmed_catalog_match",
+      "stock_deduction_status": "pending_integration",
+      "notes": "Producto recibido ya preparado; no desglosar ingredientes internos ni crear subreceta.",
+      "unit_conversion_status": "not_required_confirmed_80_g",
+      "sku": "01280238",
+      "inventory_purchase_unit": "pieza",
+      "portion_consumption_g": 80,
+      "portion_consumption_pieces": 0.02666666666666667
+    },
+    "preparation": {
+      "chicken_style": "A la plancha en tiras",
+      "chicken_weight_measurement": "Después de cocinar"
+    },
+    "chicken_cooking_yield": {
+      "raw_batch_g": 1000,
+      "cooked_batch_g": 875,
+      "yield_percent": 87.5,
+      "raw_grams_per_100g_cooked": 114.29,
+      "raw_kg_per_100g_cooked": 0.114286,
+      "test_status": "confirmed_by_user",
+      "rounding_note": "Valor de referencia para integración. Usar fracción exacta 100/0.875 al acumular consumos, redondear solo al mostrar.",
+      "inventory_deduction_enabled": false
+    },
+    "revision_note": "Ficha anterior al 2026-12-17."
+  },
+  "excluded_ingredients": [
+    "Queso panela"
+  ]
 }
