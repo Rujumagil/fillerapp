@@ -17,47 +17,123 @@
       "quantity_per_inventory_unit": 18.79699248120301,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
       "inventory_units_per_order": 0.1064,
-      "cost_per_portion_mxn": 2.76415496,
       "shell_on_weight_per_piece_g": 53.2
     },
     {
       "name": "Jamón",
-      "quantity": 50,
+      "quantity": 40,
       "unit": "g",
       "inventory_code": "08020104",
       "quantity_per_inventory_unit": 1000,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.05,
-      "cost_per_portion_mxn": 5.15
+      "inventory_units_per_order": 0.04,
+      "note": "2 rebanadas"
     },
     {
-      "name": "Queso",
-      "quantity": 30,
-      "unit": "g"
+      "name": "Queso panela",
+      "quantity": 40,
+      "unit": "g",
+      "candidate_inventory_code": "06040154",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
-      "name": "Aceite",
+      "name": "Aceite de canola Patrona",
       "quantity": 5,
       "unit": "ml",
       "inventory_code": "01010051",
       "quantity_per_inventory_unit": 1000,
       "inventory_conversion_status": "confirmed_by_user_or_reused",
-      "inventory_units_per_order": 0.005,
-      "cost_per_portion_mxn": 0.155
+      "inventory_units_per_order": 0.005
+    },
+    {
+      "name": "Pan integral",
+      "quantity": 1,
+      "unit": "rebanada",
+      "role": "guarnición",
+      "candidate_inventory_code": "01230855",
+      "quantity_per_inventory_unit": 9,
+      "inventory_conversion_status": "pending"
+    },
+    {
+      "name": "Frijoles refritos",
+      "quantity": 50,
+      "unit": "g",
+      "role": "guarnición",
+      "candidate_inventory_code": "01040488",
+      "quantity_per_inventory_unit": 3000,
+      "inventory_conversion_status": "pending"
     }
   ],
   "preparation": {
-    "method": "Revueltos con jamón y queso"
+    "method": "Huevos revueltos con jamón y queso panela; servir con una rebanada de pan integral y 50 g de frijoles refritos."
   },
-  "garnishes": [],
-  "notes": "",
+  "garnishes": [
+    "Pan integral",
+    "Frijoles refritos"
+  ],
+  "notes": "Receta confirmada 2026-12-17; conservar precio, disponibilidad e historial. SKU de panela, pan y frijoles candidatos por confirmar; sin movimientos.",
   "status": "confirmed",
   "inventory_deduction_status": "pending_integration",
-  "cost_status": "partial_pending_confirmation",
-  "cheese_inventory_sku_status": "pending",
+  "cost_status": "pending_updated_ingredient_mapping_and_costs",
+  "cheese_inventory_sku_status": "candidate_pending_confirmation",
   "costing": {
-    "date": "2026-11-26",
-    "partial_confirmed_ingredient_cost_mxn": 8.06915496,
-    "note": "Queso pendiente; no calcular margen definitivo."
-  }
+    "date": "2026-12-17",
+    "sale_price_mxn": 58,
+    "ingredient_cost_mxn": null,
+    "total_cost_mxn": null,
+    "contribution_mxn": null,
+    "margin_pct": null,
+    "note": "Pendiente validar ingredientes nuevos y recalcular costo."
+  },
+  "previous_revision_2026_11_26": {
+    "ingredients": [
+      {
+        "name": "Huevo",
+        "quantity": 2,
+        "unit": "piezas",
+        "inventory_code": "01170024",
+        "quantity_per_inventory_unit": 18.79699248120301,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.1064,
+        "cost_per_portion_mxn": 2.76415496,
+        "shell_on_weight_per_piece_g": 53.2
+      },
+      {
+        "name": "Jamón",
+        "quantity": 50,
+        "unit": "g",
+        "inventory_code": "08020104",
+        "quantity_per_inventory_unit": 1000,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.05,
+        "cost_per_portion_mxn": 5.15
+      },
+      {
+        "name": "Queso",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite",
+        "quantity": 5,
+        "unit": "ml",
+        "inventory_code": "01010051",
+        "quantity_per_inventory_unit": 1000,
+        "inventory_conversion_status": "confirmed_by_user_or_reused",
+        "inventory_units_per_order": 0.005,
+        "cost_per_portion_mxn": 0.155
+      }
+    ],
+    "preparation": {
+      "method": "Huevos revueltos con jamón y queso panela; servir con una rebanada de pan integral y 50 g de frijoles refritos."
+    },
+    "garnishes": [],
+    "costing": {
+      "date": "2026-11-26",
+      "partial_confirmed_ingredient_cost_mxn": 8.06915496,
+      "note": "Queso pendiente; no calcular margen definitivo."
+    }
+  },
+  "ingredient_sku_mapping_status": "pending"
 }
