@@ -12,61 +12,157 @@
   "sale_price_mxn": 115,
   "ingredients": [
     {
-      "name": "Pan de caja",
+      "name": "Pan de 12 granos",
       "quantity": 3,
-      "unit": "rebanadas"
+      "unit": "rebanadas",
+      "candidate_inventory_code": "01230281",
+      "quantity_per_inventory_unit": 14,
+      "inventory_conversion_status": "pending"
     },
     {
-      "name": "Pechuga de pollo cocida",
-      "quantity": 80,
+      "name": "Pechuga de pollo cruda",
+      "quantity": 100,
       "unit": "g",
-      "measurement_state": "cocida"
+      "measurement_state": "crudo",
+      "candidate_inventory_code": "03050031",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
+    },
+    {
+      "name": "Tocino crudo",
+      "quantity": 50,
+      "unit": "g",
+      "measurement_state": "crudo",
+      "inventory_conversion_status": "pending",
+      "note": "Confirmar presentación de 340 g o 1 kg"
     },
     {
       "name": "Jamón",
       "quantity": 40,
-      "unit": "g"
-    },
-    {
-      "name": "Tocino cocido",
-      "quantity": 30,
       "unit": "g",
-      "measurement_state": "cocido"
+      "candidate_inventory_code": "08020104",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
-      "name": "Queso",
-      "quantity": 30,
-      "unit": "g"
+      "name": "Queso amarillo",
+      "quantity": 20,
+      "unit": "g",
+      "candidate_inventory_code": "06040010",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Lechuga",
       "quantity": 20,
-      "unit": "g"
+      "unit": "g",
+      "candidate_inventory_code": "05020127",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Jitomate",
       "quantity": 30,
-      "unit": "g"
+      "unit": "g",
+      "candidate_inventory_code": "05020481",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Mayonesa",
       "quantity": 20,
-      "unit": "g"
+      "unit": "g",
+      "candidate_inventory_code": "01210046",
+      "quantity_per_inventory_unit": 3800,
+      "inventory_conversion_status": "pending"
+    },
+    {
+      "name": "Mostaza",
+      "quantity": 5,
+      "unit": "g",
+      "inventory_conversion_status": "pending",
+      "note": "Confirmar presentación de 430 g o 3.85 kg"
+    },
+    {
+      "name": "Cebolla",
+      "quantity": 10,
+      "unit": "g",
+      "candidate_inventory_code": "05020205",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Papas tipo chips",
       "quantity": 54,
       "unit": "g",
-      "role": "guarnición"
+      "role": "guarnición",
+      "inventory_conversion_status": "pending",
+      "note": "SKU no localizado"
     }
   ],
   "preparation": {
-    "method": "Tostar tres rebanadas de pan. Distribuir el pollo, jamón, tocino, queso, lechuga, jitomate y mayonesa entre las capas. Cortar el sándwich y servir con 54 g de papas tipo chips."
+    "method": "Pesar 100 g de pechuga de pollo cruda y 50 g de tocino crudo antes de cocinarlos. Cocinar, tostar tres rebanadas de pan de 12 granos, distribuir pollo, tocino, jamón, queso amarillo, lechuga, jitomate, cebolla, mayonesa y mostaza. Cortar y servir con 54 g de papas tipo chips."
   },
-  "notes": "",
+  "notes": "Cantidades confirmadas 2026-12-17. Peso de pollo y tocino antes de cocinar; no aplicar merma al consumo crudo. Alta en costeo Supabase, SKU candidatos pendientes; sin movimientos de almacén ni cambios de precio o historial.",
   "status": "confirmed",
   "ingredient_sku_mapping_status": "pending",
-  "cheese_type_status": "pending",
+  "cheese_type_status": "confirmed",
   "cost_status": "pending_warehouse_unit_costs",
-  "inventory_deduction_status": "pending_integration"
+  "inventory_deduction_status": "pending_integration",
+  "previous_revision": {
+    "ingredients": [
+      {
+        "name": "Pan de caja",
+        "quantity": 3,
+        "unit": "rebanadas"
+      },
+      {
+        "name": "Pechuga de pollo cocida",
+        "quantity": 80,
+        "unit": "g",
+        "measurement_state": "cocida"
+      },
+      {
+        "name": "Jamón",
+        "quantity": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Tocino cocido",
+        "quantity": 30,
+        "unit": "g",
+        "measurement_state": "cocido"
+      },
+      {
+        "name": "Queso",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Lechuga",
+        "quantity": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Jitomate",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Mayonesa",
+        "quantity": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Papas tipo chips",
+        "quantity": 54,
+        "unit": "g",
+        "role": "guarnición"
+      }
+    ],
+    "preparation": {
+      "method": "Tostar tres rebanadas de pan. Distribuir el pollo, jamón, tocino, queso, lechuga, jitomate y mayonesa entre las capas. Cortar el sándwich y servir con 54 g de papas tipo chips."
+    },
+    "revision_note": "Ficha anterior a la confirmación del 2026-12-17."
+  }
 }
