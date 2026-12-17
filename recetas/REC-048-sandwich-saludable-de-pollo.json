@@ -11,102 +11,254 @@
   "ingredients": [
     {
       "name": "Pan de 12 granos",
-      "quantity": 2,
-      "unit": "rebanadas"
+      "quantity": 3,
+      "unit": "rebanadas",
+      "candidate_inventory_code": "01230281",
+      "quantity_per_inventory_unit": 14,
+      "inventory_conversion_status": "pending"
     },
     {
-      "name": "Pechuga de pollo a la plancha",
-      "quantity": 100,
+      "name": "Pechuga de pollo cruda",
+      "quantity": 120,
       "unit": "g",
-      "measurement_state": "peso cocido",
-      "raw_quantity_g": 110,
-      "cooked_quantity_g": 100,
-      "cooking_yield_fraction": 0.9090909090909091,
-      "cooking_weight_loss_g": 10,
-      "cooking_weight_loss_fraction": 0.09090909090909091
+      "measurement_state": "crudo",
+      "raw_quantity_g": 120,
+      "candidate_inventory_code": "03050031",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
-      "name": "Queso panela",
-      "quantity": 40,
-      "unit": "g"
+      "name": "Queso amarillo",
+      "quantity": 20,
+      "unit": "g",
+      "candidate_inventory_code": "06040010",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Lechuga",
       "quantity": 15,
-      "unit": "g"
+      "unit": "g",
+      "candidate_inventory_code": "05020127",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Jitomate",
-      "quantity": 20,
-      "unit": "g"
+      "quantity": 30,
+      "unit": "g",
+      "candidate_inventory_code": "05020481",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     },
     {
       "name": "Mayonesa",
       "quantity": 10,
-      "unit": "g"
+      "unit": "g",
+      "candidate_inventory_code": "01210046",
+      "quantity_per_inventory_unit": 3800,
+      "inventory_conversion_status": "pending"
+    },
+    {
+      "name": "Mostaza",
+      "quantity": 5,
+      "unit": "g",
+      "inventory_conversion_status": "pending",
+      "note": "Presentación pendiente 430 g o 3.85 kg"
+    },
+    {
+      "name": "Cebolla",
+      "quantity": 10,
+      "unit": "g",
+      "candidate_inventory_code": "05020205",
+      "quantity_per_inventory_unit": 1000,
+      "inventory_conversion_status": "pending"
     }
   ],
   "excluded_ingredients": [
-    "Aguacate"
+    "Aguacate",
+    "Queso panela"
   ],
   "preparation": {
-    "method": "Cocinar 110 g de pechuga de pollo cruda a la plancha, pesar 100 g después de la cocción y colocarla entre dos rebanadas de pan de 12 granos con queso panela, lechuga, jitomate y mayonesa."
+    "method": "Pesar 120 g de pechuga de pollo cruda antes de cocinar a la plancha. Preparar con tres rebanadas de pan de 12 granos, queso amarillo, lechuga, jitomate, mayonesa, mostaza y cebolla."
   },
-  "notes": "",
+  "notes": "Cantidades confirmadas por usuario 2026-12-17. Queso panela excluido; 120 g de pollo en crudo, sin aplicar merma. Alta en costeo Supabase sin modificar inventario, precio o historial.",
   "status": "confirmed",
   "distinct_from": "REC-011",
   "inventory_deduction_status": "pending_integration",
   "cost_status": "pending_warehouse_unit_costs",
   "ingredient_sku_mapping_status": "candidate_mapping_pending_confirmation",
-  "chicken_raw_to_cooked_yield_status": "confirmed_by_user",
+  "chicken_raw_to_cooked_yield_status": "cooked_yield_pending_verification_not_required_for_raw_consumption",
   "inventory_mapping_preview": {
     "status": "draft_no_stock_changes",
     "lines": [
       {
         "ingredient": "Pan de 12 granos",
         "candidate_inventory_code": "01230281",
-        "candidate_source": "REC-045",
+        "required_quantity": 3,
+        "required_unit": "rebanadas",
         "quantity_per_inventory_unit": 14,
-        "inventory_unit": "paquete",
-        "planned_consumption": 0.14285714285714285,
-        "status": "candidate_pending_same_product_confirmation"
+        "planned_consumption": 0.21428571428571427,
+        "status": "candidate_pending_confirmation"
       },
       {
         "ingredient": "Pechuga de pollo cruda",
-        "candidate_inventory_code": null,
-        "planned_consumption": 0.11,
-        "inventory_unit": "kg",
-        "status": "pending_sku_and_warehouse_unit"
+        "candidate_inventory_code": "03050031",
+        "required_quantity": 120,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 1000,
+        "planned_consumption": 0.12,
+        "status": "candidate_pending_confirmation"
       },
       {
-        "ingredient": "Queso panela",
-        "candidate_inventory_code": "06040154",
-        "candidate_source": "REC-001",
-        "planned_consumption": 0.04,
-        "inventory_unit": "kg",
-        "status": "candidate_pending_same_product_confirmation"
+        "ingredient": "Queso amarillo",
+        "candidate_inventory_code": "06040010",
+        "required_quantity": 20,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 1000,
+        "planned_consumption": 0.02,
+        "status": "candidate_pending_confirmation"
       },
       {
         "ingredient": "Lechuga",
-        "candidate_inventory_code": null,
+        "candidate_inventory_code": "05020127",
+        "required_quantity": 15,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 1000,
         "planned_consumption": 0.015,
-        "inventory_unit": "kg",
-        "status": "pending_sku_and_warehouse_unit"
+        "status": "candidate_pending_confirmation"
       },
       {
         "ingredient": "Jitomate",
-        "candidate_inventory_code": null,
-        "planned_consumption": 0.02,
-        "inventory_unit": "kg",
-        "status": "pending_sku_and_warehouse_unit"
+        "candidate_inventory_code": "05020481",
+        "required_quantity": 30,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 1000,
+        "planned_consumption": 0.03,
+        "status": "candidate_pending_confirmation"
       },
       {
         "ingredient": "Mayonesa",
+        "candidate_inventory_code": "01210046",
+        "required_quantity": 10,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 3800,
+        "planned_consumption": 0.002631578947368421,
+        "status": "candidate_pending_confirmation"
+      },
+      {
+        "ingredient": "Mostaza",
         "candidate_inventory_code": null,
-        "planned_consumption_g": 10,
-        "status": "pending_sku_and_package_conversion"
+        "required_quantity": 5,
+        "required_unit": "g",
+        "status": "candidate_pending_confirmation"
+      },
+      {
+        "ingredient": "Cebolla",
+        "candidate_inventory_code": "05020205",
+        "required_quantity": 10,
+        "required_unit": "g",
+        "quantity_per_inventory_unit": 1000,
+        "planned_consumption": 0.01,
+        "status": "candidate_pending_confirmation"
       }
     ],
-    "note": "Las unidades de almacén no verificadas son propuestas; no generar movimientos. Cantidades de receta y equivalencia de pollo confirmadas por usuario el 2026-11-26."
+    "note": "SKU y equivalencias sugeridos pendientes; no generar movimientos."
+  },
+  "previous_revision_2026_11_26": {
+    "ingredients": [
+      {
+        "name": "Pan de 12 granos",
+        "quantity": 2,
+        "unit": "rebanadas"
+      },
+      {
+        "name": "Pechuga de pollo a la plancha",
+        "quantity": 100,
+        "unit": "g",
+        "measurement_state": "peso cocido",
+        "raw_quantity_g": 110,
+        "cooked_quantity_g": 100,
+        "cooking_yield_fraction": 0.9090909090909091,
+        "cooking_weight_loss_g": 10,
+        "cooking_weight_loss_fraction": 0.09090909090909091
+      },
+      {
+        "name": "Queso panela",
+        "quantity": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Lechuga",
+        "quantity": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Jitomate",
+        "quantity": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Mayonesa",
+        "quantity": 10,
+        "unit": "g"
+      }
+    ],
+    "preparation": {
+      "method": "Cocinar 110 g de pechuga de pollo cruda a la plancha, pesar 100 g después de la cocción y colocarla entre dos rebanadas de pan de 12 granos con queso panela, lechuga, jitomate y mayonesa."
+    },
+    "inventory_mapping_preview": {
+      "status": "draft_no_stock_changes",
+      "lines": [
+        {
+          "ingredient": "Pan de 12 granos",
+          "candidate_inventory_code": "01230281",
+          "candidate_source": "REC-045",
+          "quantity_per_inventory_unit": 14,
+          "inventory_unit": "paquete",
+          "planned_consumption": 0.14285714285714285,
+          "status": "candidate_pending_same_product_confirmation"
+        },
+        {
+          "ingredient": "Pechuga de pollo cruda",
+          "candidate_inventory_code": null,
+          "planned_consumption": 0.11,
+          "inventory_unit": "kg",
+          "status": "pending_sku_and_warehouse_unit"
+        },
+        {
+          "ingredient": "Queso panela",
+          "candidate_inventory_code": "06040154",
+          "candidate_source": "REC-001",
+          "planned_consumption": 0.04,
+          "inventory_unit": "kg",
+          "status": "candidate_pending_same_product_confirmation"
+        },
+        {
+          "ingredient": "Lechuga",
+          "candidate_inventory_code": null,
+          "planned_consumption": 0.015,
+          "inventory_unit": "kg",
+          "status": "pending_sku_and_warehouse_unit"
+        },
+        {
+          "ingredient": "Jitomate",
+          "candidate_inventory_code": null,
+          "planned_consumption": 0.02,
+          "inventory_unit": "kg",
+          "status": "pending_sku_and_warehouse_unit"
+        },
+        {
+          "ingredient": "Mayonesa",
+          "candidate_inventory_code": null,
+          "planned_consumption_g": 10,
+          "status": "pending_sku_and_package_conversion"
+        }
+      ],
+      "note": "Las unidades de almacén no verificadas son propuestas; no generar movimientos. Cantidades de receta y equivalencia de pollo confirmadas por usuario el 2026-11-26."
+    },
+    "excluded_ingredients": [
+      "Aguacate"
+    ]
   }
 }
